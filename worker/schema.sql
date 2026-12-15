@@ -44,3 +44,13 @@ CREATE TABLE IF NOT EXISTS avatar_profiles (
  updated_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,
  FOREIGN KEY(user_id) REFERENCES users(id)
 );
+
+CREATE TABLE IF NOT EXISTS world_players (
+ world_id TEXT NOT NULL, user_id TEXT NOT NULL, username TEXT NOT NULL,
+ x REAL NOT NULL DEFAULT 0, y REAL NOT NULL DEFAULT 1.7, z REAL NOT NULL DEFAULT 0,
+ yaw REAL NOT NULL DEFAULT 0, updated_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,
+ PRIMARY KEY(world_id,user_id),
+ FOREIGN KEY(world_id) REFERENCES worlds(id) ON DELETE CASCADE,
+ FOREIGN KEY(user_id) REFERENCES users(id) ON DELETE CASCADE
+);
+CREATE INDEX IF NOT EXISTS world_players_updated_idx ON world_players(world_id,updated_at);
