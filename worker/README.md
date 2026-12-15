@@ -1,27 +1,32 @@
-# Cararenato API — Cloudflare Workers + D1
+# Cararenato API — Cloudflare Pages Functions / Workers + D1
 
-## Implemented routes
-- `GET /api/health`
-- `POST /api/auth/signup` — username/password registration (PBKDF2-SHA256)
-- `POST /api/auth/login`
-- `GET /api/me` — bearer token required
-- `GET /api/worlds` — public worlds
-- `GET /api/worlds/mine` — signed-in user's worlds
-- `GET /api/worlds/:id` — public world or owner's private world
-- `POST /api/worlds` — create a world (bearer token required)
-- `DELETE /api/worlds/:id` — delete own world
-- `GET /api/groups`, `POST /api/groups`
-- `POST /api/wallet/daily` — one 25 Canto claim per UTC day
-- `POST /api/wallet/convert` — convert Canto to Canato (1:1; amount 100–100000)
+## Routes
+- GET /api/health
+- POST /api/auth/signup and /api/auth/login
+- GET /api/me
+- GET /api/worlds (public), GET /api/worlds/mine (owner), GET /api/worlds/:id
+- POST /api/worlds, DELETE /api/worlds/:id
+- GET /api/groups, POST /api/groups
+- GET /api/avatar, PUT /api/avatar
+- GET /api/market/items, POST /api/market/purchase
+- GET /api/inventory
+- POST /api/wallet/daily
+- POST /api/wallet/convert
 
-## Deploy
-1. Create a Cloudflare D1 database named `cararenato`.
-2. Apply `worker/schema.sql` to that database.
-3. Put the D1 database ID into `wrangler.toml` under `database_id`.
-4. Run `npx wrangler secret put JWT_SECRET` and enter a long random secret.
-5. Deploy with `npx wrangler deploy`.
-6. Deploy the static repository to Cloudflare Pages with output directory `/`.
-7. Open `account.html`, expand **서버 연결 설정**, and save the deployed Worker URL.
+## Cloudflare Pages (recommended)
+The Pages route adapter is functions/api/[...path].js and forwards requests to worker/index.js.
+1. Create a D1 database.
+2. Apply worker/schema.sql to it.
+3. In Pages project Settings → Functions → D1 database bindings, add binding name DB and select that database.
+4. In Pages project Settings → Variables and Secrets, add secret JWT_SECRET.
+5. Redeploy Pages. Frontend account pages use the same-origin /api endpoints automatically.
 
-## Security / production status
-Passwords are hashed with PBKDF2-SHA256 and random salts. API sessions are signed HMAC bearer tokens with a seven-day expiry. D1 is required. This is an MVP foundation, not a production-hardened consumer platform: add abuse/rate limiting, email/phone verification, moderation, audit logs, backups, and payment compliance before public launch. No real-money payments are implemented.
+## Standalone Worker alternative
+1. Set database_id in wrangler.toml.
+2. Apply worker/schema.sql to the D1 database.
+3. Run npx wrangler secret put JWT_SECRET.
+4. Run npx wrangler deploy.
+5. Enter the Worker URL in account.html → server connection settings.
+
+## Security and scope
+Passwords use PBKDF2-SHA256 with random salts. Sessions are HMAC-signed bearer tokens with a seven-day expiry. D1 is required. This is an MVP foundation, not a production-hardened consumer platform. Rate limiting, account recovery, email/phone verification, moderation, audit logs, backups, payment compliance and anti-fraud systems are still required. No real-money payments are implemented.
