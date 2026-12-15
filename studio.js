@@ -1,5 +1,6 @@
 import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+import { TransformControls } from 'three/addons/controls/TransformControls.js';
 
 const $ = (q) => document.querySelector(q);
 const stage = $('#stage');
@@ -14,6 +15,10 @@ renderer.shadowMap.enabled = true;
 renderer.shadowMap.type = THREE.PCFSoftShadowMap;
 stage.appendChild(renderer.domElement);
 const controls = new OrbitControls(camera, renderer.domElement);
+const transform = new TransformControls(camera, renderer.domElement);
+scene.add(transform);
+transform.addEventListener('dragging-changed', e => { controls.enabled = !e.value && !preview; });
+transform.addEventListener('objectChange', () => { if (selected) { ['x','y','z'].forEach((k,i)=>{ $('#p'+k).value=selected.position.getComponent(i).toFixed(2); $('#s'+k).value=selected.scale.getComponent(i).toFixed(2); }); } });
 controls.enableDamping = true;
 controls.target.set(0, 1, 0);
 scene.add(new THREE.HemisphereLight(0xcbd7ff, 0x252033, 2));
@@ -34,7 +39,7 @@ function geometry(type){
  return new THREE.BoxGeometry(1.4,1.4,1.4);
 }
 function select(mesh){
- selected=mesh; $('#noSelection').hidden=!!mesh; $('#properties').hidden=!mesh;
+ selected=mesh; if(mesh && tool!=='select') transform.attach(mesh); else transform.detach(); $('#noSelection').hidden=!!mesh; $('#properties').hidden=!mesh;
  if(mesh){
   $('#objectName').value=mesh.userData.name;
   $('#objectColor').value='#'+mesh.material.color.getHexString();
@@ -78,8 +83,8 @@ function resize(){const w=Math.max(stage.clientWidth,1),h=Math.max(stage.clientH
 new ResizeObserver(resize).observe(stage);resize();
 $('#addPart').onclick=()=>add();
 document.querySelectorAll('[data-shape]').forEach(b=>b.onclick=()=>add(b.dataset.shape));
-document.querySelectorAll('[data-tool]').forEach(b=>b.onclick=()=>{tool=b.dataset.tool;document.querySelectorAll('[data-tool]').forEach(x=>x.classList.toggle('active',x===b));toast(tool==='move'?'속성 패널에서 위치를 변경하세요.':tool==='rotate'?'회전은 오브젝트 속성에서 조정할 수 있습니다.':'선택 모드');});
-renderer.domElement.addEventListener('pointerdown',e=>{const r=renderer.domElement.getBoundingClientRect();pointer.set((e.clientX-r.left)/r.width*2-1,-((e.clientY-r.top)/r.height*2-1));raycaster.setFromCamera(pointer,camera);select(raycaster.intersectObjects(objects)[0]?.object||null);});
+document.querySelectorAll('[data-tool]').forEach(b=>b.onclick=()=>{tool=b.dataset.tool;document.querySelectorAll('[data-tool]').forEach(x=>x.classList.toggle('active',x===b));if(tool==='select')transform.detach();else if(selected){transform.attach(selected);transform.setMode(tool==='rotate'?'rotate':'translate');}toast(tool==='move'?'이동 기즈모를 활성화했습니다.':tool==='rotate'?'회전 기즈모를 활성화했습니다.':'선택 모드');});
+renderer.domElement.addEventListener('pointerdown',e=>{if(transform.dragging)return;const r=renderer.domElement.getBoundingClientRect();pointer.set((e.clientX-r.left)/r.width*2-1,-((e.clientY-r.top)/r.height*2-1));raycaster.setFromCamera(pointer,camera);select(raycaster.intersectObjects(objects)[0]?.object||null);});
 $('#objectName').onchange=e=>{if(selected){selected.userData.name=e.target.value||'Part';renderList();}};
 $('#objectColor').oninput=e=>{if(selected)selected.material.color.set(e.target.value);};
 ['x','y','z'].forEach((k,i)=>{$('#p'+k).onchange=e=>{if(selected)selected.position.setComponent(i,Number(e.target.value)||0);};$('#s'+k).onchange=e=>{if(selected)selected.scale.setComponent(i,Math.max(.1,Number(e.target.value)||1));};});
@@ -91,9 +96,9 @@ $('#importFile').onchange=async e=>{const file=e.target.files?.[0];if(!file)retu
 $('#publish').onclick=()=>$('#publishModal').classList.add('open');
 $('#closeModal').onclick=()=>$('#publishModal').classList.remove('open');
 $('#publishExport').onclick=publish;
-$('#home').onclick=()=>{camera.position.set(12,10,14);controls.target.set(0,1,0);};
+$('#home').onclick=()=>{camera.position.set(12,10,14);controls.target.set(0,1,0);controls.update();};
 $('#gridToggle').onclick=()=>{gridOn=!gridOn;grid.visible=gridOn;};
-$('#play').onclick=()=>{preview=!preview;controls.enabled=!preview;$('#play').textContent=preview?'■ 편집으로 돌아가기':'▶ 미리보기';toast(preview?'장면 미리보기 모드':'편집 모드');};
-window.addEventListener('keydown',e=>{if(e.key==='Delete'&&selected)$('#delete').click();if(e.key==='Escape'&&preview){preview=false;controls.enabled=true;$('#play').textContent='▶ 미리보기';}});
+$('#play').onclick=()=>{preview=!preview;transform.detach();controls.enabled=!preview;$('#play').textContent=preview?'■ 편집으로 돌아가기':'▶ 미리보기';toast(preview?'장면 미리보기 모드':'편집 모드');};
+window.addEventListener('keydown',e=>{if(e.key==='Delete'&&selected)$('#delete').click();if(e.key==='Escape'&&preview){preview=false;controls.enabled=true;$('#play').textContent='▶ 미리보기';if(selected&&tool!=='select'){transform.attach(selected);transform.setMode(tool==='rotate'?'rotate':'translate');}}});
 try{const saved=localStorage.getItem('cararenato-world-draft');if(saved)loadProject(JSON.parse(saved));else{add('box');add('sphere');add('cylinder');}}catch{add('box');}
 function animate(){requestAnimationFrame(animate);controls.update();renderer.render(scene,camera);}animate();
