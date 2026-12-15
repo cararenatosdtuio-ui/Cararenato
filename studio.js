@@ -67,17 +67,24 @@ function loadProject(d){
 }
 function download(obj,name){const blob=new Blob([JSON.stringify(obj,null,2)],{type:'application/json'});const url=URL.createObjectURL(blob);const a=document.createElement('a');a.href=url;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);}
 function safeSlug(s){return String(s).toLowerCase().replace(/[^a-z0-9가-힣]+/g,'-').replace(/^-|-$/g,'')||'world';}
-function publish(){
+async function publish(){
  const d=projectData();const title=$('#gameTitle').value.trim()||d.name;const id='world-'+Date.now().toString(36);
  d.id=id;d.game={title,description:$('#gameDescription').value.trim(),updatedAt:new Date().toISOString()};
  const projects=JSON.parse(localStorage.getItem('cara-published-worlds')||'[]');
- projects.unshift(d);localStorage.setItem('cara-published-worlds',JSON.stringify(projects.slice(0,50)));
  const games=JSON.parse(localStorage.getItem('cara-games')||'[]');
- games.unshift({id,name:title,description:d.game.description,updatedAt:d.game.updatedAt});
+ const api=(localStorage.getItem('cararenato-api-url')||'').replace(/\\/$/,'');
+ const token=localStorage.getItem('cararenato-session-token');
+ let onlineId=null;
+ if(api&&token){
+  try{const response=await fetch(api+'/api/worlds',{method:'POST',headers:{'Content-Type':'application/json','Authorization':'Bearer '+token},body:JSON.stringify({title,description:d.game.description,project:d,visibility:'public'})});const result=await response.json();if(!response.ok)throw new Error(result.error||'게시 실패');onlineId=result.id;}
+  catch(error){toast('온라인 게시 실패: '+error.message);return;}
+ }
+ projects.unshift(d);localStorage.setItem('cara-published-worlds',JSON.stringify(projects.slice(0,50)));
+ games.unshift({id,name:title,description:d.game.description,updatedAt:d.game.updatedAt,onlineId});
  localStorage.setItem('cara-games',JSON.stringify(games.slice(0,50)));
  localStorage.setItem('cara-world-'+id,JSON.stringify(d));
  download(d,safeSlug(title)+'.cararenato.json');
- $('#publishModal').classList.remove('open');toast('이 브라우저에 게시 초안을 등록했습니다.');
+ $('#publishModal').classList.remove('open');toast(onlineId?'온라인 게임 서버에 게시했습니다.':'로컬 게시 초안을 저장했습니다. 실제 공개는 계정/API 연결이 필요합니다.');
 }
 function resize(){const w=Math.max(stage.clientWidth,1),h=Math.max(stage.clientHeight,1);camera.aspect=w/h;camera.updateProjectionMatrix();renderer.setSize(w,h);}
 new ResizeObserver(resize).observe(stage);resize();
