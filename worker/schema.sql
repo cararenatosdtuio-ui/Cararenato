@@ -26,3 +26,15 @@ CREATE TABLE IF NOT EXISTS daily_claims (
 );
 CREATE INDEX IF NOT EXISTS worlds_owner_idx ON worlds(owner_id);
 CREATE INDEX IF NOT EXISTS groups_owner_idx ON groups(owner_id);
+CREATE TABLE IF NOT EXISTS market_items (
+ id TEXT PRIMARY KEY, name TEXT NOT NULL, description TEXT NOT NULL DEFAULT '',
+ item_type TEXT NOT NULL, price INTEGER NOT NULL CHECK(price >= 0),
+ icon TEXT NOT NULL DEFAULT '◆', active INTEGER NOT NULL DEFAULT 1
+);
+INSERT OR IGNORE INTO market_items(id,name,description,item_type,price,icon) VALUES
+ ('halo','오로라 헤일로','빛나는 머리 장식','머리 장식',120,'✨'),
+ ('wings','네온 윙','네온 등 장식','등 장식',250,'🪽'),
+ ('crown','크리스탈 크라운','크리스탈 왕관','머리 장식',400,'👑'),
+ ('sword','스타라이트 소드','별빛 검 장식','등 장식',180,'⚔️'),
+ ('hood','미드나잇 후드','어두운 후드','의상',90,'🧥'),
+ ('pet','미니 별 정령','작은 별 펫','펫',300,'🌟');
