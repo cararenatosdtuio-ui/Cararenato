@@ -22,7 +22,7 @@ The Pages route adapter is functions/api/[...path].js and forwards requests to w
 5. Redeploy Pages. Frontend account pages use the same-origin /api endpoints automatically.
 
 ## Standalone Worker alternative
-1. Set database_id in wrangler.toml.
+1. Copy wrangler.worker.example.toml to wrangler.toml and set database_id to your D1 database ID.
 2. Apply worker/schema.sql to the D1 database.
 3. Run npx wrangler secret put JWT_SECRET.
 4. Run npx wrangler deploy.
