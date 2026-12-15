@@ -24,3 +24,16 @@ No build command or paid API is required for this static preview.
 
 ## Next
 Implement Cloudflare Worker API, D1 database, secure account sessions, game publishing, and the browser-based 3D Creator Studio.
+
+## Creator Studio (Beta)
+
+Open `studio.html` after deploying the repository. The browser-based editor uses Three.js from jsDelivr and includes:
+- 3D scene with orbit camera, grid, lighting and shadows
+- Add block, sphere, cylinder and cone parts
+- Select objects, rename, recolor, resize, reposition and delete
+- Save a draft in the current browser and export/import the project JSON file
+- Prepare a project metadata export
+
+### Current limitations
+
+This is an early browser editor prototype, not a Roblox-equivalent engine. Projects are stored locally unless exported. There is no cloud account system, public game hosting, multiplayer runtime, moderation service, or server-side publishing yet. The homepage demo login is not secure and must not be used with a real password.
