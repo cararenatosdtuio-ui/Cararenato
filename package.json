@@ -1,0 +1,9 @@
+{
+  "name": "cararenato-platform",
+  "private": true,
+  "version": "0.2.0",
+  "type": "module",
+  "scripts": {
+    "check": "node --check app.js && node --check portal.js && node --check account.js && node --check studio.js && node --check play.js && node --check avatar.js && node --check worker/index.js && node --check 'functions/api/[[path]].js'"
+  }
+}
