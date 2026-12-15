@@ -1,5 +1,5 @@
-import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js';
-import { OrbitControls } from 'https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/controls/OrbitControls.js';
+import * as THREE from 'three';
+import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 const stage=document.querySelector('#stage'),scene=new THREE.Scene();scene.background=new THREE.Color('#0d111b');scene.fog=new THREE.Fog('#0d111b',35,90);
 const camera=new THREE.PerspectiveCamera(55,1,.1,150);camera.position.set(12,10,14);
 const renderer=new THREE.WebGLRenderer({antialias:true});renderer.setPixelRatio(Math.min(devicePixelRatio,2));renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;stage.appendChild(renderer.domElement);
@@ -24,7 +24,7 @@ document.querySelector('#objectColor').oninput=e=>{if(selected)selected.material
 ['x','y','z'].forEach((k,i)=>{document.querySelector('#p'+k).onchange=e=>{if(selected)selected.position.setComponent(i,Number(e.target.value)||0)};document.querySelector('#s'+k).onchange=e=>{if(selected)selected.scale.setComponent(i,Math.max(.1,Number(e.target.value)||1))}});
 document.querySelector('#delete').onclick=()=>{if(!selected)return;scene.remove(selected);objects.splice(objects.indexOf(selected),1);select(null);toast('오브젝트를 삭제했습니다.')};
 document.querySelector('#save').onclick=()=>{localStorage.setItem('cararenato-world-draft',JSON.stringify(data()));toast('이 브라우저에 프로젝트를 저장했습니다.')};
-document.querySelector('#export').onclick=()=>download(data(),(data().name||'world').replace(/[^a-z0-9가-힣-_]/gi,'_')+'.cararenato.json');
+document.querySelector('#export').onclick=()=>download(data(),(data().name||'world').replace(/[^a-z0-9가-힣-_]/gi,'_')+'.cararenato.json');\ndocument.querySelector('#import').onclick=()=>document.querySelector('#importFile').click();\ndocument.querySelector('#importFile').onchange=async e=>{const file=e.target.files?.[0];if(!file)return;try{load(JSON.parse(await file.text()));localStorage.setItem('cararenato-world-draft',JSON.stringify(data()));}catch{toast('파일을 읽을 수 없습니다.');}e.target.value='';};
 document.querySelector('#publish').onclick=()=>document.querySelector('#publishModal').classList.add('open');document.querySelector('#closeModal').onclick=()=>document.querySelector('#publishModal').classList.remove('open');
 document.querySelector('#publishExport').onclick=()=>{const d=data();d.game={title:document.querySelector('#gameTitle').value||d.name,description:document.querySelector('#gameDescription').value};download(d,'cararenato-publish-'+Date.now()+'.json');document.querySelector('#publishModal').classList.remove('open');toast('게시 준비 파일을 만들었습니다. 실제 서버 게시 기능은 미연결 상태입니다.')};
 document.querySelector('#home').onclick=()=>{camera.position.set(12,10,14);controls.target.set(0,1,0)};document.querySelector('#gridToggle').onclick=()=>{gridOn=!gridOn;grid.visible=gridOn};document.querySelector('#play').onclick=()=>{preview=!preview;controls.enabled=!preview;document.querySelector('#play').textContent=preview?'■ 편집으로 돌아가기':'▶ 미리보기';toast(preview?'미리보기 모드입니다.':'편집 모드입니다.')};
