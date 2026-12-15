@@ -72,7 +72,7 @@ async function publish(){
  d.id=id;d.game={title,description:$('#gameDescription').value.trim(),updatedAt:new Date().toISOString()};
  const projects=JSON.parse(localStorage.getItem('cara-published-worlds')||'[]');
  const games=JSON.parse(localStorage.getItem('cara-games')||'[]');
- const api=(localStorage.getItem('cararenato-api-url')||'').replace(/\\/$/,'');
+ const api=(localStorage.getItem('cararenato-api-url')||'').replace(/\/$/,'');
  const token=localStorage.getItem('cararenato-session-token');
  let onlineId=null;
  if(api&&token){
