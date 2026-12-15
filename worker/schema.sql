@@ -1,0 +1,28 @@
+PRAGMA foreign_keys = ON;
+CREATE TABLE IF NOT EXISTS users (
+ id TEXT PRIMARY KEY, username TEXT NOT NULL UNIQUE COLLATE NOCASE,
+ password_hash TEXT NOT NULL, password_salt TEXT NOT NULL,
+ canato INTEGER NOT NULL DEFAULT 500, canto INTEGER NOT NULL DEFAULT 0,
+ created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
+);
+CREATE TABLE IF NOT EXISTS worlds (
+ id TEXT PRIMARY KEY, owner_id TEXT NOT NULL, title TEXT NOT NULL,
+ description TEXT NOT NULL DEFAULT '', project_json TEXT NOT NULL,
+ visibility TEXT NOT NULL DEFAULT 'private', created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,
+ FOREIGN KEY(owner_id) REFERENCES users(id)
+);
+CREATE TABLE IF NOT EXISTS groups (
+ id TEXT PRIMARY KEY, owner_id TEXT NOT NULL, name TEXT NOT NULL,
+ description TEXT NOT NULL DEFAULT '', created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,
+ FOREIGN KEY(owner_id) REFERENCES users(id)
+);
+CREATE TABLE IF NOT EXISTS inventory (
+ user_id TEXT NOT NULL, item_id TEXT NOT NULL, acquired_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,
+ PRIMARY KEY(user_id,item_id), FOREIGN KEY(user_id) REFERENCES users(id)
+);
+CREATE TABLE IF NOT EXISTS daily_claims (
+ user_id TEXT NOT NULL, claim_date TEXT NOT NULL,
+ PRIMARY KEY(user_id,claim_date), FOREIGN KEY(user_id) REFERENCES users(id)
+);
+CREATE INDEX IF NOT EXISTS worlds_owner_idx ON worlds(owner_id);
+CREATE INDEX IF NOT EXISTS groups_owner_idx ON groups(owner_id);
