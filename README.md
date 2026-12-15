@@ -1,0 +1,26 @@
+# Cararenato
+
+Responsive dark-themed game discovery frontend prototype.
+
+## Included
+- Responsive landing page and game discovery cards
+- Category filters and search
+- Local preview sign-up and sign-in interaction
+- Creator Studio navigation placeholder
+
+## Important
+This is a static frontend preview. Preview credentials are stored in this browser only and are not secure production accounts. Do not use a real password. There is no real authentication backend, multiplayer runtime, publishing service, moderation system, or Creator Studio editor yet.
+
+## Cloudflare Pages deployment
+1. Open Workers & Pages in the Cloudflare dashboard.
+2. Create application, choose Pages, then Connect to Git.
+3. Select this repository and the main branch.
+4. Choose None as framework preset.
+5. Leave build command empty.
+6. Set build output directory to /.
+7. Deploy.
+
+No build command or paid API is required for this static preview.
+
+## Next
+Implement Cloudflare Worker API, D1 database, secure account sessions, game publishing, and the browser-based 3D Creator Studio.
