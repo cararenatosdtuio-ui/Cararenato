@@ -19,7 +19,7 @@ Dark-themed browser-first game platform foundation. Repository modules: public s
 5. Redeploy the Pages project so the Functions receive the bindings.
 6. Open /account.html on the deployed site. The API uses the same site origin automatically; the API URL field is optional.
 
-Cloudflare Worker can alternatively be deployed separately with wrangler.toml and worker/README.md.
+Cloudflare Worker can alternatively be deployed separately with wrangler.worker.example.toml and worker/README.md.
 
 ## Important limitations
 This is an early MVP foundation, not a Roblox replacement. The world runtime is single-player and browser-based; it has no collision engine, full physics, scripting sandbox, multiplayer networking, moderation, creator analytics or matchmaking. Avatar editing changes block-body colors only; no mesh clothing, layered accessories, rig animation or user-created avatar uploads yet. Marketplace entries are demo catalog items; real-money payments, transfers, payouts and phone verification are not implemented. Native Windows/macOS executables and Android/iOS apps are not built. Cloudflare resources and deployment are still required for online operation.
