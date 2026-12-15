@@ -38,3 +38,9 @@ INSERT OR IGNORE INTO market_items(id,name,description,item_type,price,icon) VAL
  ('sword','스타라이트 소드','별빛 검 장식','등 장식',180,'⚔️'),
  ('hood','미드나잇 후드','어두운 후드','의상',90,'🧥'),
  ('pet','미니 별 정령','작은 별 펫','펫',300,'🌟');
+
+CREATE TABLE IF NOT EXISTS avatar_profiles (
+ user_id TEXT PRIMARY KEY, avatar_json TEXT NOT NULL DEFAULT '{}',
+ updated_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,
+ FOREIGN KEY(user_id) REFERENCES users(id)
+);
