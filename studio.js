@@ -18,7 +18,7 @@ const controls = new OrbitControls(camera, renderer.domElement);
 const transform = new TransformControls(camera, renderer.domElement);
 scene.add(transform);
 transform.addEventListener('dragging-changed', e => { controls.enabled = !e.value && !preview; });
-transform.addEventListener('objectChange', () => { if (selected) { ['x','y','z'].forEach((k,i)=>{ $('#p'+k).value=selected.position.getComponent(i).toFixed(2); $('#s'+k).value=selected.scale.getComponent(i).toFixed(2); }); } });
+transform.addEventListener('objectChange', () => { if (selected) { ['x','y','z'].forEach((k,i)=>{ $('#p'+k).value=selected.position.getComponent(i).toFixed(2); $('#s'+k).value=selected.scale.getComponent(i).toFixed(2); $('#r'+k).value=THREE.MathUtils.radToDeg(selected.rotation.getComponent(i)).toFixed(1); }); } });
 controls.enableDamping = true;
 controls.target.set(0, 1, 0);
 scene.add(new THREE.HemisphereLight(0xcbd7ff, 0x252033, 2));
@@ -43,7 +43,7 @@ function select(mesh){
  if(mesh){
   $('#objectName').value=mesh.userData.name;
   $('#objectColor').value='#'+mesh.material.color.getHexString();
-  ['x','y','z'].forEach((k,i)=>{$('#p'+k).value=mesh.position.getComponent(i).toFixed(1);$('#s'+k).value=mesh.scale.getComponent(i).toFixed(1);});
+  ['x','y','z'].forEach((k,i)=>{$('#p'+k).value=mesh.position.getComponent(i).toFixed(1);$('#s'+k).value=mesh.scale.getComponent(i).toFixed(1);$('#r'+k).value=THREE.MathUtils.radToDeg(mesh.rotation.getComponent(i)).toFixed(1);});
  }
  renderList();
 }
@@ -87,7 +87,7 @@ document.querySelectorAll('[data-tool]').forEach(b=>b.onclick=()=>{tool=b.datase
 renderer.domElement.addEventListener('pointerdown',e=>{if(transform.dragging)return;const r=renderer.domElement.getBoundingClientRect();pointer.set((e.clientX-r.left)/r.width*2-1,-((e.clientY-r.top)/r.height*2-1));raycaster.setFromCamera(pointer,camera);select(raycaster.intersectObjects(objects)[0]?.object||null);});
 $('#objectName').onchange=e=>{if(selected){selected.userData.name=e.target.value||'Part';renderList();}};
 $('#objectColor').oninput=e=>{if(selected)selected.material.color.set(e.target.value);};
-['x','y','z'].forEach((k,i)=>{$('#p'+k).onchange=e=>{if(selected)selected.position.setComponent(i,Number(e.target.value)||0);};$('#s'+k).onchange=e=>{if(selected)selected.scale.setComponent(i,Math.max(.1,Number(e.target.value)||1));};});
+['x','y','z'].forEach((k,i)=>{$('#p'+k).onchange=e=>{if(selected)selected.position.setComponent(i,Number(e.target.value)||0);};$('#s'+k).onchange=e=>{if(selected)selected.scale.setComponent(i,Math.max(.1,Number(e.target.value)||1));};$('#r'+k).onchange=e=>{if(selected)selected.rotation.setComponent(i,THREE.MathUtils.degToRad(Number(e.target.value)||0));};});
 $('#delete').onclick=()=>{if(!selected)return;scene.remove(selected);objects.splice(objects.indexOf(selected),1);select(null);toast('오브젝트를 삭제했습니다.');};
 $('#save').onclick=()=>{localStorage.setItem('cararenato-world-draft',JSON.stringify(projectData()));toast('이 브라우저에 프로젝트를 저장했습니다.');};
 $('#export').onclick=()=>download(projectData(),safeSlug($('#projectName').value)+'.cararenato.json');
