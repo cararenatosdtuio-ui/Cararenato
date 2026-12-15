@@ -6,7 +6,7 @@
 - GET /api/me
 - GET /api/worlds (public), GET /api/worlds/mine (owner), GET /api/worlds/:id
 - POST /api/worlds, DELETE /api/worlds/:id
-- GET /api/groups, POST /api/groups
+- GET /api/groups, POST /api/groups, GET /api/groups/mine, POST /api/groups/:id/join
 - GET /api/avatar, PUT /api/avatar
 - GET /api/market/items, POST /api/market/purchase
 - GET, POST and DELETE /api/worlds/:id/players (multiplayer presence)
