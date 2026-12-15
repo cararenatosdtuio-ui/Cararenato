@@ -54,3 +54,12 @@ CREATE TABLE IF NOT EXISTS world_players (
  FOREIGN KEY(user_id) REFERENCES users(id) ON DELETE CASCADE
 );
 CREATE INDEX IF NOT EXISTS world_players_updated_idx ON world_players(world_id,updated_at);
+
+CREATE TABLE IF NOT EXISTS group_members (
+ group_id TEXT NOT NULL, user_id TEXT NOT NULL,
+ joined_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,
+ PRIMARY KEY(group_id,user_id),
+ FOREIGN KEY(group_id) REFERENCES groups(id) ON DELETE CASCADE,
+ FOREIGN KEY(user_id) REFERENCES users(id) ON DELETE CASCADE
+);
+CREATE INDEX IF NOT EXISTS group_members_user_idx ON group_members(user_id);
