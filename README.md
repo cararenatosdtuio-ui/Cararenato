@@ -1,28 +1,25 @@
 # Cararenato
 
-Dark-themed browser-first game platform foundation. This repository contains the public site, platform hub, browser 3D Creator Studio, world runtime, R6-style avatar editor, account UI, and Cloudflare Worker + D1 API source.
+Dark-themed browser-first game platform foundation. Repository modules: public site, platform hub, browser 3D Creator Studio, world runtime, R6-style avatar editor, account UI, and Cloudflare Pages Functions + D1 API.
 
-## Included now
-- Landing page with game discovery/search and responsive layout
-- Platform hub: discovery, creator dashboard, avatar, marketplace, groups, wallet, profile
-- Browser 3D Creator Studio: add/select/delete blocks, spheres, cylinders and cones; color, position, rotation and scale editing; transform gizmos; save/import/export project JSON
-- Local world preview runtime: first-person WASD movement, mouse look and jump
-- R6-style block avatar editor with per-body-part color customization and local save
-- Username/password account UI connected to Worker signup/login endpoints
-- Worker API source for hashed-password accounts, signed sessions, public/private world storage, groups, avatar profiles, daily rewards, Canto conversion, marketplace purchases and inventory
+## Included
+- Responsive game discovery landing page and platform hub
+- Creator Studio: 3D primitives, selection, color, position, rotation, scale, transform gizmos, JSON save/import/export
+- Browser world runtime: first-person WASD movement, mouse look and jump
+- R6 block avatar editor with per-body-part colors and account/local save
+- Username/password account signup and login
+- API source for password hashing, signed sessions, public worlds, groups, avatar profiles, daily rewards, Canto conversion, marketplace purchases and inventory
 - PWA manifest and service worker
 
-## Cloudflare setup required for online features
-The frontend and Worker are source code in this repository; they are not deployed automatically by a GitHub commit.
-1. Create a Cloudflare D1 database named cararenato.
-2. Apply worker/schema.sql to the database.
-3. Copy the D1 database ID into wrangler.toml in place of REPLACE_WITH_CLOUDFLARE_D1_DATABASE_ID.
-4. Set a secret: npx wrangler secret put JWT_SECRET.
-5. Deploy the Worker: npx wrangler deploy.
-6. Deploy this repository to Cloudflare Pages, using the repository's main branch, no build command, and / as the output directory.
-7. Open account.html, expand 서버 연결 설정, and save the deployed Worker URL.
+## Cloudflare Pages deployment
+1. Connect this GitHub repository to Cloudflare Pages. Use main branch, no build command, output directory /.
+2. In the Pages project's Settings → Functions → D1 database bindings, add binding name DB and select a D1 database.
+3. Create the D1 database and apply worker/schema.sql using the D1 console or Wrangler.
+4. In Pages Settings → Variables and Secrets, add secret JWT_SECRET with a long random value.
+5. Redeploy the Pages project so the Functions receive the bindings.
+6. Open /account.html on the deployed site. The API uses the same site origin automatically; the API URL field is optional.
 
-Worker route and deployment details: worker/README.md.
+Cloudflare Worker can alternatively be deployed separately with wrangler.toml and worker/README.md.
 
 ## Important limitations
-This is an early MVP foundation, not a complete Roblox replacement. The world runtime is single-player and browser-based; it has no collision engine, physics simulation, scripting sandbox, multiplayer networking, moderation, creator analytics, or server matchmaking. Avatar editing currently changes block-body colors; it does not yet support mesh clothing, layered accessories, rig animation or avatar marketplace uploads. Marketplace items are seeded demo catalog entries; real-money payments, transfers, payouts and phone verification are not implemented. Native Windows/macOS executables and Android/iOS apps are not built. Online features require the Cloudflare resources and deployment steps above.
+This is an early MVP foundation, not a Roblox replacement. The world runtime is single-player and browser-based; it has no collision engine, full physics, scripting sandbox, multiplayer networking, moderation, creator analytics or matchmaking. Avatar editing changes block-body colors only; no mesh clothing, layered accessories, rig animation or user-created avatar uploads yet. Marketplace entries are demo catalog items; real-money payments, transfers, payouts and phone verification are not implemented. Native Windows/macOS executables and Android/iOS apps are not built. Cloudflare resources and deployment are still required for online operation.
