@@ -9,6 +9,7 @@
 - GET /api/groups, POST /api/groups
 - GET /api/avatar, PUT /api/avatar
 - GET /api/market/items, POST /api/market/purchase
+- GET, POST and DELETE /api/worlds/:id/players (multiplayer presence)
 - GET /api/inventory
 - POST /api/wallet/daily
 - POST /api/wallet/convert
