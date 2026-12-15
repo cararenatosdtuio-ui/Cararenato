@@ -79,7 +79,7 @@ async function publish(){
   try{const response=await fetch(api+'/api/worlds',{method:'POST',headers:{'Content-Type':'application/json','Authorization':'Bearer '+token},body:JSON.stringify({title,description:d.game.description,project:d,visibility:'public'})});const result=await response.json();if(!response.ok)throw new Error(result.error||'게시 실패');onlineId=result.id;}
   catch(error){toast('온라인 게시 실패: '+error.message);return;}
  }
- projects.unshift(d);localStorage.setItem('cara-published-worlds',JSON.stringify(projects.slice(0,50)));
+ if(onlineId)d.onlineId=onlineId;projects.unshift(d);localStorage.setItem('cara-published-worlds',JSON.stringify(projects.slice(0,50)));
  games.unshift({id,name:title,description:d.game.description,updatedAt:d.game.updatedAt,onlineId});
  localStorage.setItem('cara-games',JSON.stringify(games.slice(0,50)));
  localStorage.setItem('cara-world-'+id,JSON.stringify(d));
