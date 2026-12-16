@@ -1,6 +1,8 @@
 const $=s=>document.querySelector(s);
 let filter="all",user=localStorage.getItem("cararenato-preview-user");
 const data=[];
+function badgeSuffix(account){const role=String(account?.role||account?.badge_role||'').toLowerCase();if(role==='owner')return '';if(role==='developer')return '🛠️';if(role==='verified'||account?.verified===true)return '✅';return ''}
+function displayName(name,account){return String(name||'Cararenato Creator')+badgeSuffix(account)}
 function toast(t){const e=$("#toast");e.textContent=t;e.classList.add("show");setTimeout(()=>e.classList.remove("show"),2300)}
 function escapeHtml(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
 function demoWorld(id,title,description,category,icon,objects){
@@ -47,7 +49,7 @@ function render(){
  const q=$("#search").value.toLowerCase();
  const rows=[...data,...refreshLocal().filter(x=>!data.some(y=>y.id===x.id))].filter(g=>(filter==="all"||g.category==="all"||g.category===filter)&&(g.title+" "+g.description+" "+g.creator).toLowerCase().includes(q));
  const tone={obby:"a",adventure:"b",simulator:"c",rpg:"d"};
- $("#grid").innerHTML=rows.length?rows.map(g=>'<article class="card"><div class="cover '+(tone[g.category]||'c')+'"><span>PLAYABLE WORLD</span>'+(g.icon||'🌐')+'</div><div class="info"><strong>'+escapeHtml(g.title)+'</strong><p>'+escapeHtml(g.description||'설명 없음')+'</p><div class="details"><span>'+escapeHtml(g.creator||'Cararenato Creator')+'</span><a href="./play.html?id='+encodeURIComponent(g.id)+'">플레이 →</a></div></div></article>').join(""):'<div class="empty-state">검색 결과가 없습니다.</div>';
+ $("#grid").innerHTML=rows.length?rows.map(g=>'<article class="card"><div class="cover '+(tone[g.category]||'c')+'"><span>PLAYABLE WORLD</span>'+(g.icon||'🌐')+'</div><div class="info"><strong>'+escapeHtml(g.title)+'</strong><p>'+escapeHtml(g.description||'설명 없음')+'</p><div class="details"><span>'+escapeHtml(displayName(g.creator||'Cararenato Creator',{role:g.creator_role,verified:g.creator_verified}))+'</span><a href="./play.html?id='+encodeURIComponent(g.id)+'">플레이 →</a></div></div></article>').join(""):'<div class="empty-state">검색 결과가 없습니다.</div>';
 }
 async function loadWorlds(){
  const base=(localStorage.getItem("cararenato-api-url")||"").replace(/\/$/,"");
