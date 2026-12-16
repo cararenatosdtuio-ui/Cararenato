@@ -1,5 +1,8 @@
 name: Build Cararenato Windows app
 
+permissions:
+  contents: write
+
 on:
   workflow_dispatch:
   push:
@@ -33,3 +36,13 @@ jobs:
           path: cararenato-next/dist/*.exe
           if-no-files-found: error
           retention-days: 14
+      - name: Publish Windows early-access release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: cararenato-desktop-v0.1.0
+          name: Cararenato for Windows v0.1.0
+          files: cararenato-next/dist/*.exe
+          prerelease: true
+          overwrite_files: true
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
