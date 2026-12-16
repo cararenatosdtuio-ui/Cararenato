@@ -42,8 +42,8 @@ jobs:
       - name: Publish Windows early-access release
         uses: softprops/action-gh-release@v2
         with:
-          tag_name: cararenato-desktop-v0.1.0
-          name: Cararenato for Windows v0.1.0
+          tag_name: cararenato-desktop-v0.2.0
+          name: Cararenato for Windows v0.2.0
           files: cararenato-next/dist/*.exe
           prerelease: true
           overwrite_files: true
