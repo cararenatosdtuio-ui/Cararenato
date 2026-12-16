@@ -142,3 +142,15 @@ This document is the source of truth for the clean rebuild. Existing project his
 - Add creator donations/support. The independent Cararenato website cannot directly transfer Roblox Robux or debit a Roblox account; do not claim Robux transfer is available unless an official Roblox-supported integration actually exists. Provide a separate Cararenato Canato support flow only after secure wallet and transaction APIs are implemented. Donation should not require VIP/VIP+.
 - Game icon, gamepass icon, and in-game badge icon uploads must be exactly 150×150 pixels (square). Validate image dimensions before upload and server-side. If a game has no custom icon, use its configured map/experience thumbnail as the fallback display image.
 - Redesign the entire website UI consistently, responsive, dark, game-first, with dedicated discovery, videos, live, creators, and upload surfaces. Remove the old Creator Studio promotional panels and navigation.
+
+
+## Game runtime, camera, and client access policy
+- Default gameplay camera is third-person, following the player's avatar.
+- Mouse wheel zooms smoothly between third-person distance and first-person camera; near-zero camera distance switches to first-person and hides the local avatar mesh from the camera.
+- Hold right mouse button and move the mouse to orbit/rotate the camera. Prevent the browser context menu while the game canvas is active. ESC releases pointer lock.
+- Standard desktop controls: WASD movement, Space jump, Shift sprint where supported. Mobile has touch movement and look controls.
+- Runtime foundation includes player avatar, movement, camera collision/obstacle checks, world object collision, animation states, physics, and multiplayer replication. Each game may extend controls and mechanics.
+- Website/browser play is opt-in per game: only games explicitly marked webPlayable=true are playable in the website. Other games show a PC app requirement instead of a browser play button.
+- Logged-in PC app users can launch all public games without VIP/VIP+ or per-game Canato payment. Game access is free in the app; in-game optional purchases/gamepasses remain separate and clearly disclosed.
+- Native PC app must authenticate the same Cararenato account and request a server-issued app session. Never trust a URL query parameter or client-side flag as proof that a player is using the native app. The web/app entitlement decision must be enforced by the game API.
+- The current website play runtime is a basic Three.js prototype and native app client is not yet built. Do not claim Roblox-equivalent physics, scripting, networking, avatar rigs, moderation, voice, or full engine APIs are complete until implemented and tested.
