@@ -1,6 +1,6 @@
 {
   "name": "cararenato-desktop",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "private": true,
   "description": "Cararenato standalone Windows client",
   "main": "desktop/main.cjs",
@@ -15,7 +15,9 @@
   "build": {
     "appId": "com.cararenato.desktop",
     "productName": "Cararenato",
-    "directories": { "output": "dist" },
+    "directories": {
+      "output": "dist"
+    },
     "files": [
       "index.html",
       "styles.css",
@@ -26,7 +28,12 @@
       "icon.svg",
       "desktop/**/*"
     ],
-    "win": { "target": ["nsis"] },
+    "win": {
+      "target": [
+        "nsis"
+      ],
+      "artifactName": "Cararenato-Setup-${version}.${ext}"
+    },
     "nsis": {
       "oneClick": false,
       "allowToChangeInstallationDirectory": true,
