@@ -1,4 +1,4 @@
-const CACHE='cararenato-shell-v7';
+const CACHE='cararenato-shell-v8';
 const CORE=['/','/index.html','/styles.css','/app.js','/portal.html','/portal.css','/portal.js','/studio.html','/studio.css','/studio.js','/play.html','/play.css','/play.js','/avatar.html','/account.html','/account.css','/account.js','/manifest.webmanifest','/icon.svg'];
 self.addEventListener('install',event=>event.waitUntil(caches.open(CACHE).then(cache=>cache.addAll(CORE)).catch(()=>{}).then(()=>self.skipWaiting())));
 self.addEventListener('activate',event=>event.waitUntil(caches.keys().then(keys=>Promise.all(keys.filter(key=>key.startsWith('cararenato-shell-')&&key!==CACHE).map(key=>caches.delete(key)))).then(()=>self.clients.claim())));
