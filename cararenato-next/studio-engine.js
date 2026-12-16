@@ -22,7 +22,7 @@ export async function createStudio(canvas, callbacks={}){
   function serialize(){return {schema:"cararenato-world-v1",name:"My First World",objects:objects.map(o=>({id:o.id,type:o.type,name:o.name,color:o.color,position:{x:+o.mesh.position.x.toFixed(2),y:+o.mesh.position.y.toFixed(2),z:+o.mesh.position.z.toFixed(2)},rotation:{x:+o.mesh.rotation.x.toFixed(2),y:+o.mesh.rotation.y.toFixed(2),z:+o.mesh.rotation.z.toFixed(2)},scale:{x:+o.mesh.scale.x.toFixed(2),y:+o.mesh.scale.y.toFixed(2),z:+o.mesh.scale.z.toFixed(2)}}))}}
   function find(id){return objects.find(o=>o.id===id)}
   function selection(){const o=find(selectedId);if(!o)return null;return {id:o.id,type:o.type,name:o.name,color:o.color,position:{x:+o.mesh.position.x.toFixed(2),y:+o.mesh.position.y.toFixed(2),z:+o.mesh.position.z.toFixed(2)},scale:{x:+o.mesh.scale.x.toFixed(2),y:+o.mesh.scale.y.toFixed(2),z:+o.mesh.scale.z.toFixed(2)}}}
-  function refresh(){callbacks.onTree?.(objects.map(o=>({id:o.id,name:o.name,selected:o.id===selectedId})));callbacks.onSelection?.(selection());$("#studioDummy");}
+  function refresh(){callbacks.onTree?.(objects.map(o=>({id:o.id,name:o.name,selected:o.id===selectedId})));callbacks.onSelection?.(selection());}
   function selectObject(id){selectedId=find(id)?id:null;refresh()}
   function addObject(type){snap();const entry=makeEntry(type);selectObject(entry.id);emitStatus(entry.name+" 추가됨")}
   function deleteSelected(){if(!selectedId)return;snap();const o=find(selectedId);root.remove(o.mesh);o.mesh.geometry.dispose();if(Array.isArray(o.mesh.material))o.mesh.material.forEach(m=>m.dispose());else o.mesh.material.dispose();objects=objects.filter(x=>x.id!==selectedId);selectedId=null;refresh();emitStatus("오브젝트 삭제됨")}
