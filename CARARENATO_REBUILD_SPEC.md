@@ -41,8 +41,9 @@ This document is the source of truth for the clean rebuild. Existing project his
 - Daily login reward: 10 Canto.
 - Valid playtime reward: 1 Canto per 10 minutes.
 - Exchange: 100 Canto = 100 Canato.
+- **Canto is non-tradable and non-transferable** between users. It cannot be sold, exchanged between users, or sent as a gift.
 - No cash-out / withdrawal of virtual currency.
-- A cumulative Canato purchase of KRW 100,000 unlocks fee-free Canato transfers between users on web and in-game.
+- A cumulative Canato purchase of KRW 100,000 unlocks fee-free Canato transfers between users on web and in-game, subject to the separate gifting restriction below.
 - Developer account has unlimited Canato and Canto.
 
 ### Purchase packs (user-defined baseline)
@@ -103,6 +104,7 @@ This document is the source of truth for the clean rebuild. Existing project his
 - Standard limited price range: 50–1,000 Canato.
 - **VIP exception:** eligible VIP members do not pay the additional Limited listing surcharge.
 - **Developer exception:** Cararenato can list Limited items without a quantity cap, choose an optional sale end date, and set any price freely, including outside ordinary creator price limits. Developer privileges supersede ordinary creator and VIP listing constraints.
+- **Trading and gifting rules:** ordinary users cannot trade or transfer items, gamepasses, or currencies directly between accounts. A dedicated gifting feature is available only to users with an active VIP or VIP+ membership; gifting is a one-way gift flow, not a trade or exchange. Only platform-designated gift-eligible items/gamepasses may be gifted. Canto is never giftable or transferable, including through the gifting feature. Canato transfers remain governed only by the separate Canato transfer eligibility rule; they are not part of item gifting.
 - Preserve the existing user-defined item trading restrictions and eligibility rules; do not invent cash-out or off-platform item transfer.
 
 ## Creator status and special items
