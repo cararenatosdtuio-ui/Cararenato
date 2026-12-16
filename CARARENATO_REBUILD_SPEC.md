@@ -133,3 +133,12 @@ This document is the source of truth for the clean rebuild. Existing project his
 - The Cararenato owner account has unlimited **all currencies**: Canato, Canto, and every game-specific currency in every game. Show available balances as **INF** and allow eligible purchases without balance deductions.
 - Show an **Owner** tag next to the Cararenato account name in chat messages and identity surfaces (profile, member list, etc.).
 - Owner role must be granted and verified server-side from the protected account record, never from a client-editable username or localStorage value. The current browser-only preview may render the badge based on the account name for visual testing, but this is not secure authorization and must not be used for production permissions.
+
+
+## Video, live, creator social, and asset image requirements
+- Remove Creator Studio links/entry points from the public website navigation and homepage. Do not expose a Studio website route in the redesigned public site.
+- Support game video recording/import and upload, public video feed, creator profiles, follow/unfollow, and creator live streaming with chat and viewer counts. These require authenticated backend, video storage/transcoding, moderation, and a streaming ingest/playback service; never label local previews as published uploads or real broadcasts.
+- Follow relationships and creator supporter records must be persistent and server-side.
+- Add creator donations/support. The independent Cararenato website cannot directly transfer Roblox Robux or debit a Roblox account; do not claim Robux transfer is available unless an official Roblox-supported integration actually exists. Provide a separate Cararenato Canato support flow only after secure wallet and transaction APIs are implemented. Donation should not require VIP/VIP+.
+- Game icon, gamepass icon, and in-game badge icon uploads must be exactly 150×150 pixels (square). Validate image dimensions before upload and server-side. If a game has no custom icon, use its configured map/experience thumbnail as the fallback display image.
+- Redesign the entire website UI consistently, responsive, dark, game-first, with dedicated discovery, videos, live, creators, and upload surfaces. Remove the old Creator Studio promotional panels and navigation.
