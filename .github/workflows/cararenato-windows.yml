@@ -1,0 +1,32 @@
+name: Build Cararenato Windows app
+
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - "cararenato-next/**"
+      - ".github/workflows/cararenato-windows.yml"
+
+jobs:
+  build-windows:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: cararenato-next/package.json
+      - name: Install dependencies
+        working-directory: cararenato-next
+        run: npm install
+      - name: Build Windows installer
+        working-directory: cararenato-next
+        run: npm run desktop:build
+      - name: Upload installer
+        uses: actions/upload-artifact@v4
+        with:
+          name: Cararenato-Windows-Installer
+          path: cararenato-next/dist/*.exe
+          if-no-files-found: error
+          retention-days: 14
