@@ -1,0 +1,36 @@
+{
+  "name": "cararenato-desktop",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Cararenato standalone Windows client",
+  "main": "desktop/main.cjs",
+  "scripts": {
+    "desktop:dev": "electron .",
+    "desktop:build": "electron-builder --win nsis"
+  },
+  "devDependencies": {
+    "electron": "^33.2.1",
+    "electron-builder": "^25.1.8"
+  },
+  "build": {
+    "appId": "com.cararenato.desktop",
+    "productName": "Cararenato",
+    "directories": { "output": "dist" },
+    "files": [
+      "index.html",
+      "styles.css",
+      "app.js",
+      "game-engine.js",
+      "manifest.webmanifest",
+      "icon.svg",
+      "desktop/**/*"
+    ],
+    "win": { "target": ["nsis"] },
+    "nsis": {
+      "oneClick": false,
+      "allowToChangeInstallationDirectory": true,
+      "createDesktopShortcut": true,
+      "createStartMenuShortcut": true
+    }
+  }
+}
