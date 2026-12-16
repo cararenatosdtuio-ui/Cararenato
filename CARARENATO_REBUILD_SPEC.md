@@ -21,8 +21,10 @@ This document is the source of truth for the clean rebuild. Existing project his
 - Username + password registration/login; do not require Google login.
 - Profile, avatar, settings, password change, and phone verification setting.
 - Phone verification is a planned account setting; do not claim SMS works until a provider is configured.
-- Developer account: `Cararenato_Studio10`.
+- **Developer account username/display name: `Cararenato`** (replaces the previous `Cararenato_Studio10` name).
+- Migrate the previous developer account's ownership, permissions, assets, and creator history to the Cararenato developer identity without losing data. Do not silently create a second unrelated developer account.
 - Developer account receives administrator/developer privileges and unlimited Canato, Canto, and platform generation quotas.
+- Developer account may set Limited item prices freely, without the ordinary creator price range or listing-price restrictions. Developer listings may have unlimited quantity and an optional sale end date.
 - Never store plaintext passwords; use secure password hashing and server-side sessions.
 
 ## Core platform
@@ -57,13 +59,24 @@ This document is the source of truth for the clean rebuild. Existing project his
 - PC/web purchase target: 1.2× the mobile amount, with the previously requested additional bonuses.
 - Payment provider integration is not to be represented as live until credentials, merchant approval, and payment tests exist.
 
+## Plus / VIP membership
+- Add a premium-style membership called **Plus**, with the purchasable membership tier presented as **VIP** (UI can show “Plus VIP”).
+- Membership price, billing period, renewal/cancellation policy, and payment provider must be configurable; do not invent a price or claim purchases work until payment integration is approved and tested.
+- VIP members can list eligible Limited items without paying the normal additional Limited listing fee. This benefit waives only the extra Limited listing surcharge; it does not waive unrelated fees or platform rules unless explicitly configured.
+- VIP members receive **5% off eligible avatar/item marketplace purchases and gamepasses**. Calculate and validate discounts server-side; show the undiscounted price, discount, and final price clearly. Do not stack discounts unless an explicit platform rule allows it.
+- VIP members receive free access to create/use private (VIP) servers for eligible games. Game creators may still control whether their game supports private servers; do not promise a private server for games that do not implement the feature.
+- VIP-exclusive avatar items are included, including a **nickname visual effect** (nameplate / nickname effect). These are platform-owned membership perks and must be clearly marked VIP-exclusive.
+- Membership status and benefits must be checked server-side and reflected consistently on web, PC, and mobile.
+- Provide a visible membership page explaining benefits, active status, expiry/renewal state, and cancellation/manage options once billing is implemented.
+
 ## Creator marketplace
 - Avatar-item upload fee: 100 Canato.
 - Standard item price range: 50–100 Canato (target average around 95).
-- Limited listing surcharge: 500 Canato.
+- Limited listing surcharge: 500 Canato for ordinary non-VIP creators.
 - Standard creator limited quantity range: 10–10,000.
 - Standard limited price range: 50–1,000 Canato.
-- **Developer-only exception:** Cararenato's owner/developer can list limited items without a quantity cap and may set an optional sale end date. This exception is not available to ordinary users.
+- **VIP exception:** eligible VIP members do not pay the additional Limited listing surcharge.
+- **Developer exception:** Cararenato can list Limited items without a quantity cap, choose an optional sale end date, and set any price freely, including outside ordinary creator price limits. Developer privileges supersede ordinary creator and VIP listing constraints.
 - Preserve the existing user-defined item trading restrictions and eligibility rules; do not invent cash-out or off-platform item transfer.
 
 ## Creator status and special items
@@ -71,13 +84,13 @@ This document is the source of truth for the clean rebuild. Existing project his
 - VFX accessories and spawn effects: developer-only by default; may be available to users with the C check mark.
 - Titles: developer-only.
 - Developer ranking is fixed and excluded from ordinary user TOP 100.
-- Developer chat tag exact text: `Lantern Roblox Live Platform Developer` only if the user explicitly retains this legacy badge string; otherwise use Cararenato branding for new UI. Do not automatically show legacy Lantern branding across the platform.
+- Developer display name and new platform UI branding must say **Cararenato**. Do not show the old `Cararenato_Studio10` name in new UI, except where needed privately for safe account/data migration.
 
 ## Security, compliance, and implementation rules
 - Use secure server-side authorization for developer-only actions and economy changes.
-- Never trust client-supplied balances, ownership, purchase status, or admin role.
+- Never trust client-supplied balances, ownership, purchase status, membership status, discount amount, or admin role.
 - Do not expose secrets in client code or public commits.
-- Keep an audit trail for currency, item uploads, purchases, transfers, and admin changes.
+- Keep an audit trail for currency, item uploads, purchases, transfers, membership changes, discounts, and admin changes.
 - Clearly distinguish implemented features, demos, and features awaiting external provider setup.
 - Build for free/zero-cost services wherever practical; do not add paid APIs or subscriptions without explicit approval.
 
