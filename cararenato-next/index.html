@@ -1,0 +1,93 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#090b12">
+  <meta name="description" content="Cararenato — Play, create and share your own worlds.">
+  <title>Cararenato — Play. Create. Belong.</title>
+  <link rel="manifest" href="./manifest.webmanifest">
+  <link rel="icon" href="./icon.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800;900&family=Noto+Sans+KR:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="./styles.css">
+</head>
+<body>
+  <div class="app-shell">
+    <aside class="sidebar" id="sidebar">
+      <a class="brand" href="#" aria-label="Cararenato Home"><span class="brand-mark">C</span><span>cararenato</span></a>
+      <div class="side-scroll">
+        <div class="nav-label">DISCOVER</div>
+        <button class="nav-item active" data-page="discover"><span class="nav-icon">⌂</span><span>둘러보기</span></button>
+        <button class="nav-item" data-page="charts"><span class="nav-icon">↗</span><span>인기 차트</span></button>
+        <button class="nav-item" data-page="catalog"><span class="nav-icon">◈</span><span>마켓플레이스</span></button>
+        <div class="nav-label">YOUR WORLD</div>
+        <button class="nav-item" data-page="avatar"><span class="nav-icon">♙</span><span>아바타</span></button>
+        <button class="nav-item" data-page="inventory"><span class="nav-icon">▦</span><span>인벤토리</span></button>
+        <button class="nav-item" data-page="friends"><span class="nav-icon">♧</span><span>친구</span></button>
+        <div class="nav-label">CREATE</div>
+        <button class="nav-item" data-page="create"><span class="nav-icon">✳</span><span>Creator Hub</span><span class="tiny-tag">NEW</span></button>
+        <button class="nav-item" data-page="mygames"><span class="nav-icon">◇</span><span>내 게임</span></button>
+      </div>
+      <div class="sidebar-bottom">
+        <div class="creator-card"><div class="creator-orb">✦</div><strong>상상을 월드로.</strong><p>나만의 게임을 만들고 전 세계에 공개하세요.</p><button id="sidebarCreate">제작 시작하기 <span>→</span></button></div>
+        <div class="side-foot"><span class="online-dot"></span> CARARENATO EARLY ACCESS</div>
+      </div>
+    </aside>
+
+    <main class="main">
+      <header class="topbar">
+        <button class="mobile-menu" id="mobileMenu" aria-label="메뉴 열기">☰</button>
+        <div class="breadcrumb"><span>CARARENATO</span><b>/</b><strong id="crumb">둘러보기</strong></div>
+        <div class="top-actions">
+          <label class="search-wrap"><span>⌕</span><input id="searchInput" type="search" placeholder="게임, 크리에이터 검색..." autocomplete="off"><kbd>⌘ K</kbd></label>
+          <button class="wallet" id="walletButton"><span class="coin">C</span><b id="coinBalance">0</b><small>Canato</small></button>
+          <button class="avatar-button" id="accountButton"><span id="userInitial">?</span></button>
+        </div>
+      </header>
+
+      <div class="page-content">
+        <section class="hero" id="hero">
+          <div class="hero-bg-grid"></div><div class="hero-glow glow-a"></div><div class="hero-glow glow-b"></div>
+          <div class="hero-copy">
+            <div class="eyebrow"><span class="pulse-dot"></span> YOUR NEXT WORLD IS WAITING</div>
+            <h1>PLAY BEYOND<br><em>IMAGINATION.</em></h1>
+            <p>플레이하고, 만들고, 함께 성장하세요.<br>당신의 다음 모험이 여기서 시작됩니다.</p>
+            <div class="hero-buttons"><button class="button-primary" id="exploreButton">게임 탐험하기 <span>↗</span></button><button class="button-ghost" id="heroCreateButton">나만의 게임 만들기</button></div>
+            <div class="hero-stats"><div><b>01</b><span>DISCOVER</span></div><i></i><div><b>02</b><span>CREATE</span></div><i></i><div><b>03</b><span>CONNECT</span></div></div>
+          </div>
+          <div class="hero-art" aria-hidden="true">
+            <div class="hero-ring ring-one"></div><div class="hero-ring ring-two"></div><div class="hero-cube cube-back"></div><div class="hero-cube cube-front"><span>C</span></div><div class="hero-star star-one">✦</div><div class="hero-star star-two">✧</div><div class="hero-chip chip-top">CREATE YOUR WORLD</div><div class="hero-chip chip-bottom">BUILT BY YOU · PLAYED BY ALL</div>
+          </div>
+          <div class="hero-bottom"><span>CARARENATO / UNIVERSE 001</span><span>SCROLL TO EXPLORE ↓</span></div>
+        </section>
+
+        <section class="quick-row">
+          <button class="quick-card" data-page="charts"><span class="quick-icon purple">↗</span><span><b>인기 게임</b><small>지금 가장 많이 플레이 중</small></span><i>→</i></button>
+          <button class="quick-card" data-page="catalog"><span class="quick-icon blue">◈</span><span><b>아이템 상점</b><small>나만의 스타일 완성하기</small></span><i>→</i></button>
+          <button class="quick-card" data-page="create"><span class="quick-icon green">✳</span><span><b>게임 제작</b><small>아이디어를 현실로 만들기</small></span><i>→</i></button>
+        </section>
+
+        <section class="section-block" id="gamesSection">
+          <div class="section-head"><div><div class="eyebrow muted">PICK YOUR ADVENTURE</div><h2>지금 인기 있는 게임<span class="accent">.</span></h2><p>오늘의 플레이어들이 선택한 월드</p></div><button class="text-link" data-page="charts">모두 보기 <span>→</span></button></div>
+          <div class="filter-row" id="filters"><button class="filter active" data-filter="all">전체</button><button class="filter" data-filter="adventure">어드벤처</button><button class="filter" data-filter="simulator">시뮬레이터</button><button class="filter" data-filter="obby">오비</button><button class="filter" data-filter="rpg">RPG</button><button class="filter" data-filter="social">소셜</button></div>
+          <div class="game-grid" id="gameGrid"></div>
+        </section>
+
+        <section class="creator-banner"><div class="banner-spark">✳</div><div class="banner-copy"><div class="eyebrow">MADE FOR CREATORS</div><h2>다음 인기 월드의 주인공은<br><em>바로 당신입니다.</em></h2><p>무료 Creator Hub에서 첫 번째 게임을 만들어 보세요.</p></div><button class="button-primary" id="bannerCreate">Creator Hub 열기 <span>↗</span></button></section>
+        <footer><a class="brand small-brand" href="#"><span class="brand-mark">C</span><span>cararenato</span></a><span>PLAY. CREATE. BELONG.</span><span>© 2026 CARARENATO · INDEPENDENT PLATFORM</span></footer>
+      </div>
+    </main>
+  </div>
+
+  <div class="modal-backdrop" id="modalBackdrop" aria-hidden="true">
+    <section class="modal" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+      <button class="modal-close" id="modalClose" aria-label="닫기">×</button>
+      <div id="modalContent"></div>
+    </section>
+  </div>
+  <div class="toast" id="toast" role="status"></div>
+  <script src="./app.js"></script>
+</body>
+</html>
