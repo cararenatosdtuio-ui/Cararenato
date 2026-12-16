@@ -1,1 +1,13 @@
-{"name":"Cararenato","short_name":"Cararenato","start_url":"./","display":"standalone","background_color":"#090b12","theme_color":"#090b12","description":"Play, create and share your worlds.","icons":[{"src":"./icon.svg","sizes":"any","type":"image/svg+xml","purpose":"any maskable"}]}
+{
+  "name": "Cararenato",
+  "short_name": "Cararenato",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#f7f7f8",
+  "theme_color": "#ffffff",
+  "description": "Cararenato — games, avatars and creator tools.",
+  "icons": [
+    { "src": "./icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any maskable" }
+  ]
+}
