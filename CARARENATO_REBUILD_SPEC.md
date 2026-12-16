@@ -83,9 +83,13 @@ This document is the source of truth for the clean rebuild. Existing project his
 - Game creators may still control whether their game supports private servers; do not promise a private server for games that do not implement the feature.
 - Membership purchases must not be represented as live until payment integration is approved and tested.
 ## Creator earnings and settlement
-- When a user purchases a gamepass or avatar/item from a creator, deduct a **5% platform fee** from the eligible sale amount; the remaining **95% is credited to the developer/creator**.
+- When a user purchases a gamepass or avatar/item from a creator, calculate the platform fee from the **seller/creator's active membership tier at the time of purchase**:
+  - No VIP membership: **5% platform fee**; creator receives 95%.
+  - Active VIP membership: **3% platform fee**; creator receives 97%.
+  - Active VIP+ membership: **1.3% platform fee**; creator receives 98.7%.
+- VIP and VIP+ commission rates are mutually exclusive; apply only the seller's highest active tier. The buyer's membership discount is a separate price calculation and must not change the seller's commission tier. Do not retroactively change fees on completed transactions when a creator upgrades, downgrades, or expires.
 - Creator proceeds are held as pending earnings for **3 days after the purchase**, then automatically become available in the creator's withdrawable/available balance (subject to payment-provider and legal requirements).
-- Show each transaction's gross sale amount, 5% platform fee, net creator earnings, purchase timestamp, pending settlement date, and settlement status.
+- Show each transaction's gross sale amount, buyer discount (if any), applicable platform fee rate and amount, net creator earnings, purchase timestamp, pending settlement date, seller membership tier used for the fee, and settlement status.
 - Calculate fees and settlement eligibility server-side; never trust client-provided amounts or timestamps.
 - Use idempotent settlement jobs so the same transaction cannot be paid/credited twice. Keep immutable audit records for purchases, refunds, chargebacks, fee deductions, and settlements.
 - If a purchase is refunded, disputed, or charged back before settlement, hold or reverse the pending creator proceeds according to the platform's published policy. Do not pay out funds that are under dispute.
