@@ -136,6 +136,7 @@ function renderProjects(){
  $("#projectList").innerHTML=p.length?p.slice(0,6).map(x=>'<p>▣ '+safe(x.name)+' · '+x.objects+'개 오브젝트 · '+new Date(x.savedAt).toLocaleDateString("ko-KR")+'</p>').join(""):"<p>저장된 프로젝트가 없습니다. Studio에서 새 월드를 만들어 보세요.</p>";
 }
 function renderObjectTree(items){
+ $("#objectCount").textContent=items.length+"개 오브젝트";
  $("#objectTree").innerHTML=items.map(x=>'<button class="tree-item '+(x.selected?"selected":"")+'" data-select-object="'+x.id+'">▰ '+safe(x.name)+'</button>').join("");
  $$("[data-select-object]").forEach(b=>b.onclick=()=>studio?.selectObject(b.dataset.selectObject));
 }
