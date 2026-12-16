@@ -130,6 +130,6 @@ This document is the source of truth for the clean rebuild. Existing project his
 
 ## Owner account
 - The developer account username/display name is exactly **Cararenato**.
-- The Cararenato owner account has unlimited Canato and Canto; show both balances as **INF** in the platform UI and allow purchases without balance deductions.
+- The Cararenato owner account has unlimited **all currencies**: Canato, Canto, and every game-specific currency in every game. Show available balances as **INF** and allow eligible purchases without balance deductions.
 - Show an **Owner** tag next to the Cararenato account name in chat messages and identity surfaces (profile, member list, etc.).
 - Owner role must be granted and verified server-side from the protected account record, never from a client-editable username or localStorage value. The current browser-only preview may render the badge based on the account name for visual testing, but this is not secure authorization and must not be used for production permissions.
