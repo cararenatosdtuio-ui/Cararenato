@@ -61,7 +61,7 @@ This document is the source of truth for the clean rebuild. Existing project his
 
 ## Plus / VIP membership
 - Add a premium-style membership called **Plus**, with the purchasable membership tier presented as **VIP** (UI can show “Plus VIP”).
-- Membership price, billing period, renewal/cancellation policy, and payment provider must be configurable; do not invent a price or claim purchases work until payment integration is approved and tested.
+- **VIP membership price: KRW 10,000 (₩10,000).** Keep the billing period and renewal/cancellation policy configurable until the user specifies them; do not assume this is a monthly or lifetime price. Do not claim purchases work until payment integration is approved and tested.
 - VIP members can list eligible Limited items without paying the normal additional Limited listing fee. This benefit waives only the extra Limited listing surcharge; it does not waive unrelated fees or platform rules unless explicitly configured.
 - VIP members receive **5% off eligible avatar/item marketplace purchases and gamepasses**. Calculate and validate discounts server-side; show the undiscounted price, discount, and final price clearly. Do not stack discounts unless an explicit platform rule allows it.
 - VIP members receive free access to create/use private (VIP) servers for eligible games. Game creators may still control whether their game supports private servers; do not promise a private server for games that do not implement the feature.
