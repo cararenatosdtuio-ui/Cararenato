@@ -1,76 +1,23 @@
-(() => {
-  const $ = (selector, root = document) => root.querySelector(selector);
-  const $$ = (selector, root = document) => [...root.querySelectorAll(selector)];
-  const sidebar = $("#sidebar");
-  const menu = $("#mobileMenu");
-  const search = $("#globalSearch");
-  const section = $("#currentSection");
-  const toast = $("#toast");
-  const labels = {
-    home: "둘러보기", popular: "인기 게임", new: "새로 나온 게임",
-    categories: "카테고리", friends: "친구", groups: "그룹",
-    messages: "메시지", market: "마켓플레이스",
-    inventory: "인벤토리", wallet: "지갑"
-  };
-  let toastTimer;
-  function notify(message) {
-    if (!toast) return;
-    toast.textContent = message;
-    toast.classList.add("show");
-    clearTimeout(toastTimer);
-    toastTimer = setTimeout(() => toast.classList.remove("show"), 2200);
-  }
-  $$(".nav-link[data-view]").forEach(link => {
-    link.addEventListener("click", event => {
-      event.preventDefault();
-      const view = link.dataset.view;
-      $$(".nav-link").forEach(item => item.classList.remove("active"));
-      link.classList.add("active");
-      if (section) section.textContent = labels[view] || "둘러보기";
-      if (view !== "home" && view !== "popular" && view !== "new" && view !== "categories") {
-        notify("이 기능은 새 플랫폼 백엔드 연결 단계에서 활성화됩니다.");
-      } else if (view === "popular" || view === "new") {
-        $("#popular")?.scrollIntoView({ behavior: "smooth", block: "start" });
-      } else if (view === "categories") {
-        $("#categories")?.scrollIntoView({ behavior: "smooth", block: "start" });
-      } else {
-        window.scrollTo({ top: 0, behavior: "smooth" });
-      }
-      sidebar?.classList.remove("open");
-    });
-  });
-  menu?.addEventListener("click", () => sidebar?.classList.toggle("open"));
-  document.addEventListener("click", event => {
-    if (window.innerWidth <= 760 && sidebar?.classList.contains("open") &&
-        !sidebar.contains(event.target) && !menu?.contains(event.target)) {
-      sidebar.classList.remove("open");
-    }
-  });
-  search?.addEventListener("input", () => {
-    const query = search.value.trim().toLocaleLowerCase();
-    let shown = 0;
-    $$(".game-card").forEach(card => {
-      const match = !query || card.textContent.toLocaleLowerCase().includes(query);
-      card.hidden = !match;
-      if (match) shown++;
-    });
-    if (query && shown === 0) notify("일치하는 샘플 게임이 없습니다. 실제 게임 검색은 서버 연결 후 제공됩니다.");
-  });
-  search?.addEventListener("keydown", event => {
-    if ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === "k") {
-      event.preventDefault();
-      search.focus();
-    }
-    if (event.key === "Escape") {
-      search.value = "";
-      search.dispatchEvent(new Event("input"));
-      search.blur();
-    }
-  });
-  $(".billing-option").forEach(button => button.addEventListener("click", () => {\n    const mode = button.dataset.billing;\n    $(".billing-option").forEach(item => item.classList.toggle("active", item === button));\n    $(".price-line strong").forEach(price => { price.textContent = "₩" + Number(price.dataset[mode]).toLocaleString("ko-KR"); });\n    $(".price-period").forEach(period => { period.textContent = mode === "life" ? "/ 평생" : "/ 월"; });\n  }));\n  document.addEventListener("keydown", event => {
-    if ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === "k") {
-      event.preventDefault();
-      search?.focus();
-    }
-  });
+(()=>{
+const $=(s,r=document)=>r.querySelector(s),$$=(s,r=document)=>[...r.querySelectorAll(s)];
+const sidebar=$("#sidebar"),menu=$("#mobileMenu"),search=$("#globalSearch"),toast=$("#toast");let toastTimer;
+function notify(msg){toast.textContent=msg;toast.classList.add("show");clearTimeout(toastTimer);toastTimer=setTimeout(()=>toast.classList.remove("show"),2600)}
+menu?.addEventListener("click",()=>sidebar?.classList.toggle("open"));
+document.addEventListener("click",e=>{if(innerWidth<=800&&sidebar?.classList.contains("open")&&!sidebar.contains(e.target)&&!menu?.contains(e.target))sidebar.classList.remove("open")});
+search?.addEventListener("input",()=>{const q=search.value.trim().toLowerCase();$$(".game-card,.video-card,.live-card,.creator-profile").forEach(c=>c.hidden=q&&!c.textContent.toLowerCase().includes(q))});
+search?.addEventListener("keydown",e=>{if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==="k"){e.preventDefault();search.focus()}if(e.key==="Escape"){search.value="";search.dispatchEvent(new Event("input"))}});
+$$(".side-link[href^='#']").forEach(a=>a.addEventListener("click",()=>{sidebar?.classList.remove("open");$$(".side-link").forEach(x=>x.classList.toggle("active",x===a))}));
+$$("[data-follow]").forEach(btn=>btn.addEventListener("click",()=>{const on=btn.classList.toggle("following");btn.textContent=on?"팔로잉":"팔로우";notify(on?btn.dataset.follow+" 님을 팔로우했습니다. (미리보기)":"팔로우를 취소했습니다. (미리보기)")}));
+const uploadModal=$("#uploadModal"),donateModal=$("#donateModal");
+function showModal(m){m.hidden=false;document.body.style.overflow="hidden"}function closeModal(m){m.hidden=true;document.body.style.overflow=""}
+$("#openUpload")?.addEventListener("click",()=>showModal(uploadModal));
+$("#donateDemo")?.addEventListener("click",()=>showModal(donateModal));
+$$("[data-close]").forEach(b=>b.addEventListener("click",()=>closeModal(b.closest(".modal-backdrop"))));
+[uploadModal,donateModal].forEach(m=>m?.addEventListener("click",e=>{if(e.target===m)closeModal(m)}));
+$("#startLive")?.addEventListener("click",()=>notify("라이브 송출 서버가 아직 연결되지 않았습니다. 실제 방송 기능은 스트리밍 서버 연동 후 제공됩니다."));
+$("#videoFile")?.addEventListener("change",e=>{const file=e.target.files[0],video=$("#videoPreview");if(!file)return;if(!file.type.startsWith("video/")){notify("동영상 파일을 선택해 주세요.");return}video.src=URL.createObjectURL(file);video.hidden=false;notify("영상 미리보기를 준비했습니다.")});
+$("#submitVideo")?.addEventListener("click",()=>{const file=$("#videoFile")?.files[0],title=$("#videoTitle")?.value.trim();if(!file){notify("먼저 영상 파일을 선택해 주세요.");return}if(!title){notify("영상 제목을 입력해 주세요.");return}notify("미리보기 완료. 실제 공개 업로드는 서버 저장소 연결이 필요합니다.")});
+$("#sendDonate")?.addEventListener("click",()=>notify("후원 결제/잔액 서버가 아직 연결되지 않았습니다. Robux는 외부 사이트에서 직접 전송할 수 없습니다."));
+$$(".asset-upload input").forEach(input=>input.addEventListener("change",()=>{const file=input.files[0];if(!file)return;const size=Number(input.dataset.size),img=new Image(),url=URL.createObjectURL(file);img.onload=()=>{if(img.naturalWidth!==size||img.naturalHeight!==size){notify("이미지는 정확히 "+size+" × "+size+" px 이어야 합니다.");URL.revokeObjectURL(url);input.value="";return}const preview=$("#"+input.dataset.preview);preview.innerHTML="";const node=document.createElement("img");node.src=url;preview.append(node);notify("규격 확인 완료: "+size+" × "+size+" px")};img.onerror=()=>{notify("이미지를 읽을 수 없습니다.");URL.revokeObjectURL(url)};img.src=url}));
+document.addEventListener("keydown",e=>{if(e.key==="Escape"){$$(".modal-backdrop:not([hidden])").forEach(closeModal)}});
 })();
