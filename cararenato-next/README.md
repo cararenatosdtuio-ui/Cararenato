@@ -1,24 +1,27 @@
-# Cararenato — new platform
+# Cararenato Platform 0.2.0
 
-A separate new platform experience in the existing Git repository. The legacy Cararenato files at the repository root are untouched.
+A separate Cararenato platform build stored under `cararenato-next/`. The legacy root-level site and files are preserved.
 
-## Current first-release foundation
+## Platform interface
 
-- Responsive game discovery website and navigation.
-- Game search and genre filters.
-- Browser-local demo account signup/login and Canato display.
-- Game detail modal and Three.js 3D movement demo (WASD, Space, mouse drag).
-- Creator Hub, avatar, marketplace, inventory, friends and owned-games entry screens.
-- Windows desktop wrapper using Electron.
-- GitHub Actions workflow that builds a Windows NSIS installer on push or manual dispatch.
+- Roblox-inspired, light desktop navigation with a left service sidebar.
+- Home feed with recent experiences, recommendation tiles, category filters and friend rail.
+- Search, discovery categories, charts, experience detail modal, local favorites and likes.
+- Browser-local demo accounts, player profile, friends list and Canato wallet display.
+- Avatar color customizer, sample marketplace and local inventory.
+- Creator Hub and an interactive Three.js Studio scene with parts, selection, move/rotate/scale drag tools, properties, undo/redo, local save and JSON export.
+- 3D local single-player movement demo (WASD, Space and mouse camera control).
+- Dedicated Windows app download page.
 
-## Run the website locally
+## Website
 
-Open `index.html` with a local static server. The 3D demo imports Three.js from esm.sh and therefore needs an internet connection.
+The production website is deployed at https://cararenato-next.vercel.app.
 
-## Build Windows installer
+## Windows app
 
-From this directory:
+The Electron wrapper is configured to load the same platform locally, with renderer process isolation and no Node integration.
+
+Build from this folder:
 
 ```bash
 npm install
@@ -26,15 +29,12 @@ npm run desktop:dev
 npm run desktop:build
 ```
 
-The installer is generated under `dist/`. GitHub Actions also builds it and uploads it as a workflow artifact.
+Windows NSIS installer output name: `Cararenato-Setup-0.2.0.exe`.
 
-## Important release status
+The GitHub Actions workflow builds the installer, stores an artifact and publishes the prerelease tagged `cararenato-desktop-v0.2.0`.
 
-This is an early playable platform shell, not yet a complete Roblox-equivalent service. Accounts are browser-local demo accounts (not secure server authentication); game cards are sample content; worlds are not yet user-publishable; the 3D module is a local single-player demo, not multiplayer authoritative simulation. There is no production payments/Canato ledger, content moderation, uploaded asset hosting, scripting sandbox, or live game server infrastructure yet. Do not use real passwords or payment information in the demo.
+## Current limitations — read before public launch
 
-iOS and Android native apps are not included in this Windows-first build. iOS signing/App Store review and Android packaging are separate releases.
+This is an Early Access prototype, not a complete Roblox-scale service. Demo accounts, friends, favorites, purchases, avatar presets and Studio drafts are stored locally in the current browser/device. The displayed experiences and their sample visit/ratings are demonstration content, not a live catalog or realtime counters. The 3D player is a local single-player test scene; there is no multiplayer session service, authoritative physics, user-uploaded games/assets, hosted publishing, Lua-like secure script runtime, content moderation, real payments or production Canato ledger. The desktop client currently wraps this same platform experience.
 
-
-## Distribution
-
-The Windows workflow now publishes a prerelease named `cararenato-desktop-v0.1.0` with the NSIS installer attached after a successful build.
+Native Android and iOS application packages are not part of this Windows build. iOS release also requires Apple signing and App Store review. Do not use real payment details or reused passwords in this demo.
