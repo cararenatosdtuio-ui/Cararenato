@@ -38,9 +38,9 @@ This document is the source of truth for the clean rebuild. Existing project his
 ## Currency
 - Primary currency: **Canato** (never spell it Knato).
 - Secondary currency: **Canto**.
-- Daily login reward: 10 Canto.
-- Valid playtime reward: 1 Canto per 10 minutes.
-- Exchange: 100 Canto = 100 Canato.
+- Daily login reward: **10 Canto** per account per platform-defined day.
+- Valid playtime reward: **1 Canto for every 10 minutes** of eligible gameplay.
+- Exchange: **100 Canto = 50 Canato**. This is a one-way conversion from the user's own Canto balance into Canato, not a user-to-user trade.
 - **Canto is non-tradable and non-transferable** between users. It cannot be sold, exchanged between users, or sent as a gift.
 - No cash-out / withdrawal of virtual currency.
 - A cumulative Canato purchase of KRW 100,000 unlocks fee-free Canato transfers between users on web and in-game, subject to the separate gifting restriction below.
