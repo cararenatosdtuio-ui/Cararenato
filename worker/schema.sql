@@ -5,6 +5,14 @@ CREATE TABLE IF NOT EXISTS users (
  canato INTEGER NOT NULL DEFAULT 500, canto INTEGER NOT NULL DEFAULT 0,
  created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
 );
+CREATE TABLE IF NOT EXISTS user_badges (
+ user_id TEXT PRIMARY KEY,
+ role TEXT NOT NULL CHECK(role IN ('owner','developer','verified')),
+ updated_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,
+ FOREIGN KEY(user_id) REFERENCES users(id) ON DELETE CASCADE
+);
+INSERT OR IGNORE INTO user_badges(user_id,role)
+ SELECT id,'owner' FROM users ORDER BY created_at ASC,rowid ASC LIMIT 1;
 CREATE TABLE IF NOT EXISTS worlds (
  id TEXT PRIMARY KEY, owner_id TEXT NOT NULL, title TEXT NOT NULL,
  description TEXT NOT NULL DEFAULT '', project_json TEXT NOT NULL,
