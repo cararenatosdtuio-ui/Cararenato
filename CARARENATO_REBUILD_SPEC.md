@@ -60,15 +60,28 @@ This document is the source of truth for the clean rebuild. Existing project his
 - Payment provider integration is not to be represented as live until credentials, merchant approval, and payment tests exist.
 
 ## Plus / VIP membership
-- Add a premium-style membership called **Plus**, with the purchasable membership tier presented as **VIP** (UI can show “Plus VIP”).
-- **VIP membership price: KRW 10,000 (₩10,000).** Keep the billing period and renewal/cancellation policy configurable until the user specifies them; do not assume this is a monthly or lifetime price. Do not claim purchases work until payment integration is approved and tested.
-- VIP members can list eligible Limited items without paying the normal additional Limited listing fee. This benefit waives only the extra Limited listing surcharge; it does not waive unrelated fees or platform rules unless explicitly configured.
-- VIP members receive **5% off eligible avatar/item marketplace purchases and gamepasses**. Calculate and validate discounts server-side; show the undiscounted price, discount, and final price clearly. Do not stack discounts unless an explicit platform rule allows it.
-- VIP members receive free access to create/use private (VIP) servers for eligible games. Game creators may still control whether their game supports private servers; do not promise a private server for games that do not implement the feature.
-- VIP-exclusive avatar items are included, including a **nickname visual effect** (nameplate / nickname effect). These are platform-owned membership perks and must be clearly marked VIP-exclusive.
+- Provide two premium membership tiers: **VIP** and **VIP+**.
+- **VIP pricing:** KRW 10,000 per month, or KRW 30,000 for a one-time lifetime purchase.
+- **VIP+ pricing:** KRW 30,000 per month, or KRW 50,000 for a one-time lifetime purchase.
+- Monthly memberships remain active for the purchased month and require renewal to continue. Lifetime purchases never expire and do not require renewal.
+- Do not silently convert a monthly purchase into a lifetime purchase or vice versa. Clearly show the selected plan, billing type, price, renewal/expiry details, and cancellation/manage options.
+- **VIP benefits:**
+  - No additional Limited listing surcharge for eligible Limited listings.
+  - 5% off eligible avatar/item marketplace purchases and gamepasses.
+  - Free access to create/use private (VIP) servers for eligible games.
+  - VIP-exclusive avatar items, including a nickname visual effect (nameplate / nickname effect).
+- **VIP+ benefits:**
+  - Daily reward: 100 Canto and 50 Canato.
+  - No additional Limited listing surcharge for eligible Limited listings.
+  - Ability to add a small particle effect to Limited item listings, subject to platform moderation and technical limits.
+  - 15% off eligible avatar/item marketplace purchases and gamepasses.
+  - VIP-exclusive avatar items.
+  - Includes VIP benefits unless a benefit is explicitly superseded by a stronger VIP+ benefit.
+- VIP and VIP+ discounts are mutually exclusive; apply only the highest eligible membership discount (VIP+ 15% or VIP 5%) and do not stack with each other or other discounts unless a future platform rule explicitly allows it.
+- VIP+ daily rewards are granted once per account per platform-defined day, server-side, with duplicate-claim protection and an audit record. Lifetime VIP+ receives the same daily rewards for as long as the membership remains active.
 - Membership status and benefits must be checked server-side and reflected consistently on web, PC, and mobile.
-- Provide a visible membership page explaining benefits, active status, expiry/renewal state, and cancellation/manage options once billing is implemented.
-
+- Game creators may still control whether their game supports private servers; do not promise a private server for games that do not implement the feature.
+- Membership purchases must not be represented as live until payment integration is approved and tested.
 ## Creator marketplace
 - Avatar-item upload fee: 100 Canato.
 - Standard item price range: 50–100 Canato (target average around 95).
