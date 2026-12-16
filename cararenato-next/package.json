@@ -20,7 +20,8 @@
       "index.html",
       "styles.css",
       "app.js",
-      "game-engine.js",\n      "studio-engine.js",
+      "game-engine.js",
+      "studio-engine.js",
       "manifest.webmanifest",
       "icon.svg",
       "desktop/**/*"
