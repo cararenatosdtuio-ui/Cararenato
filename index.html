@@ -1,116 +1,67 @@
 <!doctype html>
 <html lang="ko">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#090b12">
-  <meta name="description" content="Cararenato — Create, play, and connect in worlds made by players.">
-  <title>Cararenato — CREATE · PLAY · CONNECT</title>
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800;900&family=Noto+Sans+KR:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
-  <link rel="manifest" href="./manifest.webmanifest">
-  <link rel="icon" href="./icon.svg" type="image/svg+xml">
-  <link rel="stylesheet" href="./styles.css">
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#111216">
+<meta name="description" content="Cararenato — 게임을 플레이하고, 영상으로 공유하고, 함께 라이브하세요.">
+<title>Cararenato — 플레이의 새로운 중심</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=Noto+Sans+KR:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+<link rel="manifest" href="./manifest.webmanifest"><link rel="icon" href="./icon.svg" type="image/svg+xml"><link rel="stylesheet" href="./styles.css">
 </head>
 <body>
-  <div class="app-shell">
-    <aside class="sidebar" id="sidebar">
-      <a class="brand" href="./index.html" aria-label="Cararenato home"><span class="brand-mark">C</span><span>Cararenato</span></a>
-      <div class="side-scroll">
-        <div class="nav-group">
-          <p class="nav-label">DISCOVER</p>
-          <a class="nav-link active" href="#home" data-view="home"><span>⌂</span> 둘러보기</a>
-          <a class="nav-link" href="#popular" data-view="popular"><span>↗</span> 인기 게임</a>
-          <a class="nav-link" href="#new" data-view="new"><span>✦</span> 새로 나온 게임</a>
-          <a class="nav-link" href="#categories" data-view="categories"><span>▦</span> 카테고리</a>
-        </div>
-        <div class="nav-group">
-          <p class="nav-label">CREATE</p>
-          <a class="nav-link" href="./studio.html"><span>▧</span> Creator Studio <em>BETA</em></a>
-          <a class="nav-link" href="./portal.html"><span>◇</span> 내 게임</a>
-          <a class="nav-link" href="./avatar.html"><span>♙</span> 아바타</a>
-        </div>
-        <div class="nav-group">
-          <p class="nav-label">SOCIAL</p>
-          <a class="nav-link" href="#friends" data-view="friends"><span>♧</span> 친구</a>
-          <a class="nav-link" href="#groups" data-view="groups"><span>◎</span> 그룹</a>
-          <a class="nav-link" href="#messages" data-view="messages"><span>▤</span> 메시지</a>
-        </div>
-        <div class="nav-group">
-          <p class="nav-label">YOUR STUFF</p>
-          <a class="nav-link" href="#market" data-view="market"><span>◇</span> 마켓플레이스</a>
-          <a class="nav-link" href="#inventory" data-view="inventory"><span>▣</span> 인벤토리</a>
-          <a class="nav-link" href="#wallet" data-view="wallet"><span>◈</span> 지갑</a>
-        </div>
-      </div>
-      <div class="sidebar-bottom">
-        <div class="currency-mini"><span class="coin">C</span><div><b>Canato</b><small>로그인 후 잔액 확인</small></div><span class="arrow">›</span></div>
-        <a class="nav-link" href="./account.html"><span>⚙</span> 설정 및 계정</a>
-        <div class="sidebar-foot">CARARENATO PLATFORM <span>© 2026</span></div>
-      </div>
-    </aside>
-
-    <main class="main">
-      <header class="topbar">
-        <button class="mobile-menu" id="mobileMenu" aria-label="메뉴 열기">☰</button>
-        <div class="breadcrumb"><span>CARARENATO</span><b>/</b><strong id="currentSection">둘러보기</strong></div>
-        <label class="search"><span>⌕</span><input id="globalSearch" type="search" placeholder="게임, 플레이어, 그룹 검색..." autocomplete="off"><kbd>⌘ K</kbd></label>
-        <div class="top-actions">
-          <button class="icon-btn" aria-label="알림" title="알림">♧</button>
-          <a class="login-btn" href="./account.html">로그인</a>
-          <a class="signup-btn" href="./account.html#signup">가입하기 <span>↗</span></a>
-        </div>
-      </header>
-
-      <div class="content" id="content">
-        <section class="welcome-row">
-          <div><p class="eyebrow"><span class="live-dot"></span> YOUR NEXT WORLD STARTS HERE</p><h1>플레이하고, 만들고,<br><span>함께 즐기세요.</span></h1><p class="welcome-copy">새로운 세계를 발견하고, 나만의 게임을 만들고, 친구들과 함께하세요.</p></div>
-          <div class="welcome-actions"><a class="primary-btn" href="./studio.html">게임 만들기 <span>↗</span></a><a class="secondary-btn" href="#popular" data-view="popular">게임 둘러보기</a></div>
-        </section>
-
-        <section class="feature-banner">
-          <div class="feature-copy"><span class="feature-tag">CREATOR SPOTLIGHT</span><h2>상상한 세계를<br>직접 만들어 보세요.</h2><p>Cararenato Studio에서 첫 번째 월드를 시작하세요.</p><a href="./studio.html" class="feature-btn">Studio 시작하기 <span>→</span></a></div>
-          <div class="feature-art" aria-hidden="true"><div class="orb orb-one"></div><div class="orb orb-two"></div><div class="platform platform-back"></div><div class="platform platform-mid"></div><div class="platform platform-front"></div><div class="cube cube-a"></div><div class="cube cube-b"></div><div class="cube cube-c"></div><div class="spark spark-a">✦</div><div class="spark spark-b">✧</div></div>
-        </section>
-
-        <section class="section-block" id="popular">
-          <div class="section-heading"><div><p class="eyebrow">EXPLORE WORLDS</p><h2>인기 게임</h2><p>플레이어들이 즐겨 찾는 월드를 만나보세요.</p></div><a class="text-link" href="#popular" data-view="popular">모두 보기 <span>→</span></a></div>
-          <div class="game-grid" id="gameGrid">
-            <article class="game-card"><div class="game-art art-purple"><span class="art-symbol">✦</span><span class="art-corner">WORLD</span></div><div class="game-info"><div><h3>Crystal Obby</h3><p>by Cararenato Team</p></div><span class="players">예시</span></div></article>
-            <article class="game-card"><div class="game-art art-blue"><span class="art-symbol">◈</span><span class="art-corner">WORLD</span></div><div class="game-info"><div><h3>Skyline City</h3><p>by Community</p></div><span class="players">예시</span></div></article>
-            <article class="game-card"><div class="game-art art-orange"><span class="art-symbol">⬡</span><span class="art-corner">WORLD</span></div><div class="game-info"><div><h3>Dungeon Trials</h3><p>by Community</p></div><span class="players">예시</span></div></article>
-            <article class="game-card"><div class="game-art art-green"><span class="art-symbol">✺</span><span class="art-corner">WORLD</span></div><div class="game-info"><div><h3>Garden Life</h3><p>by Community</p></div><span class="players">예시</span></div></article>
-          </div>
-          <p class="demo-note">위 게임 카드는 새 디자인 확인을 위한 샘플이며 실제 공개 게임 목록은 서버 연결 후 표시됩니다.</p>
-        </section>
-
-        <section class="section-block category-section" id="categories">
-          <div class="section-heading"><div><p class="eyebrow">FIND YOUR GENRE</p><h2>카테고리</h2><p>원하는 플레이 스타일을 선택하세요.</p></div></div>
-          <div class="category-grid">
-            <a href="#category-obby" class="category-card"><span class="category-icon icon-violet">▥</span><b>장애물 코스</b><small>OBBY</small></a>
-            <a href="#category-rpg" class="category-card"><span class="category-icon icon-blue">⚔</span><b>RPG & 어드벤처</b><small>RPG</small></a>
-            <a href="#category-sim" class="category-card"><span class="category-icon icon-orange">◷</span><b>시뮬레이션</b><small>SIMULATION</small></a>
-            <a href="#category-pvp" class="category-card"><span class="category-icon icon-red">✣</span><b>PVP & 액션</b><small>ACTION</small></a>
-            <a href="#category-social" class="category-card"><span class="category-icon icon-green">♧</span><b>소셜 & 역할놀이</b><small>SOCIAL</small></a>
-            <a href="#category-horror" class="category-card"><span class="category-icon icon-gray">☾</span><b>공포</b><small>HORROR</small></a>
-          </div>
-        </section>
-
-        <section class="section-block membership-section" id="membership">
-          <div class="section-heading"><div><p class="eyebrow">UPGRADE YOUR EXPERIENCE</p><h2>Cararenato Plus</h2><p>멤버십 혜택으로 더 특별하게 즐기세요.</p></div><span class="membership-note">월간 또는 평생 이용권</span></div>
-          <div class="membership-grid">
-            <article class="membership-card"><div class="membership-top"><span class="tier-pill">VIP</span><span class="tier-caption">PLUS MEMBER</span></div><h3>VIP</h3><p class="membership-desc">플랫폼을 더 편리하게 이용하는 기본 멤버십</p><div class="price-line"><strong data-month="10000" data-life="30000">₩10,000</strong><span class="price-period">/ 월</span></div><ul><li>리미티드 등록 추가 비용 면제</li><li>아이템 및 게임패스 5% 할인</li><li>지원 게임 VIP 서버 무료</li><li>VIP 전용 아바타 및 닉네임 이펙트</li><li>선물 기능 이용 가능</li><li>판매 수수료 3%</li></ul><a class="membership-cta" href="./account.html#membership">VIP 선택하기 <span>→</span></a></article>
-            <article class="membership-card featured-tier"><div class="membership-top"><span class="tier-pill plus-tier">VIP+</span><span class="tier-caption">BEST BENEFITS</span></div><h3>VIP+</h3><p class="membership-desc">매일 보상과 더 큰 할인, 크리에이터 혜택</p><div class="price-line"><strong data-month="30000" data-life="50000">₩30,000</strong><span class="price-period">/ 월</span></div><ul><li>매일 100 Canto + 50 Canato</li><li>리미티드 등록 추가 비용 면제</li><li>리미티드 작은 파티클 추가</li><li>아이템 및 게임패스 15% 할인</li><li>VIP 서버 무료 및 전용 아바타</li><li>선물 기능 이용 가능</li><li>판매 수수료 1.3%</li></ul><a class="membership-cta" href="./account.html#membership">VIP+ 선택하기 <span>→</span></a></article>
-          </div>
-          <div class="billing-switch"><span>표시 가격:</span><button class="billing-option active" data-billing="month">월간</button><button class="billing-option" data-billing="life">평생</button><small>평생 이용권은 1회 구매 후 만료되지 않습니다.</small></div>
-        </section>
-
-        <footer class="footer"><div class="footer-brand"><span class="brand-mark">C</span><b>Cararenato</b><span>CREATE · PLAY · CONNECT</span></div><div class="footer-links"><a href="./account.html">계정</a><a href="./studio.html">Creator Studio</a><a href="./README.md">서비스 안내</a></div><small>© 2026 Cararenato. All rights reserved.</small></footer>
-      </div>
-    </main>
-  </div>
-  <div class="toast" id="toast" role="status" aria-live="polite"></div>
-  <script src="./app.js"></script><script>if("serviceWorker" in navigator){window.addEventListener("load",()=>navigator.serviceWorker.register("./sw.js").catch(()=>{}));}</script>
-</body>
-</html>
+<div class="layout">
+<aside class="sidebar" id="sidebar">
+<a class="brand" href="./index.html"><span class="brand-logo">C</span><span>Cararenato</span></a>
+<div class="side-label">메뉴</div>
+<nav class="side-nav">
+<a class="side-link active" href="#home"><span>⌂</span> 홈</a>
+<a class="side-link" href="#games"><span>▦</span> 게임 탐색</a>
+<a class="side-link" href="#videos"><span>▷</span> 동영상</a>
+<a class="side-link" href="#live"><span class="live-icon">●</span> 라이브</a>
+<a class="side-link" href="#creators"><span>♙</span> 크리에이터</a>
+</nav>
+<div class="side-label social-label">내 활동</div>
+<nav class="side-nav">
+<a class="side-link" href="./portal.html"><span>▣</span> 내 게임</a>
+<a class="side-link" href="./avatar.html"><span>◉</span> 아바타</a>
+<a class="side-link" href="#following"><span>♡</span> 팔로잉</a>
+<a class="side-link" href="#wallet"><span>◈</span> 지갑</a>
+</nav>
+<div class="sidebar-bottom"><div class="side-promo"><span class="promo-icon">✦</span><b>나만의 세계를 공유하세요</b><p>게임 영상과 라이브로 플레이어를 만나보세요.</p><a href="#upload">영상 올리기 <span>→</span></a></div><a class="side-link" href="./account.html"><span>⚙</span> 계정 설정</a><small>CARARENATO · 2026</small></div>
+</aside>
+<main class="main" id="home">
+<header class="topbar"><button class="mobile-menu" id="mobileMenu" aria-label="메뉴">☰</button><label class="search"><span>⌕</span><input id="globalSearch" type="search" placeholder="게임, 영상, 크리에이터 검색"><kbd>⌘ K</kbd></label><div class="top-actions"><button class="round-btn" title="알림">♧</button><a class="login-btn" href="./account.html">로그인</a><a class="signup-btn" href="./account.html#signup">가입하기</a></div></header>
+<div class="page-content">
+<section class="hero">
+<div class="hero-copy"><div class="hero-kicker"><span></span> PLAY · WATCH · CREATE</div><h1>게임을 즐기고,<br><em>순간을 공유하세요.</em></h1><p>새로운 게임을 발견하고, 플레이 영상을 올리고, 크리에이터의 라이브에 참여하세요.</p><div class="hero-actions"><a class="btn-primary" href="#games">게임 탐색하기 <span>↗</span></a><a class="btn-quiet" href="#videos">영상 둘러보기</a></div></div>
+<div class="hero-visual"><div class="hero-glow"></div><div class="hero-screen"><div class="screen-top"><i></i><i></i><i></i><span>CARARENATO LIVE</span></div><div class="screen-scene"><div class="scene-sun"></div><div class="scene-mountain m1"></div><div class="scene-mountain m2"></div><div class="scene-platform"></div><div class="scene-player"></div><div class="scene-tag">NOW PLAYING</div></div><div class="screen-bottom"><b>나만의 플레이를 시작하세요</b><span>DISCOVER YOUR NEXT WORLD</span></div></div><div class="float-card float-live"><span class="live-pill">LIVE</span><b>실시간 방송</b><small>크리에이터와 함께</small></div><div class="float-card float-video"><span>▶</span><b>게임 영상</b><small>플레이를 기록하고 공유</small></div></div>
+</section>
+<section class="quick-actions"><a href="#upload" class="quick-card"><span class="quick-icon violet">↑</span><span><b>영상 업로드</b><small>게임 플레이를 공유하세요</small></span><strong>↗</strong></a><a href="#live" class="quick-card"><span class="quick-icon red">●</span><span><b>라이브 시작</b><small>실시간으로 시청자와 소통</small></span><strong>↗</strong></a><a href="#creators" class="quick-card"><span class="quick-icon blue">♡</span><span><b>크리에이터 찾기</b><small>좋아하는 플레이어 팔로우</small></span><strong>↗</strong></a></section>
+<section class="section" id="games"><div class="section-head"><div><div class="eyebrow">DISCOVER</div><h2>지금 인기 있는 게임</h2><p>오늘 플레이어들이 많이 찾는 월드</p></div><a href="./portal.html" class="more-link">모두 보기 <span>→</span></a></div>
+<div class="game-grid" id="gameGrid">
+<article class="game-card"><div class="game-thumb thumb-one"><span class="thumb-mark">CRYSTAL</span><div class="thumb-crystal">◆</div><span class="thumb-play">▶ 플레이</span></div><div class="game-meta"><div class="game-avatar">C</div><div class="game-copy"><b>Crystal Obby</b><small>Cararenato Team</small></div><span class="player-count">● 128</span></div></article>
+<article class="game-card"><div class="game-thumb thumb-two"><span class="thumb-mark">SKYLINE</span><div class="city-silhouette">▥ ▥ ▥</div><span class="thumb-play">▶ 플레이</span></div><div class="game-meta"><div class="game-avatar blue">S</div><div class="game-copy"><b>Skyline City</b><small>Community</small></div><span class="player-count">● 86</span></div></article>
+<article class="game-card"><div class="game-thumb thumb-three"><span class="thumb-mark">DUNGEON</span><div class="dungeon-symbol">⚔</div><span class="thumb-play">▶ 플레이</span></div><div class="game-meta"><div class="game-avatar orange">D</div><div class="game-copy"><b>Dungeon Trials</b><small>Community</small></div><span class="player-count">● 54</span></div></article>
+<article class="game-card"><div class="game-thumb thumb-four"><span class="thumb-mark">GARDEN</span><div class="garden-symbol">✿</div><span class="thumb-play">▶ 플레이</span></div><div class="game-meta"><div class="game-avatar green">G</div><div class="game-copy"><b>Garden Life</b><small>Community</small></div><span class="player-count">● 42</span></div></article>
+</div><div class="sample-note">현재 게임 카드는 UI 미리보기입니다. 실제 게임 목록과 접속자 수는 게임 서버 연결 후 표시됩니다.</div></section>
+<section class="section" id="videos"><div class="section-head"><div><div class="eyebrow">WATCH & SHARE</div><h2>추천 게임 영상</h2><p>플레이 순간을 영상으로 만나보세요.</p></div><a href="#upload" class="more-link">영상 업로드 <span>↗</span></a></div>
+<div class="video-grid">
+<article class="video-card"><div class="video-thumb video-a"><span class="video-duration">08:42</span><span class="video-play">▶</span><span class="video-label">GAMEPLAY</span></div><div class="video-details"><div class="creator-avatar">A</div><div><b>첫 보스 도전! 이걸 깰 수 있을까?</b><small>AriaPlay · 조회수 2.4천 · 2시간 전</small></div><button class="more-dots">···</button></div></article>
+<article class="video-card"><div class="video-thumb video-b"><span class="video-duration">12:05</span><span class="video-play">▶</span><span class="video-label">HIGHLIGHT</span></div><div class="video-details"><div class="creator-avatar blue">M</div><div><b>친구들과 만든 최고의 순간들</b><small>MoonCat · 조회수 1.8천 · 어제</small></div><button class="more-dots">···</button></div></article>
+<article class="video-card"><div class="video-thumb video-c"><span class="video-duration">04:16</span><span class="video-play">▶</span><span class="video-label">SHORTS</span></div><div class="video-details"><div class="creator-avatar orange">R</div><div><b>이 점프가 된다고?!</b><small>RinStudio · 조회수 980 · 3시간 전</small></div><button class="more-dots">···</button></div></article>
+</div></section>
+<section class="live-section" id="live"><div class="section-head"><div><div class="eyebrow">REAL-TIME</div><h2>지금 라이브 중</h2><p>실시간 방송을 시청하고 채팅에 참여하세요.</p></div><button class="btn-outline" id="startLive">＋ 라이브 시작</button></div><div class="live-grid"><article class="live-card"><div class="live-preview live-a"><span class="live-pill">● LIVE</span><span class="watching">시청자 243명</span><span class="live-center">▶</span></div><div class="live-info"><div class="creator-avatar">A</div><div><b>랭크전 연승 도전 🔥</b><small>AriaPlay · RPG & 액션</small></div><button class="follow-btn" data-follow="AriaPlay">팔로우</button></div></article><article class="live-card"><div class="live-preview live-b"><span class="live-pill">● LIVE</span><span class="watching">시청자 81명</span><span class="live-center">▶</span></div><div class="live-info"><div class="creator-avatar blue">M</div><div><b>편안한 건축 방송</b><small>MoonCat · 샌드박스</small></div><button class="follow-btn" data-follow="MoonCat">팔로우</button></div></article></div><p class="feature-disclaimer">라이브 방송 송출은 스트리밍 서버 연결 후 활성화됩니다. 현재 버튼은 기능 준비 상태를 안내합니다.</p></section>
+<section class="creator-section" id="creators"><div class="section-head"><div><div class="eyebrow">CREATOR COMMUNITY</div><h2>주목할 크리에이터</h2><p>마음에 드는 크리에이터를 팔로우하세요.</p></div></div><div class="creator-row"><div class="creator-profile"><div class="creator-avatar large">A</div><div><b>AriaPlay</b><small>게임 영상 · 라이브</small></div><button class="follow-btn" data-follow="AriaPlay">팔로우</button></div><div class="creator-profile"><div class="creator-avatar large blue">M</div><div><b>MoonCat</b><small>건축 · 샌드박스</small></div><button class="follow-btn" data-follow="MoonCat">팔로우</button></div><div class="creator-profile"><div class="creator-avatar large orange">R</div><div><b>RinStudio</b><small>클립 · 공략</small></div><button class="follow-btn" data-follow="RinStudio">팔로우</button></div></div></section>
+<section class="creator-tools" id="upload"><div><div class="eyebrow">YOUR CREATOR SPACE</div><h2>내 플레이를 세상에 보여주세요.</h2><p>게임 영상 업로드, 라이브 방송, 크리에이터 후원 기능을 한곳에서.</p></div><div class="tool-actions"><button class="btn-primary" id="openUpload">영상 업로드 <span>↑</span></button><button class="btn-quiet" id="donateDemo">크리에이터 후원</button></div></section>
+<section class="section asset-section" id="assets"><div class="section-head"><div><div class="eyebrow">GAME ASSETS</div><h2>게임 이미지 규격</h2><p>게임과 게임패스, 뱃지 이미지 업로드 규격</p></div></div><div class="asset-grid">
+<div class="asset-card"><div class="asset-preview" id="gameIconPreview"><span>150</span></div><div><b>게임 아이콘</b><small>150 × 150 px · 정사각형</small><label class="asset-upload">이미지 선택<input type="file" accept="image/*" data-preview="gameIconPreview" data-size="150"></label></div></div>
+<div class="asset-card"><div class="asset-preview" id="passIconPreview"><span>150</span></div><div><b>게임패스 아이콘</b><small>150 × 150 px · 정사각형</small><label class="asset-upload">이미지 선택<input type="file" accept="image/*" data-preview="passIconPreview" data-size="150"></label></div></div>
+<div class="asset-card"><div class="asset-preview" id="badgeIconPreview"><span>150</span></div><div><b>게임 내 뱃지</b><small>150 × 150 px · 정사각형</small><label class="asset-upload">이미지 선택<input type="file" accept="image/*" data-preview="badgeIconPreview" data-size="150"></label></div></div>
+</div><p class="feature-disclaimer">게임 아이콘을 등록하지 않으면 게임 맵 대표 이미지가 자동으로 사용되도록 설계합니다. 지금은 선택한 이미지의 규격을 브라우저에서 검사하는 미리보기입니다.</p></section>
+<footer class="footer"><b>Cararenato</b><span>CREATE · PLAY · CONNECT</span><small>© 2026 Cararenato. All rights reserved.</small></footer>
+</div></main></div>
+<div class="modal-backdrop" id="uploadModal" hidden><section class="modal"><button class="modal-close" data-close>×</button><div class="eyebrow">SHARE YOUR GAMEPLAY</div><h2>게임 영상 업로드</h2><p>영상 파일을 선택하고 제목을 입력하세요.</p><label class="drop-zone" for="videoFile"><span>↑</span><b>영상 파일 선택</b><small>MP4, WebM 등 · 파일 크기 제한은 서버 설정에 따릅니다.</small><input id="videoFile" type="file" accept="video/*"></label><video id="videoPreview" controls hidden></video><input id="videoTitle" class="modal-input" placeholder="영상 제목"><div class="modal-actions"><button class="btn-quiet" data-close>취소</button><button class="btn-primary" id="submitVideo">업로드 준비</button></div><small class="modal-note">현재는 로컬 미리보기만 제공됩니다. 공개 업로드에는 저장소와 인증 서버가 필요합니다.</small></section></div>
+<div class="modal-backdrop" id="donateModal" hidden><section class="modal"><button class="modal-close" data-close>×</button><div class="eyebrow">SUPPORT CREATORS</div><h2>크리에이터 후원</h2><p>후원 대상과 금액을 선택하세요.</p><div class="donate-choice"><b>후원 방식</b><span>Cararenato Canato (예정)</span></div><div class="donate-choice warning"><b>Robux 후원</b><span>외부 Cararenato 웹사이트에서 실제 Robux를 직접 전송할 수는 없습니다. Roblox 공식 거래/기부 기능과 별도 연동이 필요합니다.</span></div><input id="donateAmount" class="modal-input" type="number" min="1" placeholder="후원할 Canato 금액"><div class="modal-actions"><button class="btn-quiet" data-close>닫기</button><button class="btn-primary" id="sendDonate">후원 기능 안내</button></div></section></div>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+<script src="./app.js"></script><script>if("serviceWorker" in navigator){window.addEventListener("load",()=>navigator.serviceWorker.register("./sw.js").catch(()=>{}));}</script>
+</body></html>
