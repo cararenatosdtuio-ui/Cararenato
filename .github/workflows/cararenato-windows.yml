@@ -17,6 +17,9 @@ jobs:
           node-version: 22
           cache: npm
           cache-dependency-path: cararenato-next/package.json
+      - name: Check website JavaScript syntax
+        working-directory: cararenato-next
+        run: node --check app.js
       - name: Install dependencies
         working-directory: cararenato-next
         run: npm install
