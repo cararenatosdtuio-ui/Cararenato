@@ -63,6 +63,15 @@ CREATE TABLE IF NOT EXISTS world_players (
 );
 CREATE INDEX IF NOT EXISTS world_players_updated_idx ON world_players(world_id,updated_at);
 
+CREATE TABLE IF NOT EXISTS world_messages (
+ id TEXT PRIMARY KEY, world_id TEXT NOT NULL, user_id TEXT NOT NULL,
+ username TEXT NOT NULL, message TEXT NOT NULL,
+ created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,
+ FOREIGN KEY(world_id) REFERENCES worlds(id) ON DELETE CASCADE,
+ FOREIGN KEY(user_id) REFERENCES users(id) ON DELETE CASCADE
+);
+CREATE INDEX IF NOT EXISTS world_messages_recent_idx ON world_messages(world_id,created_at);
+
 CREATE TABLE IF NOT EXISTS group_members (
  group_id TEXT NOT NULL, user_id TEXT NOT NULL,
  joined_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,
