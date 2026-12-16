@@ -67,7 +67,7 @@
       search.blur();
     }
   });
-  document.addEventListener("keydown", event => {
+  $(".billing-option").forEach(button => button.addEventListener("click", () => {\n    const mode = button.dataset.billing;\n    $(".billing-option").forEach(item => item.classList.toggle("active", item === button));\n    $(".price-line strong").forEach(price => { price.textContent = "₩" + Number(price.dataset[mode]).toLocaleString("ko-KR"); });\n    $(".price-period").forEach(period => { period.textContent = mode === "life" ? "/ 평생" : "/ 월"; });\n  }));\n  document.addEventListener("keydown", event => {
     if ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === "k") {
       event.preventDefault();
       search?.focus();
