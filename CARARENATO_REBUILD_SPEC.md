@@ -126,3 +126,10 @@ This document is the source of truth for the clean rebuild. Existing project his
 - Start with a clean, consistent information architecture and design system.
 - Implement the website shell and real navigation first, then authentication/data persistence, platform modules, Creator Studio, game runtime, and desktop/mobile packaging.
 - Keep all previous settings above unless the user explicitly changes them.
+
+
+## Owner account
+- The developer account username/display name is exactly **Cararenato**.
+- The Cararenato owner account has unlimited Canato and Canto; show both balances as **INF** in the platform UI and allow purchases without balance deductions.
+- Show an **Owner** tag next to the Cararenato account name in chat messages and identity surfaces (profile, member list, etc.).
+- Owner role must be granted and verified server-side from the protected account record, never from a client-editable username or localStorage value. The current browser-only preview may render the badge based on the account name for visual testing, but this is not secure authorization and must not be used for production permissions.
