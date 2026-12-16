@@ -17,7 +17,7 @@ stage.appendChild(renderer.domElement);
 const controls = new OrbitControls(camera, renderer.domElement);
 const transform = new TransformControls(camera, renderer.domElement);
 scene.add(transform);
-transform.addEventListener('dragging-changed', e => { controls.enabled = !e.value && !preview; });
+transform.addEventListener('dragging-changed', e => { controls.enabled = !e.value && !preview; if(!e.value)commitHistory(); });
 transform.addEventListener('objectChange', () => { if (selected) { ['x','y','z'].forEach((k,i)=>{ $('#p'+k).value=selected.position.getComponent(i).toFixed(2); $('#s'+k).value=selected.scale.getComponent(i).toFixed(2); $('#r'+k).value=THREE.MathUtils.radToDeg(selected.rotation.getComponent(i)).toFixed(1); }); } });
 controls.enableDamping = true;
 controls.target.set(0, 1, 0);
@@ -56,9 +56,36 @@ function add(type='box'){
  const mesh=new THREE.Mesh(geometry(type),new THREE.MeshStandardMaterial({color:'#8b72ff',roughness:.55,metalness:.08}));
  mesh.position.set((Math.random()-.5)*3,.8,(Math.random()-.5)*3);
  mesh.castShadow=true;mesh.receiveShadow=true;mesh.userData={name:type[0].toUpperCase()+type.slice(1)+' '+(objects.length+1),type};
- scene.add(mesh);objects.push(mesh);select(mesh);toast('오브젝트를 추가했습니다.');
+ scene.add(mesh);objects.push(mesh);select(mesh);commitHistory();toast('오브젝트를 추가했습니다.');
 }
 function projectData(){return {format:'cararenato-world',version:1,name:$('#projectName').value||'Untitled World',objects:objects.map(o=>({name:o.userData.name,type:o.userData.type,position:o.position.toArray(),rotation:o.rotation.toArray(),scale:o.scale.toArray(),color:'#'+o.material.color.getHexString()}))};}
+let history=[],historyIndex=-1,restoring=false;
+function updateHistoryButtons(){ $('#undo').disabled=historyIndex<=0; $('#redo').disabled=historyIndex<0||historyIndex>=history.length-1; }
+function commitHistory(){
+ if(restoring)return;
+ const snapshot=JSON.stringify(projectData());
+ if(history[historyIndex]===snapshot){updateHistoryButtons();return;}
+ history=history.slice(0,historyIndex+1);history.push(snapshot);
+ if(history.length>50)history.shift();
+ historyIndex=history.length-1;
+ localStorage.setItem('cararenato-world-draft',snapshot);
+ const status=$('#projectStatus');if(status)status.textContent='자동 저장됨';
+ updateHistoryButtons();
+}
+function restoreHistory(index){
+ if(index<0||index>=history.length)return;
+ restoring=true;
+ loadProject(JSON.parse(history[index]));
+ restoring=false;historyIndex=index;
+ const status=$('#projectStatus');if(status)status.textContent='이전 편집 상태';
+ updateHistoryButtons();
+}
+function duplicateSelected(){
+ if(!selected)return toast('먼저 복제할 오브젝트를 선택하세요.');
+ const copy=selected.clone();copy.material=selected.material.clone();
+ copy.position.x+=1.5;copy.userData={...selected.userData,name:(selected.userData.name||'Part')+' Copy'};
+ scene.add(copy);objects.push(copy);select(copy);commitHistory();toast('오브젝트를 복제했습니다.');
+}
 function loadProject(d){
  if(!d||d.format!=='cararenato-world'||!Array.isArray(d.objects)) throw new Error('invalid project');
  objects.splice(0).forEach(o=>scene.remove(o)); $('#projectName').value=d.name||'Imported World';
@@ -92,20 +119,24 @@ $('#addPart').onclick=()=>add();
 document.querySelectorAll('[data-shape]').forEach(b=>b.onclick=()=>add(b.dataset.shape));
 document.querySelectorAll('[data-tool]').forEach(b=>b.onclick=()=>{tool=b.dataset.tool;document.querySelectorAll('[data-tool]').forEach(x=>x.classList.toggle('active',x===b));if(tool==='select')transform.detach();else if(selected){transform.attach(selected);transform.setMode(tool==='rotate'?'rotate':'translate');}toast(tool==='move'?'이동 기즈모를 활성화했습니다.':tool==='rotate'?'회전 기즈모를 활성화했습니다.':'선택 모드');});
 renderer.domElement.addEventListener('pointerdown',e=>{if(transform.dragging)return;const r=renderer.domElement.getBoundingClientRect();pointer.set((e.clientX-r.left)/r.width*2-1,-((e.clientY-r.top)/r.height*2-1));raycaster.setFromCamera(pointer,camera);select(raycaster.intersectObjects(objects)[0]?.object||null);});
-$('#objectName').onchange=e=>{if(selected){selected.userData.name=e.target.value||'Part';renderList();}};
-$('#objectColor').oninput=e=>{if(selected)selected.material.color.set(e.target.value);};
-['x','y','z'].forEach((k,i)=>{$('#p'+k).onchange=e=>{if(selected)selected.position.setComponent(i,Number(e.target.value)||0);};$('#s'+k).onchange=e=>{if(selected)selected.scale.setComponent(i,Math.max(.1,Number(e.target.value)||1));};$('#r'+k).onchange=e=>{if(selected)selected.rotation.setComponent(i,THREE.MathUtils.degToRad(Number(e.target.value)||0));};});
-$('#delete').onclick=()=>{if(!selected)return;scene.remove(selected);objects.splice(objects.indexOf(selected),1);select(null);toast('오브젝트를 삭제했습니다.');};
-$('#save').onclick=()=>{localStorage.setItem('cararenato-world-draft',JSON.stringify(projectData()));toast('이 브라우저에 프로젝트를 저장했습니다.');};
+$('#objectName').onchange=e=>{if(selected){selected.userData.name=e.target.value||'Part';renderList();commitHistory();}};
+$('#objectColor').onchange=e=>{if(selected){selected.material.color.set(e.target.value);commitHistory();}};
+['x','y','z'].forEach((k,i)=>{$('#p'+k).onchange=e=>{if(selected){selected.position.setComponent(i,Number(e.target.value)||0);commitHistory();}};$('#s'+k).onchange=e=>{if(selected){selected.scale.setComponent(i,Math.max(.1,Number(e.target.value)||1));commitHistory();}};$('#r'+k).onchange=e=>{if(selected){selected.rotation.setComponent(i,THREE.MathUtils.degToRad(Number(e.target.value)||0));commitHistory();}};});
+$('#delete').onclick=()=>{if(!selected)return;scene.remove(selected);objects.splice(objects.indexOf(selected),1);select(null);commitHistory();toast('오브젝트를 삭제했습니다.');};
+$('#save').onclick=()=>{localStorage.setItem('cararenato-world-draft',JSON.stringify(projectData()));$('#projectStatus').textContent='저장 완료';toast('이 브라우저에 프로젝트를 저장했습니다.');};
 $('#export').onclick=()=>download(projectData(),safeSlug($('#projectName').value)+'.cararenato.json');
 $('#import').onclick=()=>$('#importFile').click();
 $('#importFile').onchange=async e=>{const file=e.target.files?.[0];if(!file)return;try{loadProject(JSON.parse(await file.text()));localStorage.setItem('cararenato-world-draft',JSON.stringify(projectData()));toast('프로젝트를 불러왔습니다.');}catch{toast('올바른 Cararenato 프로젝트 파일이 아닙니다.');}e.target.value='';};
 $('#publish').onclick=()=>$('#publishModal').classList.add('open');
 $('#closeModal').onclick=()=>$('#publishModal').classList.remove('open');
 $('#publishExport').onclick=publish;
+$('#duplicate').onclick=duplicateSelected;
+$('#undo').onclick=()=>restoreHistory(historyIndex-1);
+$('#redo').onclick=()=>restoreHistory(historyIndex+1);
 $('#home').onclick=()=>{camera.position.set(12,10,14);controls.target.set(0,1,0);controls.update();};
 $('#gridToggle').onclick=()=>{gridOn=!gridOn;grid.visible=gridOn;};
 $('#play').onclick=()=>{preview=!preview;transform.detach();controls.enabled=!preview;$('#play').textContent=preview?'■ 편집으로 돌아가기':'▶ 미리보기';toast(preview?'장면 미리보기 모드':'편집 모드');};
-window.addEventListener('keydown',e=>{if(e.key==='Delete'&&selected)$('#delete').click();if(e.key==='Escape'&&preview){preview=false;controls.enabled=true;$('#play').textContent='▶ 미리보기';if(selected&&tool!=='select'){transform.attach(selected);transform.setMode(tool==='rotate'?'rotate':'translate');}}});
+window.addEventListener('keydown',e=>{const typing=['INPUT','TEXTAREA'].includes(e.target?.tagName);if(!typing&&e.ctrlKey&&e.key.toLowerCase()==='d'){e.preventDefault();duplicateSelected();}if(!typing&&e.ctrlKey&&e.key.toLowerCase()==='z'){e.preventDefault();restoreHistory(historyIndex-1);}if(!typing&&e.ctrlKey&&e.key.toLowerCase()==='y'){e.preventDefault();restoreHistory(historyIndex+1);}if(e.key==='Delete'&&selected&&!typing)$('#delete').click();if(e.key==='Escape'&&preview){preview=false;controls.enabled=true;$('#play').textContent='▶ 미리보기';if(selected&&tool!=='select'){transform.attach(selected);transform.setMode(tool==='rotate'?'rotate':'translate');}}});
 try{const saved=localStorage.getItem('cararenato-world-draft');if(saved)loadProject(JSON.parse(saved));else{add('box');add('sphere');add('cylinder');}}catch{add('box');}
+history=[];historyIndex=-1;commitHistory();
 function animate(){requestAnimationFrame(animate);controls.update();renderer.render(scene,camera);}animate();
