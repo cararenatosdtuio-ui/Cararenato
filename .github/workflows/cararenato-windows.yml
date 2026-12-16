@@ -22,7 +22,10 @@ jobs:
           cache-dependency-path: cararenato-next/package.json
       - name: Check website JavaScript syntax
         working-directory: cararenato-next
-        run: node --check app.js\n      - name: Check Studio engine syntax\n        working-directory: cararenato-next\n        run: node --check studio-engine.js
+        run: node --check app.js
+      - name: Check Studio engine syntax
+        working-directory: cararenato-next
+        run: node --check studio-engine.js
       - name: Install dependencies
         working-directory: cararenato-next
         run: npm install
