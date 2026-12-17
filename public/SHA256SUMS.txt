@@ -1,0 +1,3 @@
+f5bfba8c4862cad5f59e411c62c5d31243d54a2e715d13ebe901b408f889b9ba  Cararenato-Android.apk
+093a4e9b8a4eb7500e8e81b7b4ff54643490897e5ecee4093477b097258e8052  Cararenato-Player.exe
+9e147be9ce70954678cd4c216e35aded7c60435fee2bd0b180eba90fdff97585  Cararenato-Studio.exe

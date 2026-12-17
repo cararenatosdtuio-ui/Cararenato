@@ -1,25 +1,17 @@
-# Cararenato
+# Cararenato 0.1
 
-Dark-themed browser-first game platform foundation. Repository modules: public site, platform hub, browser 3D Creator Studio, world runtime, R6-style avatar editor, account UI, and Cloudflare Pages Functions + D1 API.
+개인 테스트용 UGC 플랫폼입니다. 프로덕션 결제 및 공개 운영은 지원하지 않습니다.
 
-## Included
-- Responsive game discovery landing page and platform hub
-- Creator Studio: 3D primitives, selection, color, position, rotation, scale, transform gizmos, JSON save/import/export
-- Browser world runtime: first-person WASD movement, mouse look and jump
-- R6 block avatar editor with per-body-part colors and account/local save
-- Username/password account signup and login
-- API source for password hashing, signed sessions, public worlds, groups, avatar profiles, daily rewards, Canto conversion, marketplace purchases and inventory
-- PWA manifest and service worker
+## 웹과 데이터
 
-## Cloudflare Pages deployment
-1. Connect this GitHub repository to Cloudflare Pages. Use main branch, no build command, output directory /.
-2. In the Pages project's Settings → Functions → D1 database bindings, add binding name DB and select a D1 database.
-3. Create the D1 database and apply worker/schema.sql using the D1 console or Wrangler.
-4. In Pages Settings → Variables and Secrets, add secret JWT_SECRET with a long random value.
-5. Redeploy the Pages project so the Functions receive the bindings.
-6. Open /account.html on the deployed site. The API uses the same site origin automatically; the API URL field is optional.
+Node 24, Vinext, React, Cloudflare Workers, D1과 R2를 사용합니다. npm ci 후 npm run build로 빌드합니다. DB와 BUCKET을 바인딩하고 drizzle SQL을 파일명 순서대로 각 데이터베이스에 한 번만 적용합니다. 테스트용 SQLite는 node tests/integration.mjs 명령으로 생성하며 메모리에서만 유지됩니다. 관리자 권한은 신뢰할 수 있는 관리자 계정의 UUID를 서버 환경 CARARENATO_OWNER_ID에 설정한 경우만 부여됩니다. 기본값은 관리자 없음입니다.
 
-Cloudflare Worker can alternatively be deployed separately with wrangler.worker.example.toml and worker/README.md.
+## 앱
 
-## Important limitations
-This is an early MVP foundation, not a Roblox replacement. The world runtime is browser-based; multiplayer presence is an early polling-based prototype, not authoritative real-time simulation; it has no full physics engine, scripting sandbox, authoritative server simulation, matchmaking, moderation, creator analytics or matchmaking. Avatar editing changes block-body colors only; no mesh clothing, layered accessories, rig animation or user-created avatar uploads yet. Marketplace entries are demo catalog items; real-money payments, transfers, payouts and phone verification are not implemented. Native Windows/macOS executables and Android/iOS apps are not built. Cloudflare resources and deployment are still required for online operation.
+Windows는 Zig 0.13의 Python 패키지를 설치하고 bash desktop/build.sh로 빌드합니다. Windows 시작 메뉴 등록은 사용자 선택 사항입니다. Windows 앱은 로컬 OpenGL 실행 파일이며 웹 프로필과 동기화하지 않습니다. Studio 프로젝트 형식은 24행 7열의 0 또는 1로 구성된 168바이트입니다. 첫 행 가운데가 시작점입니다. Studio에서 편집하는 행은 앞 9행입니다. 프로젝트를 웹 만들기 페이지에 업로드하면 해당 사이트 계정으로 게시됩니다.
+
+Android는 Android SDK 35 android-35, build-tools 35 android-15, Eclipse ECJ 3.38 ecj.jar를 SDK 환경 변수 경로에 설치하고 bash android/build.sh를 실행합니다. 테스트 서명만 사용합니다. 서명 파일은 프로젝트 외부에 보관합니다. Three.js 0.160.0은 MIT 라이선스를 따릅니다. public/three-license.txt를 참고하세요.
+
+## 한계
+
+테스트용 앱은 자동 업데이트, 멀티플레이, 실제 결제, 정산, 사용자 보호와 신고 검수, 이메일 복구를 제공하지 않습니다. 미디어는 건당 25 MB로 제한됩니다. 저작권과 개인정보 검토 전 외부 공개를 보류하세요. 기존 데이터와 시크릿, 테스트 키는 소스에 포함하지 않습니다.

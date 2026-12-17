@@ -1,0 +1,36 @@
+import {DatabaseSync} from 'node:sqlite'
+import {readFileSync,readdirSync} from 'node:fs'
+import {stripTypeScriptTypes} from 'node:module'
+import assert from 'node:assert/strict'
+const db=new DatabaseSync(':memory:')
+for(let f of readdirSync('drizzle').filter(f=>f.endsWith('.sql')).sort()) db.exec(readFileSync('drizzle/'+f,'utf8'))
+const DB={prepare(q){const stmt=db.prepare(q);let a=[];return {bind(...values){a=values;return this},first(){return stmt.get(...a)},all(){return {results:stmt.all(...a)}},run(){return {meta:stmt.run(...a)}}}},batch(list){db.exec('BEGIN');try{const r=list.map(s=>s.run());db.exec('COMMIT');return r}catch(e){db.exec('ROLLBACK');throw e}}}
+const code=['lib/session.ts','app/api/hub/route.ts'].map(f=>readFileSync(f,'utf8').replace(/^import .*$/gm,'')).join('\n')
+const {GET,POST}=Function('env',stripTypeScriptTypes(code).replaceAll('export ','')+';return {GET,POST}')({DB})
+const origin='https://example.test'
+async function call(cookie='',op='',fields={},status=200){
+ const req=new Request(origin+'/api/hub',{method:op?'POST':'GET',headers:{cookie,origin,'Content-Type':'application/json'},body:op?JSON.stringify({...fields,op}):undefined})
+ const res=await (op?POST:GET)(req),data=await res.json()
+ assert.equal(res.status,status,JSON.stringify(data));return res.headers.get('Set-Cookie')?.split(';')[0]||data
+}
+const password=crypto.randomUUID(),user={username:'usera',nick:'Alpha',password}
+let a=await call('','register',user),b=await call('','register',{...user,username:'userb',nick:'Beta'})
+let A=await call(a),B=await call(b)
+assert.equal(A.canto,10);assert.equal((await call(a)).canto,10)
+await call('','login',{...user,password:'incorrect-password'},401)
+let a2=await call('','login',user);assert.equal((await call(a2)).id,A.id)
+await call('','register',{...user,username:'Cararenato'},400)
+await call(a,'suspend',{target:B.id},403)
+await call(a,'friend',{target:B.id});await call(a,'dm',{target:B.id,body:'hi'},400);await call(b,'friend',{target:A.id});await call(a,'dm',{target:B.id,body:'hi'})
+assert.equal((await call(b)).feed[0].body,'hi')
+await call(a,'exchange',{},400);await call(a,'buy',{body:'mint'});await call(a,'buy',{body:'mint'},400)
+await call(a,'test',{target:'pc',body:'6'});assert.equal((await call(a)).canato,0)
+db.prepare('UPDATE members SET canto=100 WHERE id=?').run(A.id)
+await call(a,'exchange');await call(a,'exchange',{},400);assert.equal((await call(a)).canato,10)
+await call(a,'group',{body:'group'});await call(a,'group',{body:'group2'},400);assert.equal((await call(a)).canato,0)
+let world={body:'map',target:'00010000001'.padEnd(168,'0')}
+await call(a,'world',world);let update=(await call(b)).feed.find(e=>e.kind==='world').id
+await call(b,'world',{...world,update},403);await call(a,'world',{...world,update,body:'updated'})
+assert.equal((await call(b)).feed.find(e=>e.id===update).body,'updated')
+await call(a,'logout');assert.equal(await call(a),null);assert.equal((await call(a2)).id,A.id)
+console.log('PASS auth, multi-session, daily reward, admin denial, friends, DM, shop, exchange, test order, group, UGC ownership')

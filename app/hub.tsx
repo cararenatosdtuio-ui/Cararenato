@@ -1,0 +1,47 @@
+'use client'
+import {useState,useEffect,useRef} from 'react'
+import {Download,Monitor,Smartphone} from 'lucide-react'
+export function Downloads(){
+return <><h2>앱 다운로드</h2><div className="downloads"><h3><Monitor/>Windows 10 · 11 x64</h3>
+<a download href="/Cararenato-Player.exe" className="primary"><Download/>Cararenato Player.exe</a>
+<p>실행 후 Yes를 선택하면 시작 메뉴와 게임 링크가 연결됩니다. 숫자 1~6으로 월드를 바꾸고 Ctrl+O로 프로젝트를 엽니다.</p>
+<a download href="/Cararenato-Studio.exe" className="primary"><Download/>Cararenato Studio.exe</a>
+<p>발판 클릭으로 편집 · F5 테스트 · Ctrl+S 저장 · Ctrl+O 열기 · Ctrl+Z/Y 실행 취소 및 다시 실행</p>
+<h3><Smartphone/>Android · 오프라인 플레이어</h3><a download className="primary" href="/Cararenato-Android.apk"><Download/>Cararenato Android.apk</a>
+<p>Android 8 이상 테스트 서명판입니다. iPhone과 iPad는 Safari에서 홈 화면에 추가해 웹 버전을 이용하세요.</p>
+<small>v0.1 · Windows 미서명 테스트 빌드 · 기기별 실행 검증 전</small><a href="/SHA256SUMS.txt" download>SHA-256 체크섬 받기</a></div></>}
+export function Viewer({color}:{color:string}){
+let el=useRef<HTMLDivElement>(null)
+useEffect(()=>{let stop:any;function run(){if(el.current)stop=(window as any).startGame(el.current,-1,color,[],()=>{})}
+if((window as any).startGame)run();else window.addEventListener('game-ready',run)
+return ()=>{window.removeEventListener('game-ready',run);stop?.()}},[color])
+return <div ref={el} style={{width:'min(390px,100%)',height:360,overflow:'hidden',borderRadius:15,touchAction:'none'}}/>}
+export function Hub({tab,u,refresh,go,save,playMap}:any){
+const [register,R]=useState(false),[msg,M]=useState(''),[busy,B]=useState(false),[pc,C]=useState(true),[prog,P]=useState(0)
+async function send(op:string,fields:any={}){
+ if(busy)return;M('');B(true)
+ try{let r=await fetch('/api/hub',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({...fields,op})})
+ if(!r.ok){M((await r.json() as any).error||'요청 실패');return}
+ if(['login','register','logout'].includes(op)){localStorage.removeItem('cararenato');location.href='/';return}
+ await refresh();M('저장했습니다.')}catch{M('서버 연결을 확인하세요.')}finally{B(false)}}
+function form(op:string,placeholder:string,button:string,target=''){return <form onSubmit={e=>{e.preventDefault();let f=e.currentTarget;send(op,{body:new FormData(f).get('body'),target});f.reset()}}><input name="body" required placeholder={placeholder} maxLength={400}/><button disabled={busy}>{button}</button></form>}
+function stream(kind:string){return u.feed.filter((x:any)=>x.kind===kind).map((x:any)=><div className="row" key={x.id}><small>{x.nick} · {new Date(x.ts).toLocaleString('ko-KR')}</small><p>{x.body}</p>{kind==='video'&&<video controls preload="metadata" src={'/api/media?id='+x.id}/>}{kind==='music'&&<audio controls src={'/api/media?id='+x.id}/>}</div>)}
+function upload(e:any){
+ e.preventDefault();const f=e.target.file.files[0];if(!f||f.size>25000000){M('25 MB 이하의 파일을 선택하세요.');return}
+ const req=new XMLHttpRequest();req.open('POST','/api/media?title='+encodeURIComponent(e.target.titleText.value));req.upload.onprogress=e=>P(Math.round(100*e.loaded/e.total));req.setRequestHeader('Content-Type',f.type);B(true);req.onloadend=()=>{B(false);M(req.status===200?'업로드 완료':'업로드 실패 · 파일 형식과 연결을 확인하세요.');refresh()};req.send(f)}
+if(tab===5)return <section className="hub"><h2>Cararenato Studio</h2><p>Windows Studio에서 만든 .cworld 파일을 올려 웹에서 플레이하세요.</p>{u?<><form className="login" onSubmit={async e=>{e.preventDefault();let f=e.currentTarget as any;let file=f.project.files[0];if(file.size!==168)return M('파일 형식이 잘못되었습니다.');let t=new Uint8Array(await file.arrayBuffer());if(t.some(v=>v>1))return M('올바른 프로젝트를 선택하세요.');send('world',{body:f.worldName.value,target:t.join(''),update:f.update.value})}}><input name="worldName" required maxLength={50} placeholder="게임 이름"/><input type="file" accept=".cworld" name="project" required/><select name="update"><option value="">새 게임으로 게시</option>{u.feed.filter((x:any)=>x.kind==='world'&&x.uid===u.id).map((x:any)=><option key={x.id} value={x.id}>{x.body} 업데이트</option>)}</select><button className="primary" disabled={busy}>게시하기</button></form><p>{msg}</p>{u.feed.filter((x:any)=>x.kind==='world').map((x:any)=><button key={x.id} onClick={()=>playMap(x)}>{x.body} · {x.nick} · 플레이</button>)}</>:<button onClick={()=>go(16)}>로그인 후 게시</button>}<Downloads/></section>
+if(tab===12)return <section className="hub"><h2>라이브</h2><p>현재 방송 송출 서버가 연결되지 않았습니다. OBS 스트림 키는 아직 발급되지 않습니다.</p><button onClick={()=>go(11)}>동영상 보기</button></section>
+if(tab===15)return <section className="hub"><h2>VIP · 출시 예정</h2><p>VIP 월 10,000원 · 평생 30,000원 · 아이템 5% 할인 예정</p><p>VIP+ 월 30,000원 · 평생 50,000원 · 아이템 15% 할인 예정</p><p>현재 결제와 혜택 적용은 지원하지 않습니다.</p></section>
+return <section className="hub">{msg&&<p role="status">{msg}</p>}
+{!u?<><h2>{register?'회원가입':'로그인'}</h2><form className="login" onSubmit={e=>{e.preventDefault();send(register?'register':'login',Object.fromEntries(new FormData(e.currentTarget)))}}>
+<input name="username" placeholder="아이디 · 영문, 숫자, 밑줄 3~24자" autoComplete="username" required/>{register&&<input name="nick" placeholder="닉네임" maxLength={20} required/>}<input type="password" autoComplete={register?'new-password':'current-password'} name="password" placeholder="비밀번호 10자 이상" minLength={10} required/><button className="primary" disabled={busy}>{busy?'처리 중':register?'가입하기':'로그인'}</button></form>
+<button onClick={()=>{R(!register);M('')}}>{register?'로그인으로 돌아가기':'새 계정 만들기'}</button></>:<>
+{tab===16&&<><h2>{u.nick} {u.admin?'Ⓒ':''}</h2><p>@{u.username}</p><small>계정 ID {u.id}</small>{form('nick','새 닉네임','변경')}<button onClick={()=>send('logout')}>로그아웃</button></>}
+{tab===6&&<><h2>마켓플레이스</h2>{[['mint','민트 재킷','무료','#1bd9aa'],['gold','골드 재킷','95 Canato','#fccc31']].map(([id,name,price,color])=><div className="row" key={id}><Viewer color={color}/><h3>{name} · {price}</h3>{JSON.parse(u.items).includes(id)?<button onClick={()=>{save({color});go(4)}}>착용하기</button>:<button onClick={()=>send('buy',{body:id})}>구매하기</button>}</div>)}</>}
+{(tab===7||tab===8||tab===17)&&<><h2>{tab===7?'친구 찾기':tab===8?'친구 메시지':'알림 · 친구 요청'}</h2>{!u.people.some((m:any)=>tab===8?m.sent&&m.received:tab===17?m.received&&!m.sent:true)&&<p>아직 표시할 항목이 없습니다.</p>}{u.people.filter((m:any)=>tab===8?m.sent&&m.received:tab===17?m.received&&!m.sent:true).map((m:any)=><div key={m.id} className="row"><h3>{m.nick} @{m.username}</h3>{tab===8?<>{u.feed.filter((x:any)=>x.kind==='dm'&&(x.uid===m.id||x.target===m.id)).reverse().map((x:any)=><p key={x.id}>{x.nick} · {x.body}</p>)}{form('dm','메시지','전송',m.id)}</>:<div className="filters"><button onClick={()=>send(m.sent?'unfriend':'friend',{target:m.id})}>{m.sent?m.received?'친구 삭제':'요청 취소':m.received?'수락':'친구 추가'}</button><button onClick={()=>send(m.following?'unfollow':'follow',{target:m.id})}>{m.following?'팔로우 취소':'팔로우'}</button></div>}</div>)}</>}
+{tab===9&&<><h2>그룹</h2>{form('group','그룹 이름','생성 · 10 Canato')}{stream('group')}</>}
+{tab===10&&<><h2>커뮤니티</h2>{form('post','커뮤니티에 글 남기기','게시')}{stream('post')}</>}
+{(tab===11||tab===13)&&<><h2>{tab===11?'Cararenato TUBE':'Cararenato Music'}</h2><p>직접 제작하거나 이용 권한이 있는 파일만 업로드하세요. 최대 25 MB</p><form className="login" onSubmit={upload}><input name="titleText" placeholder="제목" required/><input type="file" name="file" accept={tab===11?'video/mp4,video/webm':'audio/mpeg,audio/wav,audio/ogg,audio/mp4'} required/><button disabled={busy}>{busy?prog+'%':'업로드'}</button></form>{stream(tab===11?'video':'music')}</>}
+{tab===14&&<><h2>{u.canato} Canato · {u.canto} Canto</h2><p>한국 시간 기준 일일 접속 보상 10 Canto</p><button onClick={()=>send('exchange')}>100 Canto를 10 Canato로 교환</button><h2>모의 구매</h2><p>실제 결제와 화폐 지급은 이루어지지 않습니다.</p><div className="filters"><button className={pc?'active':''} onClick={()=>C(true)}>PC</button><button className={!pc?'active':''} onClick={()=>C(false)}>모바일</button></div>{[100,500,1000,5000,10000,50000,100000].map((n,i)=><button key={n} onClick={()=>send('test',{body:i+'',target:pc?'pc':'mobile'})}>{n.toLocaleString()}원 · {(pc?[12,60,132,920,1640,8900,61000]:[10,50,110,600,1200,7000,50000])[i]} Canato</button>)}{stream('test')}</>}
+{tab===18&&(u.admin?<><h2>관리자</h2>{u.people.map((m:any)=><button key={m.id} onClick={()=>confirm(m.username+' 계정을 정지할까요?')&&send('suspend',{target:m.id})}>{m.username} 계정 정지</button>)}{stream('audit')}</>:<p>관리자 계정만 접근할 수 있습니다.</p>)}
+</>}</section>}

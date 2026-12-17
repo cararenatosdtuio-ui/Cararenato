@@ -1,9 +1,0 @@
-# Standalone Worker example. Copy to wrangler.toml after creating a D1 database.
-name = "cararenato-api"
-main = "worker/index.js"
-compatibility_date = "2026-12-16"
-
-[[d1_databases]]
-binding = "DB"
-database_name = "cararenato"
-database_id = "PASTE_YOUR_D1_DATABASE_ID_HERE"
