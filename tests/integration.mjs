@@ -4,7 +4,7 @@ import {stripTypeScriptTypes} from 'node:module'
 import assert from 'node:assert/strict'
 const db=new DatabaseSync(':memory:')
 for(let f of readdirSync('drizzle').filter(f=>f.endsWith('.sql')).sort()) db.exec(readFileSync('drizzle/'+f,'utf8'))
-const DB={prepare(q){const stmt=db.prepare(q);let a=[];return {bind(...values){a=values;return this},first(){return stmt.get(...a)},all(){return {results:stmt.all(...a)}},run(){return {meta:stmt.run(...a)}}}},batch(list){db.exec('BEGIN');try{const r=list.map(s=>s.run());db.exec('COMMIT');return r}catch(e){db.exec('ROLLBACK');throw e}}}
+const DB={prepare(q){const stmt=db.prepare(q);let a=[];return {bind(...values){a=values;return this},first(){return stmt.get(...a)},all(){return {results:stmt.all(...a)}},run(){return stmt.columns().length?{results:stmt.all(...a)}:{meta:stmt.run(...a)}}}},batch(list){db.exec('BEGIN');try{const r=list.map(s=>s.run());db.exec('COMMIT');return r}catch(e){db.exec('ROLLBACK');throw e}}}
 const code=['lib/session.ts','app/api/hub/route.ts'].map(f=>readFileSync(f,'utf8').replace(/^import .*$/gm,'')).join('\n')
 const {GET,POST}=Function('env',stripTypeScriptTypes(code).replaceAll('export ','')+';return {GET,POST}')({DB})
 const origin='https://example.test'
@@ -34,3 +34,14 @@ await call(b,'world',{...world,update},403);await call(a,'world',{...world,updat
 assert.equal((await call(b)).feed.find(e=>e.id===update).body,'updated')
 await call(a,'logout');assert.equal(await call(a),null);assert.equal((await call(a2)).id,A.id)
 console.log('PASS auth, multi-session, daily reward, admin denial, friends, DM, shop, exchange, test order, group, UGC ownership')
+const route=readFileSync('app/api/room/route.ts','utf8').replace(/^import .*$/gm,'')
+const game=Function('env',stripTypeScriptTypes(readFileSync('lib/session.ts','utf8').replace(/^import .*$/gm,'')+route).replaceAll('export ','')+';return POST')({DB})
+function presence(cookie,x){return game(new Request(origin+'/api/room',{method:'POST',headers:{cookie,origin,'Content-Type':'application/json'},body:JSON.stringify({room:0,x,y:0,z:0})}))}
+assert.equal((await presence(a2,0)).status,200)
+assert.equal((await (await presence(b,0)).json())[0].uid,A.id)
+assert.equal((await presence(a2,0)).status,429)
+let tick=Date.now();const original=Date.now;Date.now=()=>tick
+for(let i=0;i<310;i++){tick+=2000;await presence(a2,i%2?10:0)}
+assert.equal((await call(a2)).canto,1)
+Date.now=original
+console.log('PASS room visibility, rate limit, simulated server clock 10-minute reward')

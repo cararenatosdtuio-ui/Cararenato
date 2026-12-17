@@ -1,5 +1,87 @@
-<!doctype html><html lang=ko><meta charset=utf-8><meta name=viewport content="width=device-width, initial-scale=1"><style>body{background:#14131b;color:white;font:16px sans-serif;text-align:center;margin:0}button{font:bold 16px sans-serif;padding:15px;color:white;background:#6943df;border:none;border-radius:14px;margin:4px;touch-action:none}#host{position:fixed;inset:0;z-index:-1}footer{position:fixed;bottom:8px;left:10px}#j{position:fixed;right:15px;bottom:18px}h1{margin-top:10vh}</style><main><h1>Cararenato</h1><p>모든 발판의 보석을 모으세요</p></main><section hidden><div id=host></div><button onclick="location.reload()">종료</button><b></b><footer><button data-key=KeyW>▲</button><br><button data-key=KeyA>◀</button><button data-key=KeyS>▼</button><button data-key=KeyD>▶</button><button id=j data-key=Space>점프</button></footer></section><script type=module>
-import './game.js'
-const main=document.querySelector('main')
-;['스카이 아일랜드','마법사의 숲','용암 탈출','캔디 클라우드','네온 시티','황금 사막'].forEach((name,i)=>{const b=document.createElement('button');main.append(b);b.textContent=name;b.onclick=()=>{main.hidden=true;document.querySelector('section').hidden=false;const score=(a,b)=>document.querySelector('b').textContent=a===b?'완료!':a+' / '+b;score(0,9+i*2);window.startGame(document.querySelector('#host'),i,'#7755ff',null,score)}})
-</script></html>
+<!doctype html>
+<html lang="ko">
+  <meta charset="utf-8" /><meta
+    name="viewport"
+    content="width=device-width, initial-scale=1"
+  /><style>
+    body {
+      background: #14131b;
+      color: white;
+      font: 16px sans-serif;
+      text-align: center;
+      margin: 0;
+    }
+    button {
+      font: bold 16px sans-serif;
+      padding: 15px;
+      color: white;
+      background: #6943df;
+      border: none;
+      border-radius: 14px;
+      margin: 4px;
+      touch-action: none;
+    }
+    #host {
+      position: fixed;
+      inset: 0;
+      z-index: -1;
+    }
+    footer {
+      position: fixed;
+      bottom: 8px;
+      left: 10px;
+    }
+    #j {
+      position: fixed;
+      right: 15px;
+      bottom: 18px;
+    }
+    h1 {
+      margin-top: 10vh;
+    }
+  </style>
+  <main>
+    <h1>Cararenato</h1>
+    <p>모든 발판의 보석을 모으세요</p>
+  </main>
+  <section hidden>
+    <div id="host"></div>
+    <button onclick="location.reload()">종료</button><b></b>
+    <footer>
+      <button data-key="KeyW">▲</button><br /><button data-key="KeyA">◀</button
+      ><button data-key="KeyS">▼</button><button data-key="KeyD">▶</button
+      ><button id="j" data-key="Space">점프</button>
+    </footer>
+  </section>
+  <script type="module">
+    import "./game.js";
+    const main = document.querySelector("main");
+    [
+      "스카이 아일랜드",
+      "마법사의 숲",
+      "용암 탈출",
+      "캔디 클라우드",
+      "네온 시티",
+      "황금 사막",
+    ].forEach((name, i) => {
+      const b = document.createElement("button");
+      main.append(b);
+      b.textContent = name;
+      b.onclick = () => {
+        main.hidden = true;
+        document.querySelector("section").hidden = false;
+        const score = (a, b) =>
+          (document.querySelector("b").textContent =
+            a === b ? "완료!" : a + " / " + b);
+        score(0, 9 + i * 2);
+        window.startGame(
+          document.querySelector("#host"),
+          i,
+          "#7755ff",
+          null,
+          score,
+        );
+      };
+    });
+  </script>
+</html>
