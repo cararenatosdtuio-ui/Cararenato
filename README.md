@@ -15,3 +15,13 @@ Android는 Android SDK 35 android-35, build-tools 35 android-15, Eclipse ECJ 3.3
 ## 한계
 
 브라우저 버전은 약 1.8초 주기로 접속 위치를 공유합니다. 플레이 보상은 한국 시간 기준 매일 각 게임에서 이동이 감지된 최대 세 시간에 대해 10분당 1 Canto로 설정했습니다. Windows와 Android 테스트용 앱은 자동 업데이트, 멀티플레이, 실제 결제, 정산, 사용자 보호와 신고 검수, 이메일 복구를 제공하지 않습니다. 미디어는 건당 25 MB로 제한됩니다. 저작권과 개인정보 검토 전 외부 공개를 보류하세요. 기존 데이터와 시크릿, 테스트 키는 소스에 포함하지 않습니다.
+
+## 미디어 테스트
+
+웹 빌드 후 임시 MP4와 WAV를 다음 명령으로 준비하고 로컬 D1 및 R2 에뮬레이터에서 검증합니다.
+
+```sh
+ffmpeg -loglevel error -f lavfi -i color=blue:s=160x90:d=1 -y /tmp/clip.mp4
+ffmpeg -loglevel error -f lavfi -i sine=frequency=220:duration=1 -y /tmp/music.wav
+node tests/media.mjs
+```
