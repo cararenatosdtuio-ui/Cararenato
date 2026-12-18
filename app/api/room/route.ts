@@ -80,10 +80,10 @@ export async function POST(r: Request) {
 
   if (
     ![x, y, z].every(Number.isInteger) ||
-    Math.abs(x) > 156 ||
+    Math.abs(x) > (custom ? 156 : 400) ||
     y < -80 ||
-    y > 30 ||
-    z > 85 ||
+    y > (custom ? 30 : 180) ||
+    z > (custom ? 85 : 220) ||
     z < -990
   )
     return fail("위치 오류");
@@ -95,7 +95,7 @@ export async function POST(r: Request) {
   if (prev && dt < 600) return fail("전송 간격 오류", 429);
   const d = prev ? Math.hypot(x - prev.x, z - prev.z) : 0;
   const continuous =
-    prev && room === prev.room && dt < 5000 && d <= dt * 0.074 + 4;
+    prev && room === prev.room && dt < 5000 && d <= dt * 0.084 + 4;
   const moved = continuous && (d > 2 || Math.abs(y - prev.y) > 2);
   const valid =
     continuous &&

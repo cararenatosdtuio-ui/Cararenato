@@ -128,16 +128,13 @@
         preview();
         main.hidden = true;
         document.querySelector("section").hidden = false;
-        const score = (a, b) =>
-          (document.querySelector("b").textContent =
-            a === b ? "완료!" : a + " / " + b);
-        score(0, 9 + i * 2);
+        document.querySelector("b").textContent = name;
         const game=window.startGame(
           document.querySelector("#host"),
           i,
           style.color,
           null,
-          score,
+          null,
           null,
           style,
         );document.querySelector("#reset").onclick=()=>game.reset();

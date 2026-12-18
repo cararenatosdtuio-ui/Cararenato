@@ -26,7 +26,20 @@ void writefile(WCHAR *path){FILE *f=_wfopen(path,L"wb");if(f){fwrite(&map,sizeof
 void load(WCHAR *path){FILE *f=_wfopen(path,L"rb");Map m;if(f){if(fread(&m,sizeof m,1,f))map=m;fclose(f);}map.t[0][3]=1;}
 void save(){if(history<127)history++;else memmove(states,states+1,sizeof(Map)*127);states[history]=map;top=history;writefile(autosave);}
 void reset(){facing=phase=0;ground=1;x=y=z=vy=yaw=count=total=0;pitch=24;dist=8;ZeroMemory(&taken,sizeof taken);for(int i=0;i<24;i++)for(int j=0;j<7;j++)total+=!!map.t[i][j];total--;}
-void preset(int id){level=id;ZeroMemory(&map,sizeof map);for(int i=0;i<10+id*2;i++)map.t[i][3+(int)round(sin(i*(.65+id*.06))*1.1)]=1;reset();}
+void preset(int id){
+ level=id;ZeroMemory(&map,sizeof map);
+ for(int i=0;i<24;i++)for(int j=0;j<7;j++){
+  int lane=j-3,enabled=0;
+  if(id==0)enabled=(i<5&&abs(lane)<=2)||(i>=6&&i<11&&abs(lane)<=1)||(i>=12&&i<17&&abs(lane)<=2)||(i>=18&&i<22&&abs(lane)<=1);
+  if(id==1)enabled=i<19&&(abs(lane)<=3)&&!(i>3&&i<17&&(j==1||j==5)&&i%4==1);
+  if(id==2)enabled=(i<3&&abs(lane)<=1)||(i>3&&i<22&&(i%4!=3)&&abs(lane-(int)round(sin(i*.4)*2))<=1);
+  if(id==3)enabled=(i<8&&abs(lane)<=2)||(i>=9&&i<14&&(abs(lane)==2||!lane))||(i>=15&&i<21&&abs(lane)<=2);
+  if(id==4)enabled=i<22&&(abs(lane)<=1||i%6<2||j==0||j==6);
+  if(id==5)enabled=(i<13&&abs(lane)<=3)||(i>=13&&i<17&&abs(lane)<=2)||(i>=17&&i<23&&abs(lane)<=1);
+  map.t[i][j]=enabled;
+ }
+ map.t[0][3]=1;reset();
+}
 void file(int open){WCHAR path[MAX_PATH]=L"";OPENFILENAMEW o={sizeof o};o.hwndOwner=WindowFromDC(dc);o.lpstrFilter=L"Cararenato World\0*.cworld\0\0";o.lpstrFile=path;o.nMaxFile=MAX_PATH;o.lpstrDefExt=L"cworld";o.Flags=OFN_NOCHANGEDIR|(open?OFN_FILEMUSTEXIST:OFN_OVERWRITEPROMPT);if(open){if(GetOpenFileNameW(&o)){load(path);save();reset();}}else if(GetSaveFileNameW(&o))writefile(path);}
 void cube(float X,float Y,float Z,float a,float b,float c,int rgb){
  static const int faces[][4]={{2,3,7,6},{0,4,5,1},{0,1,3,2},{4,6,7,5},{0,2,6,4},{1,5,7,3}};
@@ -53,7 +66,7 @@ float a=yaw*.0174533f,u=key('D')-key('A'),v=key('S')-key('W'),s=7*dt/fmax(1,hypo
 if(u||v){phase+=dt*12;facing=yaw+atan2(-u,-v)*57.29578;}else phase=0;
 if(ground&&key(VK_SPACE))vy=9.6;int walking=ground&&vy<=0;float last=y;vy-=21*dt;y+=vy*dt;ground=0;
 int i=round(-z/4),j=round(x/4)+3;
-if(i>=0&&i<24&&j>=0&&j<7&&map.t[i][j]&&fabs(x-(j-3)*4)<1.75&&fabs(z+i*4)<1.75&&last>=0&&y<=0){ground=1;y=vy=0;if((i||j!=3)&&!taken.t[i][j]&&hypot(x-(j-3)*4,z+i*4)<1.2){count++;taken.t[i][j]=1;}}
+if(i>=0&&i<24&&j>=0&&j<7&&map.t[i][j]&&fabs(x-(j-3)*4)<1.75&&fabs(z+i*4)<1.75&&last>=0&&y<=0){ground=1;y=vy=0;}
 if(walking&&!ground&&bridge(x,z)){ground=1;y=vy=0;}
 if(y< -8)x=y=z=vy=0;
 }
@@ -68,7 +81,7 @@ else{glTranslatef(0,0,-dist);glRotatef(pitch,1,0,0);glRotatef(-yaw,0,1,0);glTran
 for(int i=0;i<24;i++)for(int j=0;j<7;j++){float X=(j-3)*4,Z=-i*4;
 if(!map.t[i][j]){if(edit&&i<9)cube(X,-.5,Z,3.8,.1,3.8,0x404354);continue;}
 cube(X,-1,Z,3.23,1.6,3.23,0x754643);cube(X,-.12,Z,3.25,.24,3.25,i==0&&j==3?0x36e8ad:colors[level]);
-if((i||j!=3)&&!taken.t[i][j]){glPushMatrix();glTranslatef(X,1,Z);glRotatef(GetTickCount()%3600/10.f,0,1,0);glRotatef(45,0,0,1);cube(0,0,0,.6,.6,.6,0xffbc16);glPopMatrix();}}
+}
 if(!edit){
  for(int j=0;j<42;j++){
   float X=(j%2?1:-1)*(18+j*7%13),Z=12-5*(j/2),Y=j*7%11-6;
@@ -102,7 +115,7 @@ if(!edit&&dist>1){
  glPopMatrix();
 }
 SwapBuffers(dc);
-WCHAR text[300];if(edit)wcscpy(text,TITLE L"  |  Click: Part   Ctrl+Z/Y: Undo/Redo   Ctrl+S/O: Save/Open   F5: Test   Green: Spawn");else swprintf(text,300,TITLE L"  |  %d/6   Gems %d/%d %ls  |  WASD + Space   RMB + Wheel   V: Outfit   R: Reset   Esc: Exit",level+1,count,total,count==total?L"Complete!":L"");SetWindowText(wnd,text);}
+WCHAR text[300];if(edit)wcscpy(text,TITLE L"  |  Click: Part   Ctrl+Z/Y: Undo/Redo   Ctrl+S/O: Save/Open   F5: Test   Green: Spawn");else swprintf(text,300,TITLE L"  |  World %d/6   |   WASD + Space   RMB + Wheel   V: Outfit   R: Reset   Esc: Exit",level+1);SetWindowText(wnd,text);}
 LRESULT CALLBACK proc(HWND wnd,UINT msg,WPARAM k,LPARAM l){
 int X=GET_X_LPARAM(l),Y=GET_Y_LPARAM(l);
 switch(msg){case WM_SIZE:w=max(100,LOWORD(l));h=max(100,HIWORD(l));break;

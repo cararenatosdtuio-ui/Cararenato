@@ -1,7 +1,7 @@
 import { renderer } from "./software.js";
 import * as T from "./three.js";
 import { kit, character, readItem } from "./rig.js";
-import { world, walkways } from "./world.js";
+import { world, terrain } from "./world.js";
 window.readCararenatoItem = readItem;
 window.startGame = (host, id, color, map, win, online, options = {}) => {
   const avatar = id === -1,
@@ -12,21 +12,12 @@ window.startGame = (host, id, color, map, win, online, options = {}) => {
     k = kit();
   host.append(canvas);
   R.setPixelRatio(Math.min(1.5, devicePixelRatio));
-  const tiles =
-    map ||
-    Array.from({ length: 10 + id * 2 }, (_, i) => [
-      Math.round(Math.sin(i * (0.65 + id * 0.06)) * 1.1),
-      -i,
-    ]);
   const size = id === 3 ? 3.55 : 3.25,
-    { gems, shadow } = world(k, S, R, id, tiles, size);
-  const crossing = walkways(
-    tiles.map(([x, z]) => [4 * x, 4 * z, size, size, 0]),
-  );
+    { decks, solids, shadow } = world(k, S, R, id, map, size),
+    collision = terrain(decks, solids);
   let me = character(k, S, { ...options, color }),
     a = me.root,
-    mode = options.motion,
-    checkpoint = [0, 0, 0];
+    mode = options.motion;
   let keys = {},
     yaw = avatar ? Math.PI - 0.34 : 0,
     pitch = avatar ? 0.115 : 0.36,
@@ -35,8 +26,7 @@ window.startGame = (host, id, color, map, win, online, options = {}) => {
     ground = true,
     prev = performance.now(),
     drag,
-    active = true,
-    count = 0;
+    active = true;
   function key(e) {
     if (
       avatar ||
@@ -255,8 +245,9 @@ window.startGame = (host, id, color, map, win, online, options = {}) => {
     }
     if (speed) {
       let r = Math.atan2(x, z) + yaw;
-      p.x += Math.sin(r) * dt * 7 * Math.min(1, speed * 1.4);
-      p.z += Math.cos(r) * dt * 7 * Math.min(1, speed * 1.4);
+      const dx=Math.sin(r)*dt*8*Math.min(1,speed*1.4), dz=Math.cos(r)*dt*8*Math.min(1,speed*1.4);
+      if(!collision.blocked(p.x+dx,p.z,p.y))p.x+=dx;
+      if(!collision.blocked(p.x,p.z+dz,p.y))p.z+=dz;
       a.rotation.y = r + Math.PI;
     }
     if (!avatar && keys.Space && ground) {
@@ -268,47 +259,15 @@ window.startGame = (host, id, color, map, win, online, options = {}) => {
     p.y += vy * dt;
     const walking = ground && vy <= 0;
     ground = false;
-    if (
-      old >= 0 &&
-      p.y <= 0 &&
-      ((walking && crossing(p.x, p.z, old)) ||
-        tiles.some(
-          ([u, v]) =>
-            Math.max(Math.abs(u * 4 - p.x), Math.abs(v * 4 - p.z)) <
-            size / 2 + 0.13,
-        ))
-    ) {
-      p.y = vy = 0;
-      ground = true;
-    }
-    if (p.y < -7) {
-      p.set(...checkpoint);
-      ground = true;
-      vy = 0;
-    }
-    for (let g of gems) {
-      g.rotation.y = t * 0.003;
-      g.position.y = 1 + 0.13 * Math.sin(t * 0.004);
-      if (
-        g.visible &&
-        ground &&
-        Math.hypot(p.x - g.position.x, p.z - g.position.z) < 1.2
-      ) {
-        g.visible = false;
-        checkpoint = [g.position.x, 0, g.position.z];
-        win(++count, gems.length);
-      }
-    }
+    const floor=vy<=0?collision.floor(p.x,p.z,old,p.y,walking):-Infinity;
+    if(Number.isFinite(floor)){p.y=floor;vy=0;ground=true;}
+    if(p.y < -6){p.set(0,0,0);ground=true;vy=0;}
     me.pose(t, dt, speed > 0, !ground);
-    shadow.position.set(p.x, 0.018, p.z);
-    shadow.visible =
-      p.y >= 0 &&
-      tiles.some(
-        ([u, v]) =>
-          Math.max(Math.abs(u * 4 - p.x), Math.abs(v * 4 - p.z)) <
-          size / 2 - 0.18,
-      );
-    shadow.scale.set(1.1 - p.y * 0.18, 0.01, 0.83 - p.y * 0.13);
+    const below=collision.beneath(p.x,p.z,p.y);
+    shadow.visible=Number.isFinite(below)&&p.y-below<4;
+    if(shadow.visible)shadow.position.set(p.x,below+.018,p.z);
+    const height=shadow.visible?Math.max(0,p.y-below):0;
+    shadow.scale.set(Math.max(.3,1.1-height*.18),.01,Math.max(.3,.83-height*.13));
     a.visible = dist > 1.25;
     C.position.set(
       p.x + Math.sin(yaw) * dist * Math.cos(pitch),
@@ -344,10 +303,10 @@ window.startGame = (host, id, color, map, win, online, options = {}) => {
     R.dispose();
     canvas.remove();
   };
+  stop.getPosition = () => [p.x,p.y,p.z];
   stop.reset = () => {
     clear();
     p.set(0, 0, 0);
-    checkpoint = [0, 0, 0];
     vy = 0;
     ground = true;
     yaw = 0;

@@ -16,7 +16,6 @@ import {
   BadgeCheck,
   UserRoundPlus,
   Menu,
-  Gem,
   Bell,
   Store,
   Users,
@@ -58,7 +57,7 @@ const types = [
   "화산 파쿠르",
   "캔디 오비",
   "도시 파쿠르",
-  "보물 탐험",
+  "유적 탐험",
   "직접 만든 맵",
 ];
 const levels = ["쉬움", "보통", "보통", "쉬움", "어려움", "어려움"];
@@ -431,20 +430,14 @@ const base = {
   ],
 };
 function art(i: number) {
-  return {
-    backgroundImage: "url(/worlds.png)",
-    backgroundPosition:
-      (i % 2 ? "99.6%" : "0.4%") +
-      " " +
-      [0.5, 50, 99.5][Math.floor(i / 2)] +
-      "%",
-  };
+  return {backgroundImage: "url(/world-"+i+".webp)", backgroundPosition:"center", backgroundSize:"cover"};
 }
 const icons = [
   House,
   Compass,
   Bookmark,
   Clock3,
+  Diamond,
   Shirt,
   Boxes,
   Store,
@@ -467,20 +460,14 @@ const groups = [
   [2, 3, 12],
   [14, 16],
 ];
-function square(i: number) {
-  return {
-    backgroundImage: "url(/squares.png)",
-    backgroundPosition:
-      [0.32, 50, 99.68][i % 3] + "% " + (i < 3 ? ".55%" : "99.45%"),
-  };
-}
+function square(i: number) { return art(i); }
 const descriptions = [
-  "구름 위 떠 있는 섬을 건너 숨겨진 보석을 모아 보세요.",
-  "보랏빛 수정이 빛나는 숲에서 마법의 길을 찾아보세요.",
+  "공중 광장에서 시작해 섬과 다리, 전망대를 자유롭게 탐험하세요.",
+  "숲속 마을, 산책로와 고대 관문을 거닐어 보세요.",
   "끓어오르는 용암 위로 점프해 안전한 발판에 착지하세요.",
-  "달콤한 구름 사이를 뛰어넘으며 보석을 모아 보세요.",
+  "파스텔 마을과 구름 섬의 높은 전망대까지 자유롭게 이동하세요.",
   "네온으로 물든 밤하늘 아래 빌딩 사이를 질주하세요.",
-  "황금빛 사막 한가운데 잠든 보물을 찾아 떠나세요.",
+  "황금빛 사막 마을과 계단을 올라 고대 유적을 탐험하세요.",
 ];
 function Head() {
   return (
@@ -507,7 +494,6 @@ export default function Page() {
     [p, P] = useState(base),
     [modal, M] = useState(false),
     [game, G] = useState(-1),
-    [score, B] = useState(0),
     [err, E] = useState(""),
     [filter, L] = useState("전체"),
     [status, A] = useState("연결 중"),
@@ -692,14 +678,12 @@ export default function Page() {
   }
   function start(n: number) {
     if (n === 6) {
-      B(0);
       J((r) => r + 1);
       return;
     }
     save({ recent: [n, ...p.recent.filter((x) => x !== n)] });
     UsersOnline(null);
     G(n);
-    B(0);
     E("");
     J((r) => r + 1);
   }
@@ -716,12 +700,10 @@ export default function Page() {
     UsersOnline(null);
     W({ id: entry.id, title: entry.body, tiles: [[0, 0], ...tiles] });
     G(6);
-    B(0);
     E("");
     J((r) => r + 1);
   }
   const room = game === 6 ? "world:" + world.id : game;
-  const total = game === 6 ? world.tiles.length - 1 : 9 + 2 * game;
   useEffect(() => {
     let stop: any, notice: any;
     setReward(0);
@@ -742,11 +724,7 @@ export default function Page() {
           game,
           p.color,
           game === 6 ? world.tiles : null,
-          (count: number, max: number) => {
-            B(count);
-            if (count === max && game !== 6 && !p.done.includes(game))
-              save({ done: [...p.done, game] });
-          },
+          null,
           u
             ? (names: string[] | null, ms: number, earned: boolean) => {
                 UsersOnline(names);
@@ -827,11 +805,9 @@ export default function Page() {
               </div>
               <strong>{names[i]}</strong>
               <small>
-                <Gem size={14} />
-                <span>보석 {9 + i * 2}개</span>
+                <span>{types[i]}</span>
                 <i />
                 {levels[i]}
-                {p.done.includes(i) && <Check size={15} aria-label="완료" />}
               </small>
             </button>
             {fav(i)}
@@ -1257,7 +1233,7 @@ export default function Page() {
             <div className="preview" style={art(pick)} />
             <h2>{names[pick]}</h2>
             <small>
-              {types[pick]} · {levels[pick]} · 보석 {9 + 2 * pick}개
+              {types[pick]} · {levels[pick]} · 자유 플레이
             </small>
             <p>{descriptions[pick]}</p>
             <button
@@ -1307,8 +1283,7 @@ export default function Page() {
         <div className="game">
           <div ref={host} className="host" />
           <div className="hud">
-            {game === 6 ? world.title : names[game]} <Diamond color="#ffc443" />
-            {score} / {total} {score === total && " · 수집 완료 ✓"}
+            {game === 6 ? world.title : names[game]}
           </div>
           <div className="room">
             {u

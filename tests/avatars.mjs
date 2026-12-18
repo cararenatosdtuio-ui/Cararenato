@@ -6,8 +6,8 @@ for(const software of [true,false]){
  for(let id=0;id<6;id++){
   const k=kit(),s=new Scene()
   const tiles=Array.from({length:10+id*2},(_,j)=>[0,-j])
-  const {gems}=world(k,s,{software,domElement:{style:{}}},id,tiles,3.25)
-  assert.equal(gems.length,tiles.length-1)
+  const {decks,solids}=world(k,s,{software,domElement:{style:{}}},id,null,3.25)
+  assert(decks.length>=6);assert(solids.length>=2)
   for(let hair=0;hair<4;hair++)for(let accessory=0;accessory<4;accessory++){
    const {root,pose}=character(k,s,{hair,accessory,face:id%3,outfit:id%3},id>=3)
    for(const mode of ['wave','idle','run','jump']){

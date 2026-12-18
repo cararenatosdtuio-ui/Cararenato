@@ -391,7 +391,6 @@ function template(obby) {
     part("Tree", -7, 0, -5),
     part("Tree", -10, 0, -2),
     part("NPC", 4, 0, 1),
-    part("Gem", -1.2, 2.4, -2),
   ];
 }
 function replace(p) {
@@ -644,7 +643,6 @@ let yaw = 0,
   vy = 0,
   ground = false,
   start = 0,
-  points = 0,
   look = null,
   solid = [],
   crossing = () => false;
@@ -672,7 +670,6 @@ function play() {
     tool.detach();
     selected.visible = false;
     spawn();
-    points = 0;
     start = performance.now();
     crossing = walkways(
       parts
@@ -694,7 +691,7 @@ function play() {
     orbit.reset();
     draw();
     $("play").innerHTML = playLabel;
-    log("테스트 종료 · 보석 " + points + "개 획득");
+    log("테스트 종료");
   }
 }
 on("play", play);
@@ -816,13 +813,6 @@ function simulate(t, dt) {
   }
   nodes.forEach((o, i) => {
     if (!o.visible) return;
-    if (
-      parts[i].type === "Gem" &&
-      o.position.distanceTo(pos.clone().add(new V(0, 1, 0))) < 1.7
-    ) {
-      o.visible = false;
-      points++;
-    }
     if (parts[i].type === "Lava") {
       let local = o.worldToLocal(pos.clone());
       if (
@@ -846,11 +836,7 @@ function simulate(t, dt) {
   );
   cam.position.copy(target).addScaledVector(dir, dist);
   cam.lookAt(target.sub(dir));
-  $("tag").textContent =
-    "테스트 중 · "+currentRig()+"　◆ " +
-    points +
-    " / " +
-    parts.filter((a) => a.type === "Gem").length;
+  $("tag").textContent = "테스트 중 · "+currentRig();
 }
 const panes = ["tools", "tree", "props", "out"];
 function panelState(hidden) {

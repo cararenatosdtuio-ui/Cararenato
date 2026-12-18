@@ -24,7 +24,7 @@ export function Downloads() {
           <img src="/cararenato-app-icon.png" alt="" style={{width:40,height:40,objectFit:"contain"}} />
         </i>
         <span>
-          Cararenato · Windows<small>1.1 · 자동 업데이트 · Windows 10/11 64비트</small>
+          Cararenato · Windows<small>1.2 · 자동 업데이트 · Windows 10/11 64비트</small>
         </span>
         <Download />
       </a>
@@ -34,7 +34,7 @@ export function Downloads() {
         </i>
         <span>
           Cararenato · Android
-          <small>온라인 앱 + 오프라인 게임 · Android 8 이상</small>
+          <small>온라인 앱 · Android 8 이상 (오프라인 구버전 포함)</small>
         </span>
         <Download />
       </a>
@@ -56,11 +56,11 @@ export function Downloads() {
                 <small>
                   {i >= 2
                     ? i === 2
-                      ? "3D 테스트판 · Android 8 이상 · 별도 설치"
+                      ? "이전 오프라인 3D 테스트판 · Android 8 이상"
                       : "기존 버전 · Android 8 이상"
                     : i === 0
-                      ? "1.1 · R6/R15 · 자동 업데이트 · Windows 64비트"
-                      : "오프라인 게임 · Windows 64비트"}
+                      ? "1.2 · R6/R15 · 자동 업데이트 · Windows 64비트"
+                      : "오프라인 6개 월드 · Windows 64비트"}
                 </small>
               </span>
               <Download />
@@ -79,7 +79,7 @@ export function Downloads() {
           엽니다.
         </p>
         <p>
-          Studio 1.1은 Microsoft Edge WebView2 Runtime이 필요합니다. 파트를
+          Studio 1.2은 Microsoft Edge WebView2 Runtime이 필요합니다. 파트를
           선택하고 연속 배치에서 발판 간격과 높이를 설정하세요. 같은 높이에서
           5스터드까지 걸어서 건널 수 있습니다. F5 테스트 · Esc 종료 · Ctrl+S
           프로젝트 저장 · Ctrl+O 열기 · Ctrl+Z/Y 실행 취소 및 다시 실행
