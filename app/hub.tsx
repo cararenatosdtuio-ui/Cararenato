@@ -1,5 +1,6 @@
 "use client";
 import Live from "./live";
+import Wallet from "./wallet";
 import { Social } from "./social";
 import { useState, useEffect, useRef } from "react";
 import { Download, Monitor, Smartphone } from "lucide-react";
@@ -150,7 +151,6 @@ export function Hub({
     [changing, setChanging] = useState(false),
     [msg, M] = useState(""),
     [busy, B] = useState(false),
-    [pc, C] = useState(true),
     [prog, P] = useState(0);
   async function send(op: string, fields: any = {}) {
     if (busy) return;
@@ -179,10 +179,15 @@ export function Hub({
             9: "groups",
             10: "community",
             12: "live",
+            14: "wallet",
           } as Record<number, string>
         )[tab];
         if (op !== "logout" && destination) {
-          history.replaceState(null, "", "/#" + destination);
+          const query =
+            tab === 14 && new URLSearchParams(location.search).has("checkout")
+              ? location.search
+              : "";
+          history.replaceState(null, "", "/" + query + "#" + destination);
           location.reload();
         } else if (result.admin) {
           location.hash = "admin";
@@ -452,7 +457,7 @@ export function Hub({
                 <div className="row" key={id}>
                   <Viewer color={color} look={look} />
                   <h3>
-                    {name} · {price}
+                    {name} · {u.unlimited ? "관리자 무료" : price}
                   </h3>
                   {JSON.parse(u.items).includes(id) ? (
                     <button
@@ -515,45 +520,7 @@ export function Hub({
             </>
           )}
           {tab === 14 && (
-            <>
-              <h2>
-                {u.canato} Canato · {u.canto} Canto
-              </h2>
-              <p>한국 시간 기준 일일 접속 보상 10 Canto</p>
-              <button onClick={() => send("exchange")}>
-                100 Canto를 10 Canato로 교환
-              </button>
-              <h2>모의 구매</h2>
-              <p>실제 결제와 화폐 지급은 이루어지지 않습니다.</p>
-              <div className="filters">
-                <button className={pc ? "active" : ""} onClick={() => C(true)}>
-                  PC
-                </button>
-                <button
-                  className={!pc ? "active" : ""}
-                  onClick={() => C(false)}
-                >
-                  모바일
-                </button>
-              </div>
-              {[100, 500, 1000, 5000, 10000, 50000, 100000].map((n, i) => (
-                <button
-                  key={n}
-                  onClick={() =>
-                    send("test", { body: i + "", target: pc ? "pc" : "mobile" })
-                  }
-                >
-                  {n.toLocaleString()}원 ·{" "}
-                  {
-                    (pc
-                      ? [12, 60, 132, 920, 1640, 8900, 61000]
-                      : [10, 50, 110, 600, 1200, 7000, 50000])[i]
-                  }{" "}
-                  Canato
-                </button>
-              ))}
-              {stream("test")}
-            </>
+            <Wallet u={u} refresh={refresh} old={stream("test")} />
           )}
           {tab === 18 &&
             (u.admin ? (

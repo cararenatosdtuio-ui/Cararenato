@@ -23,7 +23,7 @@ export async function GET(r:Request){
  AND NOT EXISTS(SELECT 1 FROM edges WHERE kind='block' AND ((uid=?1 AND other=m.id) OR (uid=m.id AND other=?1)))
  ORDER BY e.ts DESC,e.rowid DESC LIMIT 100`,u.id,admin(u)?1:0).all()
  const groups=await sql(`SELECT e.id,e.uid,e.body,m.nick,(e.uid=?1 OR EXISTS(SELECT 1 FROM edges WHERE uid=?1 AND other=e.id AND kind='member')) joined FROM entries e JOIN members m ON m.id=e.uid WHERE e.kind='group' AND m.blocked=0 AND NOT EXISTS(SELECT 1 FROM edges WHERE kind='block' AND ((uid=?1 AND other=m.id) OR (uid=m.id AND other=?1))) ORDER BY joined DESC,e.ts DESC LIMIT 200`,u.id).all()
- delete u.hash;return reply({...u,admin:admin(u),groups:groups.results,people:people.results,feed:feed.results})
+ delete u.hash;return reply({...u,admin:admin(u),unlimited:admin(u),groups:groups.results,people:people.results,feed:feed.results})
 }
 export async function POST(r:Request){
  if(!same(r)||!r.headers.get('content-type')?.startsWith('application/json'))return fail('요청 출처 오류',403)
@@ -86,9 +86,17 @@ export async function POST(r:Request){
  if(b.update){let a=await sql("UPDATE entries SET target=?,body=?,ts=? WHERE uid=? AND kind='world' AND id=?",target,body.slice(0,50),now,id,String(b.update)).run();if(!a.meta.changes)return fail('수정 권한이 없습니다.',403)}
  else await record('world',body.slice(0,50)).run()
  }else if(op==='exchange'){
+ if(admin(u)){await record('audit','무제한 Canto 교환 · 차감 없음').run();return reply(true)}
  const res=await sql('UPDATE members SET canto=canto-100,canato=canato+10 WHERE id=? AND canto>=100',id).run();if(!res.meta.changes)return fail('100 Canto가 필요합니다.')
  }else if(op==='buy'){
  const price=body==='mint'?0:body==='gold'?95:-1;if(price<0)return fail('상품 오류')
+ if(admin(u)){
+ const [result]=await db().batch([
+ sql("UPDATE members SET items=json_insert(items,'$[#]',?) WHERE id=? AND NOT EXISTS(SELECT 1 FROM json_each(items) WHERE value=?)",body,id,body),
+ record('audit','관리자 아이템 구매 요청 · '+body)])
+ if(!result.meta.changes)return fail('이미 보유한 아이템입니다.')
+ return reply(true)
+ }
  let a=await sql("UPDATE members SET items=json_insert(items,'$[#]',?),canato=canato-? WHERE id=? AND canato>=? AND NOT EXISTS(SELECT 1 FROM json_each(items) WHERE value=?)",body,price,id,price,body).run()
  if(!a.meta.changes)return fail('잔액이 부족하거나 이미 보유하고 있습니다.')
  }else if(op==='test'){
@@ -96,6 +104,10 @@ export async function POST(r:Request){
  await record('test',(target==='pc'?Math.round(amount*1.2)+[0,0,0,200,200,500,1000][i]:amount)+' Canato · 모의 구매 (잔액 미반영)').run()
  }else if(op==='group'&&body){
  const group=uid()
+ if(admin(u)){
+ await db().batch([sql("INSERT INTO entries VALUES(?,?,'group','',?,?)",group,id,body.slice(0,30),now),record('audit','관리자 그룹 생성 · '+group)])
+ return reply(true)
+ }
  const [a]=await db().batch([sql("INSERT INTO entries SELECT ?,?,'group','',?,? WHERE EXISTS(SELECT 1 FROM members WHERE id=? AND canato>=10)",group,id,body.slice(0,30),now,id),sql("UPDATE members SET canato=canato-10 WHERE id=? AND EXISTS(SELECT 1 FROM entries WHERE id=?)",id,group)])
  if(!a.meta.changes)return fail('10 Canato가 필요합니다.')
  }else if(op==='post'&&body)await record(op,body).run()

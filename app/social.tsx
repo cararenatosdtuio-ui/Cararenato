@@ -210,7 +210,9 @@ export function Social({
             maxLength={30}
             placeholder="새 그룹 이름"
           />
-          <button disabled={busy}>생성 · 10 Canato</button>
+          <button disabled={busy}>
+            {u.unlimited ? "생성 · 관리자 무료" : "생성 · 10 Canato"}
+          </button>
         </form>
       )}
       {!chat && !group && !requests && (

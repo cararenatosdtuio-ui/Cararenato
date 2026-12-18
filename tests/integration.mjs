@@ -123,3 +123,62 @@ await stream(a2,'stop',liveId)
 assert.equal(storage.size,0)
 assert.equal((await stream(b)).length,0)
 console.log('PASS live access, segment transfer, viewer count, chat, rate limit, blocking, cleanup',chunk.length,'bytes')
+
+const beforeOwner=await call(ownerCookie)
+assert.equal(beforeOwner.unlimited,true)
+assert.equal((await call(a2)).unlimited,false)
+await call(a2,'buy',{body:'gold',admin:true,unlimited:true},400)
+await call(ownerCookie,'buy',{body:'gold'})
+await call(ownerCookie,'buy',{body:'gold'},400)
+await call(ownerCookie,'group',{body:'owner group'})
+await call(ownerCookie,'exchange')
+const afterOwner=await call(ownerCookie)
+assert.equal(afterOwner.canato,beforeOwner.canato)
+assert.equal(afterOwner.canto,beforeOwner.canto)
+assert(afterOwner.items.includes('gold'))
+assert(afterOwner.groups.some(g=>g.body==='owner group'))
+const paySource=['lib/session.ts','app/api/payments/route.ts'].map(f=>readFileSync(f,'utf8').replace(/^import .*$/gm,'')).join('\n')
+let fakeResult,offline=false
+const payments=Function('env','fetch',stripTypeScriptTypes(paySource).replaceAll('export ','')+';return {GET,POST}')(runtime,async(url,opts)=>{
+ if(offline)throw Error('network')
+ if(opts.method==='POST')assert.equal(opts.headers['Idempotency-Key'],fakeResult.orderId)
+ else assert(url.endsWith('/orders/'+fakeResult.orderId))
+ return Response.json(fakeResult)
+})
+async function pay(cookie,data,status=200,ua='PC'){
+ const method=data?'POST':'GET'
+ const resp=await payments[method](new Request(origin+'/api/payments',{method,headers:{cookie,origin,'content-type':'application/json','user-agent':ua},body:JSON.stringify(data)}))
+ const result=await resp.json()
+ assert.equal(resp.status,status,JSON.stringify(result))
+ return result
+}
+await pay('',undefined,401)
+assert.deepEqual((await pay(a2)).packs.map(p=>p.units),[12,60,132,920,1640,8900,61000])
+assert.deepEqual((await pay(a2,undefined,200,'Android')).packs.map(p=>p.units),[10,50,110,600,1200,7000,50000])
+const purchase={op:'create',amount:5000,units:920,mode:'sandbox'}
+await pay(a2,{...purchase,units:999999},400)
+await pay(a2,purchase,400,'Android')
+const check={op:'confirm',orderId:(await pay(a2,purchase)).orderId,amount:5000}
+await pay(b,check,404)
+await pay(a2,{...check,amount:100},400)
+await pay(a2,check);await pay(a2,check)
+assert.equal((await pay(a2)).testUnits,920)
+assert.equal((await call(a2)).canato,0)
+const cancelled=(await pay(a2,purchase)).orderId
+await pay(a2,{op:'cancel',orderId:cancelled})
+await pay(a2,{...check,orderId:cancelled},409)
+for(const mode of ['test','live']){
+ Object.assign(runtime,{CARARENATO_PAYMENTS_MODE:mode,TOSS_CLIENT_KEY:mode+'_ck_mock',TOSS_SECRET_KEY:mode+'_sk_mock'})
+ if(mode==='live')await pay(ownerCookie,{...purchase,mode},403)
+ const {orderId}=await pay(a2,{...purchase,mode})
+ const confirmation={...check,orderId,paymentKey:'fixture-'+mode}
+ fakeResult={orderId,paymentKey:confirmation.paymentKey,currency:'KRW',totalAmount:1,balanceAmount:5000,status:'DONE'}
+ await pay(a2,confirmation,409)
+ assert.equal((await call(a2)).canato,0)
+ fakeResult.totalAmount=5000
+ offline=true;await pay(a2,{op:'recheck',orderId},503);offline=false
+ await pay(a2,{op:'recheck',orderId});await pay(a2,confirmation)
+ assert.equal((await call(a2)).canato,mode==='live'?920:0)
+ assert.equal((await pay(a2)).testUnits,1840)
+}
+console.log('PASS owner privileges, purchase isolation, prices, replay, mock approval and recovery')

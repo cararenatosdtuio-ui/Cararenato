@@ -426,6 +426,11 @@ export default function Page() {
     changed = useRef(false);
   useEffect(() => {
     if (location.hash === "#games") T(1);
+    if (
+      location.hash === "#wallet" ||
+      new URLSearchParams(location.search).has("checkout")
+    )
+      T(14);
     if (location.hash === "#live") T(12);
     if (location.hash === "#community") T(10);
     if (location.hash === "#friends") T(7);
@@ -493,6 +498,7 @@ export default function Page() {
         9: "groups",
         10: "community",
         12: "live",
+        14: "wallet",
         18: "admin",
       } as Record<number, string>
     )[n];
@@ -716,7 +722,7 @@ export default function Page() {
             <>
               <button className="balance" onClick={() => go(14)}>
                 <Diamond size={18} />
-                {u.canato}
+                {u.unlimited ? "∞" : u.canato}
               </button>
               <button aria-label="프로필" onClick={() => go(16)}>
                 <Head />

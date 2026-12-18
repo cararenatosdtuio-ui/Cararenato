@@ -1845,3 +1845,131 @@ article {
     font-size: 14px;
   }
 }
+.wallet {
+  display: grid;
+  gap: 19px;
+  width: 100%;
+  min-width: 0;
+  grid-template-columns: minmax(0, 1fr);
+}
+.wallet h2,
+.wallet h3 {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0;
+}
+.money {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+}
+.money > div {
+  border-radius: 18px;
+  background: linear-gradient(120deg, #283555, #1c2332);
+  border: 1px solid #3c4b68;
+  padding: clamp(14px, 3vw, 25px);
+}
+.money > div + div {
+  background: linear-gradient(120deg, #403523, #26231e);
+  border-color: #534935;
+}
+.money small,
+.swapLine,
+.receipt,
+.wallet .swapLine button {
+  display: flex;
+  gap: 9px;
+  align-items: center;
+  flex-wrap: wrap;
+}
+.money small {
+  color: #b4caff;
+  font-size: 15px;
+}
+.money > div + div small {
+  color: #f6d488;
+}
+.money strong {
+  display: block;
+  font-size: clamp(25px, 4vw, 42px);
+  line-height: 1.2;
+  margin-top: 8px;
+  overflow-wrap: anywhere;
+}
+.swapLine,
+.receipt {
+  justify-content: space-between;
+}
+.walletNotice {
+  background: #181b23;
+  padding: 17px;
+  border-radius: 14px;
+  line-height: 1.7;
+  overflow-wrap: anywhere;
+}
+.walletNotice strong {
+  color: #ffda8d;
+}
+.walletNotice svg {
+  vertical-align: middle;
+  color: #83dfc4;
+}
+.packs {
+  display: grid;
+  gap: 10px;
+  grid-template-columns: repeat(auto-fit, minmax(158px, 1fr));
+}
+.hub .packs button {
+  border: 1px solid #ffffff18;
+  display: grid;
+  gap: 4px;
+  padding: 17px 12px;
+  justify-items: center;
+  background: #303138;
+  border-radius: 16px;
+}
+.hub .packs button:hover {
+  border-color: #92aaff;
+  background: #333b53;
+}
+.packs svg {
+  color: #9fbaff;
+}
+.packs strong {
+  font-size: 23px;
+}
+.packs span {
+  margin-top: 10px;
+  background: #f6f6fb;
+  color: #191b23;
+  padding: 9px 0;
+  border-radius: 10px;
+  width: 100%;
+}
+.wallet button:disabled {
+  opacity: 0.6;
+  cursor: default;
+}
+.receipt {
+  border-top: 1px solid #ffffff20;
+  padding-top: 14px;
+}
+.receipt small {
+  display: block;
+  font-size: 12px;
+  overflow-wrap: anywhere;
+  margin-top: 6px;
+}
+.wallet .dialog p {
+  margin: 15px 0;
+  line-height: 1.6;
+}
+@media (max-width: 540px) {
+  .packs {
+    grid-template-columns: 1fr 1fr;
+  }
+  .wallet .dialog button {
+    width: 100%;
+  }
+}
