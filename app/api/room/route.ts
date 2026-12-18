@@ -145,7 +145,7 @@ export async function POST(r: Request) {
     );
     batch.unshift(
       sql(
-        `UPDATE members SET canto=canto+1 WHERE id=? AND EXISTS (SELECT 1 FROM presence WHERE uid=? AND ts=?) AND EXISTS (SELECT 1 FROM playtime WHERE uid=? AND room=? AND day=? AND ms<10800000 AND CAST((ms+?)/600000 AS INTEGER)>CAST(ms/600000 AS INTEGER))`,
+        `UPDATE members SET canto=canto+2 WHERE id=? AND EXISTS (SELECT 1 FROM presence WHERE uid=? AND ts=?) AND EXISTS (SELECT 1 FROM playtime WHERE uid=? AND room=? AND day=? AND ms<10800000 AND CAST((ms+?)/180000 AS INTEGER)>CAST(ms/180000 AS INTEGER))`,
         id,
         id,
         prev.ts,

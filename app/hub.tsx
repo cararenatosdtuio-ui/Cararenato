@@ -186,15 +186,10 @@ export function Hub({
             11: "videos",
             12: "moments",
             14: "wallet",
-            15: "vip",
           } as Record<number, string>
         )[tab];
         if (op !== "logout" && destination) {
-          const query =
-            tab === 14 && new URLSearchParams(location.search).has("checkout")
-              ? location.search
-              : "";
-          history.replaceState(null, "", "/" + query + "#" + destination);
+          history.replaceState(null, "", "/#" + destination);
           location.reload();
         } else if (result.admin) {
           location.hash = "admin";
@@ -515,35 +510,12 @@ export function Hub({
               {stream(tab === 11 ? "video" : "moment")}
             </>
           )}
-          {tab === 15 && <Wallet vip u={u} refresh={refresh} />}
-          {tab === 14 && (
-            <Wallet u={u} refresh={refresh} old={stream("test")} />
-          )}
+          {tab === 14 && <Wallet u={u} refresh={refresh} />}
           {tab === 18 &&
             (u.admin ? (
               <>
                 <h2>관리자</h2>
-                {u.settlement && (
-                  <section className="walletNotice">
-                    <h3>플랫폼 매출 · 지급 미연결</h3>
-                    <p>
-                      실결제 {u.settlement.sales}건 · 승인 총액{" "}
-                      {u.settlement.gross.toLocaleString()}원
-                    </p>
-                    <p>
-                      3일 대기{" "}
-                      {(
-                        u.settlement.gross - u.settlement.mature
-                      ).toLocaleString()}
-                      원　·　3일 경과 {u.settlement.mature.toLocaleString()}원
-                    </p>
-                    <small>
-                      테스트 주문 제외 · 수수료와 환불 반영 전 금액입니다. 계좌
-                      이체는 실행되지 않습니다.
-                    </small>
-                  </section>
-                )}
-                <h3>멤버십 관리</h3>
+                <h3>무료 멤버십 관리</h3>
                 {u.people.map((m: any) => (
                   <div className="receipt" key={m.id}>
                     <strong>@{m.username}</strong>
@@ -558,7 +530,7 @@ export function Hub({
                                 " 계정의 " +
                                 (body === "none"
                                   ? "관리자 지급분을 회수할까요?"
-                                  : body + " 평생권을 지급할까요?"),
+                                  : body + " 등급을 무료로 부여할까요?"),
                             ) && send("grantvip", { target: m.id, body })
                           }
                         >

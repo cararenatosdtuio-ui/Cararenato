@@ -66,8 +66,8 @@ const menu = [
   "동영상",
   "모먼트",
   "",
-  "Canato 구매",
-  "VIP",
+  "내 지갑",
+  "",
   "설정",
 ];
 const colors = [
@@ -324,7 +324,7 @@ const groups = [
   [0, 1, 4, 6, 5],
   [7, 8, 9, 10],
   [2, 3, 11, 12],
-  [14, 15, 16],
+  [14, 16],
 ];
 function square(i: number) {
   return {
@@ -456,12 +456,7 @@ export default function Page() {
     changed = useRef(false);
   useEffect(() => {
     if (location.hash === "#games") T(1);
-    if (
-      location.hash === "#wallet" ||
-      new URLSearchParams(location.search).has("checkout")
-    )
-      T(14);
-    if (location.hash === "#vip") T(15);
+    if (location.hash === "#wallet" || location.hash === "#vip") T(14);
     if (location.hash === "#moments") T(12);
     if (location.hash === "#videos") T(11);
     if (location.hash === "#community") T(10);
@@ -532,7 +527,7 @@ export default function Page() {
         11: "videos",
         12: "moments",
         14: "wallet",
-        15: "vip",
+
         18: "admin",
       } as Record<number, string>
     )[n];
@@ -1165,16 +1160,16 @@ export default function Page() {
                   (users.length + 1) +
                   "명 · " +
                   (credit
-                    ? "+1 Canto 적립"
+                    ? "+2 Canto 적립"
                     : reward >= 10800000
                       ? "오늘 적립 완료"
-                      : Math.floor((reward % 600000) / 60000) +
+                      : Math.floor((reward % 180000) / 60000) +
                         "분 " +
                         String(Math.floor((reward % 60000) / 1000)).padStart(
                           2,
                           "0",
                         ) +
-                        "초 / 10분 · 1 Canto")
+                        "초 / 3분 · 2 Canto")
                 : "동기화 대기 중"
               : "게스트 · 로그인하면 채팅과 적립이 가능합니다."}
           </div>

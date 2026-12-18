@@ -23,7 +23,6 @@ export async function GET(r:Request){
  await db().batch([sql("UPDATE members SET canato=canato+50,canto=canto+100 WHERE id=? AND NOT EXISTS(SELECT 1 FROM entries WHERE id=?)",u.id,reward),sql("INSERT OR IGNORE INTO entries VALUES(?,?,'bonus','','VIP+',?)",reward,u.id,now)])
  u=await session(r)
  }
- const settlement=admin(u)?await sql(`SELECT COUNT(*) sales,COALESCE(SUM(json_extract(body,'$.amount')),0) gross,COALESCE(SUM(CASE WHEN json_extract(body,'$.confirmedAt')<=? THEN json_extract(body,'$.amount') ELSE 0 END),0) mature FROM entries WHERE kind='order' AND target='paid' AND json_extract(body,'$.mode')='live'`,now-259200000).first():undefined
  const people=await sql(`SELECT m.id,m.username,m.nick,
  EXISTS(SELECT 1 FROM edges WHERE uid=?1 AND other=m.id AND kind='friend') sent,
  EXISTS(SELECT 1 FROM edges WHERE other=?1 AND uid=m.id AND kind='friend') received,
@@ -33,11 +32,11 @@ export async function GET(r:Request){
  FROM members m WHERE m.id<>?1 AND m.blocked=0 AND NOT EXISTS(SELECT 1 FROM edges WHERE uid=m.id AND other=?1 AND kind='block')
  ORDER BY received DESC,sent DESC,username LIMIT 500`,u.id,now-6500).all()
  const feed=await sql(`SELECT e.id,e.uid,e.kind,e.body,e.ts,e.target,m.nick FROM entries e JOIN members m ON e.uid=m.id WHERE m.blocked=0 AND
- (e.kind IN ('post','video','moment','group','world') OR (e.kind='dm' AND (e.uid=?1 OR e.target=?1)) OR (e.kind='test' AND e.uid=?1) OR (e.kind IN ('audit','report') AND ?2=1))
+ (e.kind IN ('post','video','moment','group','world') OR (e.kind='dm' AND (e.uid=?1 OR e.target=?1)) OR (e.kind IN ('audit','report') AND ?2=1))
  AND NOT EXISTS(SELECT 1 FROM edges WHERE kind='block' AND ((uid=?1 AND other=m.id) OR (uid=m.id AND other=?1)))
  ORDER BY e.ts DESC,e.rowid DESC LIMIT 100`,u.id,admin(u)?1:0).all()
  const groups=await sql(`SELECT e.id,e.uid,e.body,m.nick,(e.uid=?1 OR EXISTS(SELECT 1 FROM edges WHERE uid=?1 AND other=e.id AND kind='member')) joined FROM entries e JOIN members m ON m.id=e.uid WHERE e.kind='group' AND m.blocked=0 AND NOT EXISTS(SELECT 1 FROM edges WHERE kind='block' AND ((uid=?1 AND other=m.id) OR (uid=m.id AND other=?1))) ORDER BY joined DESC,e.ts DESC LIMIT 200`,u.id).all()
- delete u.hash;return reply({...u,vip,goldPrice:goldPrice(vip),settlement,admin:admin(u),unlimited:admin(u),groups:groups.results,people:people.results,feed:feed.results})
+ delete u.hash;return reply({...u,vip,goldPrice:goldPrice(vip),admin:admin(u),unlimited:admin(u),groups:groups.results,people:people.results,feed:feed.results})
 }
 export async function POST(r:Request){
  if(!same(r)||!r.headers.get('content-type')?.startsWith('application/json'))return fail('요청 출처 오류',403)
@@ -107,7 +106,7 @@ export async function POST(r:Request){
  else await record('world',body.slice(0,50)).run()
  }else if(op==='exchange'){
  if(admin(u)){await record('audit','무제한 Canto 교환 · 차감 없음').run();return reply(true)}
- const res=await sql('UPDATE members SET canto=canto-100,canato=canato+10 WHERE id=? AND canto>=100',id).run();if(!res.meta.changes)return fail('100 Canto가 필요합니다.')
+ const res=await sql('UPDATE members SET canto=canto-100,canato=canato+50 WHERE id=? AND canto>=100',id).run();if(!res.meta.changes)return fail('100 Canto가 필요합니다.')
  }else if(op==='buy'){
  const price=body==='mint'?0:body==='gold'?goldPrice(await membership(id)):-1;if(price<0)return fail('상품 오류')
  if(admin(u)){
@@ -119,9 +118,6 @@ export async function POST(r:Request){
  }
  let a=await sql("UPDATE members SET items=json_insert(items,'$[#]',?),canato=canato-? WHERE id=? AND canato>=? AND NOT EXISTS(SELECT 1 FROM json_each(items) WHERE value=?)",body,price,id,price,body).run()
  if(!a.meta.changes)return fail('잔액이 부족하거나 이미 보유하고 있습니다.')
- }else if(op==='test'){
- let i=Number(body),amount=[10,50,110,600,1200,7000,50000][i];if(!amount)return fail('금액 오류')
- await record('test',(target==='pc'?Math.round(amount*1.2)+[0,0,0,200,200,500,1000][i]:amount)+' Canato · 모의 구매 (잔액 미반영)').run()
  }else if(op==='group'&&body){
  const group=uid()
  if(admin(u)){
