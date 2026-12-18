@@ -117,3 +117,32 @@ export function exportGrid(parts) {
     throw Error("원점에서 -Z 방향 4 stud 지점에 파트를 추가하세요.");
   return bytes;
 }
+
+export function repeatDeck(source, count, axis, gap, rise) {
+  if (
+    !Number.isInteger(count) ||
+    count < 1 ||
+    count > 48 ||
+    !["-Z", "+Z", "+X", "-X"].includes(axis) ||
+    !Number.isFinite(gap) ||
+    gap < 0 ||
+    gap > 50 ||
+    !Number.isFinite(rise) ||
+    Math.abs(rise) > 20 ||
+    !["Part", "Spawn", "Baseplate"].includes(source.type) ||
+    source.r.some(Boolean)
+  )
+    throw Error("회전하지 않은 파트를 선택하고 개수와 간격을 확인하세요.");
+  const dim = axis[1] === "X" ? 0 : 2,
+    sign = axis[0] === "+" ? 1 : -1;
+  const parts = Array.from({ length: count }, (_, i) => {
+    const a = source.type === "Part" ? structuredClone(source) : part("Part");
+    a.p = [...source.p];
+    a.p[dim] +=
+      sign * ((source.s[dim] - a.s[dim]) / 2 + (a.s[dim] + gap) * (i + 1));
+    a.p[1] += (source.s[1] - a.s[1]) / 2 + rise * (i + 1);
+    a.name = "Deck " + (i + 1);
+    return a;
+  });
+  return parse({ version: 1, parts });
+}

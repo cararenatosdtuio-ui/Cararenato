@@ -162,3 +162,44 @@ export function world(k, S, R, id, tiles, size) {
   }
   return { shadow, gems };
 }
+
+// Static, level decks only. Project the space between the closest edges.
+export function walkways(decks) {
+  const paths = [];
+  for (let i = 0; i < decks.length; i++)
+    for (let j = 0; j < i; j++) {
+      const [x, z, w, d, h] = decks[i],
+        [u, v, a, b, y] = decks[j];
+      if (Math.abs(y - h) > 0.001) continue;
+      const l = Math.max(x - w / 2, u - a / 2),
+        r = Math.min(x + w / 2, u + a / 2);
+      const t = Math.max(z - d / 2, v - b / 2),
+        s = Math.min(z + d / 2, v + b / 2);
+      const dx = Math.max(0, l - r),
+        dz = Math.max(0, t - s);
+      if (!(dx || dz) || Math.hypot(dx, dz) > 5.000001) continue;
+      if (dx && dz) {
+        const sx = Math.sign(x - u),
+          sz = Math.sign(z - v);
+        paths.push([sx > 0 ? r : l, sz > 0 ? s : t, dx * sx, dz * sz, h, true]);
+      } else
+        paths.push([
+          Math.min(l, r),
+          Math.min(t, s),
+          Math.max(l, r),
+          Math.max(t, s),
+          h,
+          false,
+        ]);
+    }
+  return (x, z, y) =>
+    paths.some(([a, b, c, d, h, diag]) => {
+      if (Math.abs(y - h) > 0.001) return false;
+      if (!diag) return x >= a && x <= c && z >= b && z <= d;
+      const k = Math.min(
+        1,
+        Math.max(0, ((x - a) * c + (z - b) * d) / (c * c + d * d)),
+      );
+      return Math.hypot(x - a - k * c, z - b - k * d) <= 0.45;
+    });
+}

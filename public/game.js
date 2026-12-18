@@ -1,7 +1,7 @@
 import { renderer } from "./software.js";
 import * as T from "./three.js";
 import { kit, character } from "./rig.js";
-import { world } from "./world.js";
+import { world, walkways } from "./world.js";
 window.startGame = (host, id, color, map, win, online, options = {}) => {
   const avatar = id === -1,
     R = renderer(),
@@ -19,6 +19,9 @@ window.startGame = (host, id, color, map, win, online, options = {}) => {
     ]);
   const size = id === 3 ? 3.55 : 3.25,
     { gems, shadow } = world(k, S, R, id, tiles, size);
+  const crossing = walkways(
+    tiles.map(([x, z]) => [4 * x, 4 * z, size, size, 0]),
+  );
   let me = character(k, S, { ...options, color }),
     a = me.root,
     mode = options.motion,
@@ -252,15 +255,17 @@ window.startGame = (host, id, color, map, win, online, options = {}) => {
     vy -= 21 * dt;
     let old = p.y;
     p.y += vy * dt;
+    const walking = ground && vy <= 0;
     ground = false;
     if (
       old >= 0 &&
       p.y <= 0 &&
-      tiles.some(
-        ([u, v]) =>
-          Math.max(Math.abs(u * 4 - p.x), Math.abs(v * 4 - p.z)) <
-          size / 2 + 0.13,
-      )
+      ((walking && crossing(p.x, p.z, old)) ||
+        tiles.some(
+          ([u, v]) =>
+            Math.max(Math.abs(u * 4 - p.x), Math.abs(v * 4 - p.z)) <
+            size / 2 + 0.13,
+        ))
     ) {
       p.y = vy = 0;
       ground = true;

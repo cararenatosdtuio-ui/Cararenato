@@ -182,3 +182,40 @@ for(const mode of ['test','live']){
  assert.equal((await pay(a2)).testUnits,1840)
 }
 console.log('PASS owner privileges, purchase isolation, prices, replay, mock approval and recovery')
+assert.equal((await call(a2)).settlement,undefined)
+assert.equal((await call(ownerCookie)).settlement.gross,5000)
+await call(b,'grantvip',{target:B.id,body:'VIP+'},403)
+await call(ownerCookie,'grantvip',{target:B.id,body:'VIP'})
+assert.equal((await call(b)).goldPrice,90)
+await call(ownerCookie,'grantvip',{target:B.id,body:'VIP+'})
+const plus=await call(b)
+assert.equal(plus.goldPrice,81)
+assert.equal(plus.canto,110)
+assert.equal((await call(b)).canato,50)
+await call(ownerCookie,'grantvip',{target:B.id,body:'none'})
+assert.equal((await call(b)).vip,null)
+runtime.CARARENATO_PAYMENTS_MODE='sandbox'
+const plans=(await pay(a2)).plans
+assert.deepEqual(plans.map(p=>p.amount),[10000,30000,30000,50000])
+const membership={op:'create',mode:'sandbox',...plans[2]}
+await pay(a2,{...membership,amount:100},400)
+const trial=await pay(a2,membership)
+await pay(a2,{op:'confirm',orderId:trial.orderId,amount:trial.amount})
+assert.equal((await call(a2)).vip,null)
+runtime.CARARENATO_PAYMENTS_MODE='live'
+const vipOrder=await pay(a2,{...membership,mode:'live'})
+await pay(a2,{...membership,mode:"live"},409)
+fakeResult={orderId:vipOrder.orderId,paymentKey:'viptest',currency:'KRW',totalAmount:30000,balanceAmount:30000,status:'DONE'}
+await pay(a2,{op:'confirm',orderId:vipOrder.orderId,amount:30000,paymentKey:'viptest'})
+assert.equal((await call(a2)).vip.tier,'VIP+')
+await call(a2,'buy',{body:'gold'})
+assert.equal((await call(a2)).canato,920+50-81)
+const ledger=(await call(ownerCookie)).settlement
+assert.equal(ledger.gross,35000);assert.equal(ledger.mature,0)
+const clock=Date.now()
+Date.now=()=>clock+259200001
+assert.equal((await call(ownerCookie)).settlement.mature,35000)
+Date.now=original
+db.prepare("UPDATE entries SET body=json_set(body,'$.until',1) WHERE id=?").run(vipOrder.orderId)
+assert.equal((await call(a2)).vip,null)
+console.log('PASS VIP grant/revoke, reward, expiry, simulated isolation, discounts, sale maturity')

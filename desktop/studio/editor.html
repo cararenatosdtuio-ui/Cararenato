@@ -29,13 +29,19 @@ body.playing main{display:block}body.playing main>aside,body.playing #right,body
 <div style="flex:1"></div><button id="undo" title="Ctrl+Z">:Undo2:</button><button id="redo" title="Ctrl+Y">:Redo2:</button><button id="play">:Play:테스트 F5</button></header>
 <nav><button id="select">:MousePointer2:선택</button><button id="translate">:Move3d:이동</button><button id="scale">:Scaling:크기</button><button id="rotate">:Rotate3d:회전</button><i></i>
 <button id="duplicate">:CopyPlus:복제</button><button id="delete">:Trash2:삭제</button><button id="focus">:Scan:초점</button><i></i>
-<button id="grid">:Grid3x3:격자</button><button id="snap">:Magnet:맞춤</button><select id="unit"><option>0.25</option><option>0.5</option><option selected>1</option><option>4</option></select> stud<i></i>
-<button id="sky">:Sun:조명</button><button id="script">:Code2:스크립트</button><button id="reset">:Home:기본 시점</button></nav>
+<button id="grid">:Grid3x3:격자</button><button id="snap">:Magnet:맞춤</button><select id="unit"><option>0.25</option><option>0.5</option><option selected>1</option><option>2</option><option>4</option><option>5</option></select> stud<i></i>
+<button id="array">:Layers:연속 배치</button><button id="sky">:Sun:조명</button><button id="script">:Code2:스크립트</button><button id="reset">:Home:기본 시점</button></nav>
 <main><aside><h3>도구 상자</h3><div class="tools"><button data-add="Part">:Box:파트</button><button data-add="Ball">:Circle:구</button><button data-add="Cylinder">:Cylinder:원기둥</button><button data-add="Spawn">:MapPin:스폰</button><button data-add="Tree">:TreePine:나무</button><button data-add="NPC">:UserRound:NPC</button><button data-add="Gem">:Gem:보석</button><button data-add="Lava">:Flame:용암</button></div>
 <h3>템플릿</h3><button id="base">:Square:Baseplate</button><button id="obby">:Blocks:점프 코스</button>
 <p>WASD · 이동<br>Q / E · 하강 / 상승<br>우클릭 드래그 · 회전<br>휠 드래그 · 카메라 이동<br>휠 · 확대 및 축소<br>F · 선택에 초점<br>Ctrl+D · 복제</p></aside>
 <div class="center"><div id="view"><div id="tag"></div><div id="hint"></div></div><section><h3 style="padding:5px 12px;margin:0">출력</h3><div id="output"></div><input id="cmd" placeholder="명령 입력  ›  help   ·   move 0 3 0   ·   color #2288ff"></section></div>
-<div id="right"><section><h3>탐색기　·　Workspace</h3><div id="list"></div></section><section><h3>속성</h3><div id="fields"></div></section></div></main>
-<footer><span id="status"></span><span id="count"></span><span style="margin-left:auto">Cararenato Studio　0.3</span></footer>
+<div id="right"><section><input id="filter" style="width:100%" placeholder="탐색기 · 이름 또는 종류 검색"><div id="list"></div></section><section><h3>속성</h3><div id="fields"></div></section></div></main>
+<footer><span id="status"></span><span id="count"></span><span style="margin-left:auto">Cararenato Studio　0.4</span></footer>
+<dialog id="builder"><h3>연속 배치 · 스터드</h3><p>선택한 파트에서 이어지는 코스를 만듭니다.</p>
+<label>진행 방향　<select id="axis"><option>-Z</option><option>+Z</option><option>+X</option><option>-X</option></select></label>
+<label>추가 개수　<input id="copies" type="number" min="1" max="48" value="6"></label>
+<label>발판 사이 간격　<input id="gap" type="number" min="0" max="50" value="4" step="0.25"></label>
+<label>한 칸당 높이 변화　<input id="rise" type="number" value="0" step="0.25"></label>
+<p id="measure"></p><button id="dismiss">취소</button><button id="generate" class="active">코스 추가</button></dialog>
 <dialog id="dialog"><h3>스크립트 · 선택한 파트</h3><p>테스트 중 동작할 명령을 한 줄에 하나씩 작성하세요. 회전은 초당 각도, 부유는 높이, 점프는 접촉 시 속도입니다.</p><textarea id="code" spellcheck="false" placeholder="spin 45&#10;float 1&#10;bounce 14"></textarea><p id="error"></p><button id="cancel">취소</button><button class="active" id="apply">적용</button></dialog>
 <script>/*bundle*/</script></html>

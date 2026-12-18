@@ -1,9 +1,18 @@
+import { walkways } from "../../public/world.js";
 import * as T from "../../public/three.js";
 import { renderer } from "../../public/software.js";
 import { kit, character } from "../../public/rig.js";
 import { OrbitControls } from "./OrbitControls.js";
 import { TransformControls } from "./TransformControls.js";
-import { part, sizes, script, parse, legacy, exportGrid } from "./project.mjs";
+import {
+  repeatDeck,
+  part,
+  sizes,
+  script,
+  parse,
+  legacy,
+  exportGrid,
+} from "./project.mjs";
 const $ = (id) => document.getElementById(id),
   on = (id, fn) => ($(id).onclick = fn);
 const V = T.Vector3,
@@ -176,6 +185,12 @@ function select(i) {
   list.replaceChildren();
   parts.forEach((a, j) => {
     let b = document.createElement("button");
+    if (
+      !(a.name + " " + a.type)
+        .toLowerCase()
+        .includes($("filter").value.trim().toLowerCase())
+    )
+      return;
     b.textContent = "  ◇   " + a.name + (a.code ? "   ‹/›" : "");
     b.classList.toggle("active", j === index);
     b.onclick = () => select(j);
@@ -339,6 +354,52 @@ function add(type) {
 document
   .querySelectorAll("[data-add]")
   .forEach((b) => (b.onclick = () => add(b.dataset.add)));
+$("filter").oninput = () => select(index);
+function layout() {
+  const values = ["copies", "gap", "rise"].map((id) => $(id).valueAsNumber);
+  const batch = repeatDeck(
+    parts[index],
+    values[0],
+    $("axis").value,
+    ...values.slice(1),
+  );
+  if (parts.length + batch.length > 300)
+    throw Error("최대 300개까지 배치할 수 있습니다.");
+  return batch;
+}
+function measure() {
+  try {
+    const end = layout().at(-1);
+    $("measure").textContent =
+      "끝 좌표 " +
+      end.p.map((n) => n.toFixed(2)).join(" / ") +
+      " · " +
+      (+$("gap").value <= 5 && +$("rise").value === 0
+        ? "걸어서 통과 가능"
+        : "점프 테스트 권장");
+    $("generate").disabled = false;
+  } catch (e) {
+    $("measure").textContent = e.message;
+    $("generate").disabled = true;
+  }
+}
+on("array", () => {
+  keys.clear();
+  measure();
+  $("builder").showModal();
+});
+$("builder").oninput = measure;
+on("dismiss", () => $("builder").close());
+on("generate", () => {
+  const batch = layout();
+  parts.push(...batch);
+  index = parts.length - 1;
+  $("filter").value = "";
+  $("builder").close();
+  commit();
+  focusPart();
+  log(batch.length + "개 추가 · Ctrl+Z로 일괄 취소");
+});
 on("duplicate", () => {
   if (parts.length >= 300 || parts[index].type === "Spawn")
     return log("복제할 수 없습니다.");
@@ -490,7 +551,8 @@ let yaw = 0,
   start = 0,
   points = 0,
   look = null,
-  solid = [];
+  solid = [],
+  crossing = () => false;
 hero.root.visible = false;
 function spawn() {
   const s = parts.find((p) => p.type === "Spawn");
@@ -516,10 +578,21 @@ function play() {
     spawn();
     points = 0;
     start = performance.now();
+    crossing = walkways(
+      parts
+        .filter(
+          (a) =>
+            a.solid &&
+            ["Part", "Baseplate", "Spawn"].includes(a.type) &&
+            !a.r.some(Boolean) &&
+            !a.code.trim(),
+        )
+        .map((a) => [a.p[0], a.p[2], a.s[0], a.s[2], a.p[1] + a.s[1] / 2]),
+    );
     solid = nodes.filter((o, i) => parts[i].solid);
     $("play").textContent = "■ 테스트 종료　Esc";
     $("hint").textContent =
-      "WASD 이동 · Space 점프 · 우클릭 회전 · R 재시작 · Esc 종료";
+      "5 stud 이내 자동 횡단 · Space 점프 · 우클릭 회전 · R 재시작 · Esc 종료";
     canvas.focus();
   } else {
     orbit.reset();
@@ -549,7 +622,7 @@ canvas.addEventListener("wheel", (e) => {
 window.onblur = () => keys.clear();
 window.onkeyup = (e) => keys.delete(e.code);
 window.onkeydown = (e) => {
-  if ($("dialog").open) return;
+  if ($("dialog").open || $("builder").open) return;
   if (e.code === "F5" || (playing && e.code === "Escape")) {
     e.preventDefault();
     if (!e.repeat) play();
@@ -615,6 +688,7 @@ function simulate(t, dt) {
     hero.root.rotation.y = a + Math.PI;
   }
   if (ground && keys.has("Space")) vy = 10;
+  const walking = ground && vy <= 0;
   vy -= 22 * dt;
   ground = false;
   const prev = pos.y;
@@ -622,7 +696,15 @@ function simulate(t, dt) {
   if (vy <= 0) {
     ray.set(new V(pos.x, prev + 0.48, pos.z), down);
     const hit = ray.intersectObjects(solid, true)[0];
-    if (hit && hit.point.y >= pos.y - 0.035) {
+    if (
+      walking &&
+      (!hit || hit.point.y < prev - 0.001) &&
+      crossing(pos.x, pos.z, prev)
+    ) {
+      pos.y = prev;
+      vy = 0;
+      ground = true;
+    } else if (hit && hit.point.y >= pos.y - 0.035) {
       pos.y = hit.point.y;
       let parent = hit.object;
       while (parent.parent !== scene) parent = parent.parent;

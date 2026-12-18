@@ -64,9 +64,10 @@ export function Downloads() {
           엽니다.
         </p>
         <p>
-          Studio 0.3은 Microsoft Edge WebView2 Runtime이 필요합니다. 파트를
-          선택하고 축을 드래그하세요. F5 테스트 · Esc 종료 · Ctrl+S 프로젝트
-          저장 · Ctrl+O 열기 · Ctrl+Z/Y 실행 취소 및 다시 실행
+          Studio 0.4는 Microsoft Edge WebView2 Runtime이 필요합니다. 파트를
+          선택하고 연속 배치에서 발판 간격과 높이를 설정하세요. 같은 높이에서
+          5스터드까지 걸어서 건널 수 있습니다. F5 테스트 · Esc 종료 · Ctrl+S
+          프로젝트 저장 · Ctrl+O 열기 · Ctrl+Z/Y 실행 취소 및 다시 실행
         </p>
         <p>
           Android 앱 아이콘을 길게 누르면 친구·메시지·라이브 바로가기를 사용할
@@ -180,6 +181,7 @@ export function Hub({
             10: "community",
             12: "live",
             14: "wallet",
+            15: "vip",
           } as Record<number, string>
         )[tab];
         if (op !== "logout" && destination) {
@@ -326,15 +328,6 @@ export function Hub({
         <Downloads />
       </section>
     );
-  if (tab === 15)
-    return (
-      <section className="hub">
-        <h2>VIP · 출시 예정</h2>
-        <p>VIP 월 10,000원 · 평생 30,000원 · 아이템 5% 할인 예정</p>
-        <p>VIP+ 월 30,000원 · 평생 50,000원 · 아이템 15% 할인 예정</p>
-        <p>현재 결제와 혜택 적용은 지원하지 않습니다.</p>
-      </section>
-    );
   return (
     <section className={!u ? "hub auth" : tab === 6 ? "hub market" : "hub"}>
       {msg && <p role="status">{msg}</p>}
@@ -438,7 +431,7 @@ export function Hub({
           {tab === 16 && (
             <>
               <h2>
-                {u.nick} {u.admin ? "Ⓒ" : ""}
+                {u.nick} {u.admin ? "Ⓒ" : ""} {u.vip?.tier}
               </h2>
               <p>@{u.username}</p>
               <small>계정 ID {u.id}</small>
@@ -452,7 +445,7 @@ export function Hub({
               <h2>마켓플레이스</h2>
               {[
                 ["mint", "민트 재킷", "무료", "#1bd9aa"],
-                ["gold", "골드 재킷", "95 Canato", "#fccc31"],
+                ["gold", "골드 재킷", u.goldPrice + " Canato", "#fccc31"],
               ].map(([id, name, price, color]) => (
                 <div className="row" key={id}>
                   <Viewer color={color} look={look} />
@@ -519,6 +512,7 @@ export function Hub({
               {stream(tab === 11 ? "video" : "music")}
             </>
           )}
+          {tab === 15 && <Wallet vip u={u} refresh={refresh} />}
           {tab === 14 && (
             <Wallet u={u} refresh={refresh} old={stream("test")} />
           )}
@@ -526,6 +520,52 @@ export function Hub({
             (u.admin ? (
               <>
                 <h2>관리자</h2>
+                {u.settlement && (
+                  <section className="walletNotice">
+                    <h3>플랫폼 매출 · 지급 미연결</h3>
+                    <p>
+                      실결제 {u.settlement.sales}건 · 승인 총액{" "}
+                      {u.settlement.gross.toLocaleString()}원
+                    </p>
+                    <p>
+                      3일 대기{" "}
+                      {(
+                        u.settlement.gross - u.settlement.mature
+                      ).toLocaleString()}
+                      원　·　3일 경과 {u.settlement.mature.toLocaleString()}원
+                    </p>
+                    <small>
+                      테스트 주문 제외 · 수수료와 환불 반영 전 금액입니다. 계좌
+                      이체는 실행되지 않습니다.
+                    </small>
+                  </section>
+                )}
+                <h3>멤버십 관리</h3>
+                {u.people.map((m: any) => (
+                  <div className="receipt" key={m.id}>
+                    <strong>@{m.username}</strong>
+                    <div>
+                      {["VIP", "VIP+", "none"].map((body) => (
+                        <button
+                          key={body}
+                          disabled={busy}
+                          onClick={() =>
+                            confirm(
+                              m.username +
+                                " 계정의 " +
+                                (body === "none"
+                                  ? "관리자 지급분을 회수할까요?"
+                                  : body + " 평생권을 지급할까요?"),
+                            ) && send("grantvip", { target: m.id, body })
+                          }
+                        >
+                          {body === "none" ? "지급 회수" : body}
+                        </button>
+                      ))}
+                    </div>
+                  </div>
+                ))}
+                <h3>계정 관리</h3>
                 {u.people.map((m: any) => (
                   <button
                     key={m.id}

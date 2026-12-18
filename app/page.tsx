@@ -431,6 +431,7 @@ export default function Page() {
       new URLSearchParams(location.search).has("checkout")
     )
       T(14);
+    if (location.hash === "#vip") T(15);
     if (location.hash === "#live") T(12);
     if (location.hash === "#community") T(10);
     if (location.hash === "#friends") T(7);
@@ -499,6 +500,7 @@ export default function Page() {
         10: "community",
         12: "live",
         14: "wallet",
+        15: "vip",
         18: "admin",
       } as Record<number, string>
     )[n];
@@ -1111,7 +1113,8 @@ export default function Page() {
             <X />
           </button>
           <div className="tips">
-            WASD 이동　·　Space 점프　·　우클릭 회전　·　휠 확대
+            WASD 이동　·　5스터드 이내 자동 횡단　·　Space 점프　·　우클릭
+            회전　·　휠 확대
           </div>
           <div className="pad">
             <div className="stick" data-stick="" aria-label="이동 조이스틱">

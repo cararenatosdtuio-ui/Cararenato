@@ -1,6 +1,46 @@
 import { env } from "cloudflare:workers";
 import { session, sql, same, fail, reply, db } from "../../../lib/session";
 
+const plans = [
+  {
+    sku: "vip-month",
+    tier: "VIP",
+    label: "VIP · 1개월",
+    amount: 10000,
+    units: 0,
+  },
+  {
+    sku: "vip-life",
+    tier: "VIP",
+    label: "VIP · 평생",
+    amount: 30000,
+    units: 0,
+  },
+  {
+    sku: "plus-month",
+    tier: "VIP+",
+    label: "VIP+ · 1개월",
+    amount: 30000,
+    units: 0,
+  },
+  {
+    sku: "plus-life",
+    tier: "VIP+",
+    label: "VIP+ · 평생",
+    amount: 50000,
+    units: 0,
+  },
+];
+function expiry(order: any, now: number) {
+  if (!order.sku || order.sku.endsWith("-life")) return 0;
+  const d = new Date(now + 32400000),
+    date = d.getUTCDate();
+  d.setUTCDate(1);
+  d.setUTCMonth(d.getUTCMonth() + 2);
+  d.setUTCDate(0);
+  d.setUTCDate(Math.min(date, d.getUTCDate()));
+  return d.getTime() - 32400000;
+}
 const prices = [100, 500, 1000, 5000, 10000, 50000, 100000];
 const mobile = [10, 50, 110, 600, 1200, 7000, 50000];
 const bonus = [0, 0, 0, 200, 200, 500, 1000];
@@ -62,7 +102,7 @@ export async function GET(r: Request) {
   const { mode } = config(),
     device = channel(r);
   const orders = await sql(
-    "SELECT id,ts,target,json_extract(body,'$.mode') mode,json_extract(body,'$.units') units,json_extract(body,'$.amount') amount FROM entries WHERE kind='order' AND uid=? ORDER BY ts DESC,rowid DESC LIMIT 30",
+    "SELECT id,ts,target,json_extract(body,'$.label') label,json_extract(body,'$.until') expiry,json_extract(body,'$.mode') mode,json_extract(body,'$.units') units,json_extract(body,'$.amount') amount FROM entries WHERE kind='order' AND uid=? ORDER BY ts DESC,rowid DESC LIMIT 30",
     u.id,
   ).all();
   const test = await sql(
@@ -72,6 +112,7 @@ export async function GET(r: Request) {
   return reply({
     mode,
     device,
+    plans,
     packs: catalog(device),
     orders: orders.results,
     testUnits: test.n,
@@ -93,20 +134,33 @@ export async function POST(r: Request) {
     now = Date.now(),
     device = channel(r);
   if (b.op === "create") {
-    const pack = catalog(device).find((p) => p.amount === b.amount);
+    const pack = b.sku
+      ? plans.find((p) => p.sku === b.sku && p.amount === b.amount)
+      : catalog(device).find((p) => p.amount === b.amount);
     if (!pack || pack.units !== b.units || mode !== b.mode)
       return fail("상품 정보가 변경되었습니다. 다시 확인해 주세요.");
+    const exclusive = !!b.sku && mode === "live";
+    const guard = exclusive
+      ? ` AND NOT EXISTS(SELECT 1 FROM entries WHERE uid=? AND kind='order' AND json_extract(body,'$.mode')='live' AND json_extract(body,'$.sku') IS NOT NULL AND ((target='paid' AND (json_extract(body,'$.until')=0 OR json_extract(body,'$.until')>?)) OR target IN ('pending','verifying'))) AND NOT EXISTS(SELECT 1 FROM entries WHERE id=? AND kind='vip' AND target IN ('VIP','VIP+'))`
+      : "";
     const id = crypto.randomUUID(),
       data = { ...pack, mode, device };
     const created = await sql(
-      "INSERT INTO entries SELECT ?,?,'order','pending',?,? WHERE (SELECT COUNT(*) FROM entries WHERE uid=? AND kind='order' AND ts>?)<10",
+      "INSERT INTO entries SELECT ?,?,'order','pending',?,? WHERE (SELECT COUNT(*) FROM entries WHERE uid=? AND kind='order' AND ts>?)<10" +
+        guard,
       id,
       u.id,
       JSON.stringify(data),
       now,
       u.id,
       now - 60000,
+      ...(exclusive ? [u.id, now, "grant-" + u.id] : []),
     ).run();
+    if (!created.meta.changes && exclusive)
+      return fail(
+        "이미 이용 중이거나 처리 중인 주문이 있습니다. 구매 내역을 확인해 주세요.",
+        409,
+      );
     if (!created.meta.changes) return fail("잠시 후 다시 주문해 주세요.", 429);
     return reply({ ...data, orderId: id, client, customerKey: u.id });
   }
@@ -127,7 +181,11 @@ export async function POST(r: Request) {
   if (!["confirm", "recheck"].includes(b.op) || order.mode !== mode)
     return fail("결제 환경이 일치하지 않습니다.");
   if (["paid", "simulated"].includes(row.target))
-    return reply({ status: row.target, units: order.units });
+    return reply({
+      status: row.target,
+      label: order.label,
+      units: order.units,
+    });
   if (!["pending", "verifying"].includes(row.target))
     return fail("취소된 주문입니다.", 409);
   if (b.op === "confirm" && b.amount !== order.amount)
@@ -136,12 +194,17 @@ export async function POST(r: Request) {
     if (b.op !== "confirm" || now - row.ts > 600000)
       return fail("주문이 만료되었습니다.");
     const updated = await sql(
-      "UPDATE entries SET target='simulated' WHERE id=? AND uid=? AND target='pending'",
+      "UPDATE entries SET target='simulated',body=json_set(body,'$.until',?) WHERE id=? AND uid=? AND target='pending'",
+      expiry(order, now),
       id,
       u.id,
     ).run();
     if (!updated.meta.changes) return fail("처리된 주문입니다.", 409);
-    return reply({ status: "simulated", units: order.units });
+    return reply({
+      status: "simulated",
+      label: order.label,
+      units: order.units,
+    });
   }
   let payment;
   try {
@@ -187,7 +250,7 @@ export async function POST(r: Request) {
     );
   const status = mode === "live" ? "paid" : "simulated";
   const batch = [];
-  if (mode === "live")
+  if (mode === "live" && !order.sku)
     batch.push(
       sql(
         "UPDATE members SET canato=canato+? WHERE id=? AND EXISTS (SELECT 1 FROM entries WHERE id=? AND uid=? AND kind='order' AND target='verifying')",
@@ -199,13 +262,14 @@ export async function POST(r: Request) {
     );
   batch.push(
     sql(
-      "UPDATE entries SET target=?,body=json_set(body,'$.confirmedAt',?) WHERE id=? AND uid=? AND target='verifying'",
+      "UPDATE entries SET target=?,body=json_set(body,'$.confirmedAt',?,'$.until',?) WHERE id=? AND uid=? AND target='verifying'",
       status,
       now,
+      expiry(order, now),
       id,
       u.id,
     ),
   );
   await db().batch(batch);
-  return reply({ status, units: order.units });
+  return reply({ status, label: order.label, units: order.units });
 }

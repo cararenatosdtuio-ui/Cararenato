@@ -32,12 +32,29 @@ void cube(float X,float Y,float Z,float a,float b,float c,int rgb){
  static const int faces[][4]={{2,3,7,6},{0,4,5,1},{0,1,3,2},{4,6,7,5},{0,2,6,4},{1,5,7,3}};
  glBegin(GL_QUADS);for(int i=0;i<6;i++){float k=(i==0?1:i==1?.45:i<4?.85:.7)/255;glColor3f((rgb>>16)*k,((rgb>>8)&255)*k,(rgb&255)*k);for(int j=0;j<4;j++){int n=faces[i][j];glVertex3f(X+((n&1)-.5f)*a,Y+(((n>>1)&1)-.5f)*b,Z+(((n>>2)&1)-.5f)*c);}}glEnd();}
 int key(int k){return GetFocus()==WindowFromDC(dc)&&(GetAsyncKeyState(k)&0x8000);}
+int bridge(float X,float Z){
+ for(int i=0;i<24;i++)for(int j=0;j<7;j++)if(map.t[i][j]){
+ float a=X-(j-3)*4,b=-Z-i*4;
+ if(fabs(a)>8||fabs(b)>8)continue;
+ for(int m=0;m<=2&&i+m<24;m++)for(int n=-2;n<=2;n++){
+ if(j+n<0||j+n>=7||(!m&&n<=0)||!map.t[i+m][j+n])continue;
+ float dx=fabs(n)*4-3.25f,dz=m*4-3.25f,u=n<0?-a:a;
+ if(!m){if(fabs(b)<=1.625&&u>=1.625&&u<=1.625+dx)return 1;}
+ else if(!n){if(fabs(a)<=1.625&&b>=1.625&&b<=1.625+dz)return 1;}
+ else if(hypot(dx,dz)<=5){
+ float U=u-1.625f,B=b-1.625f,t=fmax(0,fmin(1,(U*dx+B*dz)/(dx*dx+dz*dz)));
+ if(hypot(U-t*dx,B-t*dz)<=.45)return 1;
+ }
+ }}
+ return 0;
+}
 void step(float dt){
 float a=yaw*.0174533f,u=key('D')-key('A'),v=key('S')-key('W'),s=7*dt/fmax(1,hypot(u,v));x+=(u*cos(a)+v*sin(a))*s;z+=(v*cos(a)-u*sin(a))*s;
 if(u||v){phase+=dt*12;facing=yaw+atan2(-u,-v)*57.29578;}else phase=0;
-if(ground&&key(VK_SPACE))vy=9.6;float last=y;vy-=21*dt;y+=vy*dt;ground=0;
+if(ground&&key(VK_SPACE))vy=9.6;int walking=ground&&vy<=0;float last=y;vy-=21*dt;y+=vy*dt;ground=0;
 int i=round(-z/4),j=round(x/4)+3;
 if(i>=0&&i<24&&j>=0&&j<7&&map.t[i][j]&&fabs(x-(j-3)*4)<1.75&&fabs(z+i*4)<1.75&&last>=0&&y<=0){ground=1;y=vy=0;if((i||j!=3)&&!taken.t[i][j]&&hypot(x-(j-3)*4,z+i*4)<1.2){count++;taken.t[i][j]=1;}}
+if(walking&&!ground&&bridge(x,z)){ground=1;y=vy=0;}
 if(y< -8)x=y=z=vy=0;
 }
 int cell(){return min(w/9,h/11);}

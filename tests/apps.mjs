@@ -45,3 +45,14 @@ assert(pixels.some(n=>n))
 stop()
 assert.equal(stick.onpointerdown,null)
 console.log('PASS simulated multitouch joystick, jump, collection, pinch and cleanup')
+for(const spacing of [2,3]){
+ let collected=0
+ const finish=window.startGame(host,0,'#8460ff',[[0,0],[0,-spacing]],n=>collected=n)
+ t=performance.now()
+ frame(t+=16)
+ stick.onpointerdown(point(5,50,10))
+ for(let i=0;i<54;i++)frame(t+=35)
+ assert.equal(collected,spacing===2?1:0)
+ finish()
+}
+console.log('PASS game loop walks 4.75 studs but not 8.75 without jump')
