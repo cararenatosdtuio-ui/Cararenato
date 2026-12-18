@@ -63,7 +63,7 @@ const menu = [
   "메시지",
   "그룹",
   "커뮤니티",
-  "동영상",
+  "",
   "모먼트",
   "",
   "내 지갑",
@@ -323,7 +323,7 @@ const labels = [...menu, "알림", "관리자"];
 const groups = [
   [0, 1, 4, 6, 5],
   [7, 8, 9, 10],
-  [2, 3, 11, 12],
+  [2, 3, 12],
   [14, 16],
 ];
 function square(i: number) {
@@ -458,7 +458,6 @@ export default function Page() {
     if (location.hash === "#games") T(1);
     if (location.hash === "#wallet" || location.hash === "#vip") T(14);
     if (location.hash === "#moments") T(12);
-    if (location.hash === "#videos") T(11);
     if (location.hash === "#community") T(10);
     if (location.hash === "#friends") T(7);
     if (location.hash === "#messages") T(8);
@@ -524,7 +523,6 @@ export default function Page() {
         8: "messages",
         9: "groups",
         10: "community",
-        11: "videos",
         12: "moments",
         14: "wallet",
 

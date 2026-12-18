@@ -60,8 +60,13 @@ try {
       }),
     );
     if(type==="audio/wav"){assert.equal(response.status,400);continue}
+    if (name === "clip.mp4") {
+      assert.equal(response.status, 410);
+      assert(!(await get()).feed.some(f => f.kind === "video"));
+      continue;
+    }
     assert.equal(response.status, 200);
-    assert.equal((await get()).feed.find(f=>f.body===name).kind,name==="moment.mp4"?"moment":"video");
+    assert.equal((await get()).feed.find(f=>f.body===name).kind,"moment");
     let id = (await get()).feed.find((f) => f.body === name).id;
     let read = await media.GET(
       new Request(origin + "?id=" + id, {

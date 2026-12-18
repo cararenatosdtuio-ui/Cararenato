@@ -183,7 +183,6 @@ export function Hub({
             8: "messages",
             9: "groups",
             10: "community",
-            11: "videos",
             12: "moments",
             14: "wallet",
           } as Record<number, string>
@@ -232,7 +231,7 @@ export function Hub({
             {x.nick} · {new Date(x.ts).toLocaleString("ko-KR")}
           </small>
           <p>{x.body}</p>
-          {(kind === "video" || kind === "moment") && (
+          {kind === "moment" && (
             <video controls preload="metadata" src={"/api/media?id=" + x.id} />
           )}
         </div>
@@ -248,10 +247,7 @@ export function Hub({
     const req = new XMLHttpRequest();
     req.open(
       "POST",
-      "/api/media?kind=" +
-        (tab === 12 ? "moment" : "video") +
-        "&title=" +
-        encodeURIComponent(e.target.titleText.value),
+      "/api/media?kind=moment&title=" + encodeURIComponent(e.target.titleText.value),
     );
     req.upload.onprogress = (e) => P(Math.round((100 * e.loaded) / e.total));
     req.setRequestHeader("Content-Type", f.type);
@@ -491,9 +487,9 @@ export function Hub({
               {stream("post")}
             </>
           )}
-          {(tab === 11 || tab === 12) && (
+          {tab === 12 && (
             <>
-              <h2>{tab === 11 ? "Cararenato TUBE" : "모먼트"}</h2>
+              <h2>모먼트</h2>
               <p>
                 직접 제작하거나 이용 권한이 있는 파일만 업로드하세요. 최대 25 MB
               </p>
@@ -507,7 +503,7 @@ export function Hub({
                 />
                 <button disabled={busy}>{busy ? prog + "%" : "업로드"}</button>
               </form>
-              {stream(tab === 11 ? "video" : "moment")}
+              {stream("moment")}
             </>
           )}
           {tab === 14 && <Wallet u={u} refresh={refresh} />}

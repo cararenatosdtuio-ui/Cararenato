@@ -7,6 +7,8 @@ export async function POST(r: Request) {
     title = new URL(r.url).searchParams.get("title")?.trim().slice(0, 80);
   if (!title || !["video/mp4", "video/webm"].includes(type))
     return fail("지원하지 않는 형식입니다.");
+  if (new URL(r.url).searchParams.get("kind") !== "moment")
+    return fail("일반 동영상 업로드가 종료되었습니다.", 410);
   let size = Number(r.headers.get("content-length"));
   if (size < 1 || size > 25000000 || !r.body)
     return fail("파일당 최대 25 MB입니다.");
@@ -19,7 +21,7 @@ export async function POST(r: Request) {
       "INSERT INTO entries VALUES(?,?,?,?,?,?)",
       id,
       u.id,
-      new URL(r.url).searchParams.get("kind") === "moment" ? "moment" : "video",
+      "moment",
       "",
       title,
       Date.now(),

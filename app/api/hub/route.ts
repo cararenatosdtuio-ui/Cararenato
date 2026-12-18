@@ -32,7 +32,7 @@ export async function GET(r:Request){
  FROM members m WHERE m.id<>?1 AND m.blocked=0 AND NOT EXISTS(SELECT 1 FROM edges WHERE uid=m.id AND other=?1 AND kind='block')
  ORDER BY received DESC,sent DESC,username LIMIT 500`,u.id,now-6500).all()
  const feed=await sql(`SELECT e.id,e.uid,e.kind,e.body,e.ts,e.target,m.nick FROM entries e JOIN members m ON e.uid=m.id WHERE m.blocked=0 AND
- (e.kind IN ('post','video','moment','group','world') OR (e.kind='dm' AND (e.uid=?1 OR e.target=?1)) OR (e.kind IN ('audit','report') AND ?2=1))
+ (e.kind IN ('post','moment','group','world') OR (e.kind='dm' AND (e.uid=?1 OR e.target=?1)) OR (e.kind IN ('audit','report') AND ?2=1))
  AND NOT EXISTS(SELECT 1 FROM edges WHERE kind='block' AND ((uid=?1 AND other=m.id) OR (uid=m.id AND other=?1)))
  ORDER BY e.ts DESC,e.rowid DESC LIMIT 100`,u.id,admin(u)?1:0).all()
  const groups=await sql(`SELECT e.id,e.uid,e.body,m.nick,(e.uid=?1 OR EXISTS(SELECT 1 FROM edges WHERE uid=?1 AND other=e.id AND kind='member')) joined FROM entries e JOIN members m ON m.id=e.uid WHERE e.kind='group' AND m.blocked=0 AND NOT EXISTS(SELECT 1 FROM edges WHERE kind='block' AND ((uid=?1 AND other=m.id) OR (uid=m.id AND other=?1))) ORDER BY joined DESC,e.ts DESC LIMIT 200`,u.id).all()
