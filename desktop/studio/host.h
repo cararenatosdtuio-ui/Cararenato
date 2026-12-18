@@ -63,6 +63,15 @@ static int extract(HINSTANCE inst,int id,LPCWSTR path){
  DWORD size=SizeofResource(inst,resource),written=0;
  void *bytes=LockResource(LoadResource(inst,resource));
  if(!bytes)return 0;
+ // Existing identical files do not need to be rewritten (loader may be in use).
+ HANDLE current=CreateFileW(path,GENERIC_READ,FILE_SHARE_READ|FILE_SHARE_WRITE|FILE_SHARE_DELETE,NULL,OPEN_EXISTING,FILE_ATTRIBUTE_NORMAL,NULL);
+ if(current!=INVALID_HANDLE_VALUE){
+  DWORD existing=GetFileSize(current,NULL),got=0;BYTE chunk[8192];int equal=existing==size;
+  for(DWORD pos=0;equal&&pos<size;){DWORD n=min((DWORD)sizeof(chunk),size-pos);
+   equal=ReadFile(current,chunk,n,&got,NULL)&&got==n&&!memcmp(chunk,(BYTE*)bytes+pos,n);pos+=n;
+  }
+  CloseHandle(current);if(equal)return 1;
+ }
  WCHAR temp[MAX_PATH];if(!GetTempFileNameW(dir,L"cs",0,temp))return 0;
  HANDLE file=CreateFileW(temp,GENERIC_WRITE,0,NULL,CREATE_ALWAYS,FILE_ATTRIBUTE_NORMAL,NULL);
  if(file==INVALID_HANDLE_VALUE)return 0;
@@ -92,8 +101,8 @@ static int studioMain(HINSTANCE inst){
 #ifdef STUDIO
  int argc=0; LPWSTR *argv=CommandLineToArgvW(GetCommandLineW(),&argc);
  const WCHAR *prefix=L"cararenato-studio://link/";
- if(argv&&argc==2&&!wcsncmp(argv[1],prefix,wcslen(prefix))){
- LPCWSTR code=argv[1]+wcslen(prefix);
+ for(int i=1;argv&&i<argc;i++)if(!wcsncmp(argv[i],prefix,wcslen(prefix))){
+ LPCWSTR code=argv[i]+wcslen(prefix);
  if(wcslen(code)==36&&wcsspn(code,L"0123456789abcdef-")==36&&wcslen(documentPath)<4050){
  wcscat(documentPath,L"#");wcscat(documentPath,code);
  }}

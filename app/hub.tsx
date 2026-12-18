@@ -21,10 +21,10 @@ export function Downloads() {
       </h2>
       <a className="onlineDownload" href="/Cararenato-Windows.exe" download>
         <i>
-          <Monitor />
+          <img src="/cararenato-app-icon.png" alt="" style={{width:40,height:40,objectFit:"contain"}} />
         </i>
         <span>
-          Cararenato · Windows<small>온라인 앱 · Windows 10/11 64비트</small>
+          Cararenato · Windows<small>1.1 · 자동 업데이트 · Windows 10/11 64비트</small>
         </span>
         <Download />
       </a>
@@ -39,8 +39,7 @@ export function Downloads() {
         <Download />
       </a>
       <small>
-        기존 Cararenato 계정으로 로그인하세요. Windows 앱에는 Microsoft Edge
-        WebView2 Runtime이 필요합니다.
+        Windows 앱과 Studio는 첫 실행 시 자동 설치되며, 바탕화면에 각각의 바로가기가 생성됩니다. 이후 바로가기로 실행하면 최신 버전을 자동 확인합니다. Microsoft Edge WebView2 Runtime이 필요합니다.
       </small>
       <strong>제작 도구와 오프라인 플레이어</strong>
       {["Studio", "Player", "Android-3D", "Android"].map(
@@ -51,7 +50,7 @@ export function Downloads() {
               download
               href={"/Cararenato-" + app + (i >= 2 ? ".apk" : ".exe")}
             >
-              <i>{i >= 2 ? <Smartphone /> : <Monitor />}</i>
+              <i>{i === 0 ? <img src="/cararenato-studio-icon.png" alt="" style={{width:40,height:40,objectFit:"contain"}} /> : i >= 2 ? <Smartphone /> : <Monitor />}</i>
               <span>
                 Cararenato {app}
                 <small>
@@ -60,7 +59,7 @@ export function Downloads() {
                       ? "3D 테스트판 · Android 8 이상 · 별도 설치"
                       : "기존 버전 · Android 8 이상"
                     : i === 0
-                      ? "1.0 · R6/R15 리그 및 새 편집 환경 · Windows 64비트"
+                      ? "1.1 · R6/R15 · 자동 업데이트 · Windows 64비트"
                       : "오프라인 게임 · Windows 64비트"}
                 </small>
               </span>
@@ -80,7 +79,7 @@ export function Downloads() {
           엽니다.
         </p>
         <p>
-          Studio 1.0은 Microsoft Edge WebView2 Runtime이 필요합니다. 파트를
+          Studio 1.1은 Microsoft Edge WebView2 Runtime이 필요합니다. 파트를
           선택하고 연속 배치에서 발판 간격과 높이를 설정하세요. 같은 높이에서
           5스터드까지 걸어서 건널 수 있습니다. F5 테스트 · Esc 종료 · Ctrl+S
           프로젝트 저장 · Ctrl+O 열기 · Ctrl+Z/Y 실행 취소 및 다시 실행

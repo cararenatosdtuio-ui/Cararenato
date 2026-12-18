@@ -1,0 +1,3 @@
+#define CARA_RELEASE 101
+#define CARA_VERSION L"1.1"
+#define CARA_FILEVERSION 1,1,0,0

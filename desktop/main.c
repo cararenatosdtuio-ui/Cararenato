@@ -123,6 +123,7 @@ if(k=='R')reset();break;
 case WM_DESTROY:PostQuitMessage(0);return 0;}return DefWindowProc(wnd,msg,k,l);}
 void reg(LPCWSTR path,LPCWSTR name,LPCWSTR value){HKEY key;if(!RegCreateKeyW(HKEY_CURRENT_USER,path,&key)){RegSetValueExW(key,name,0,REG_SZ,(BYTE*)value,(wcslen(value)+1)*2);RegCloseKey(key);}}
 #if defined(STUDIO) || defined(ONLINE)
+#include "updater.h"
 #include "studio/host.h"
 #endif
 int WINAPI WinMain(HINSTANCE inst,HINSTANCE prev,LPSTR cmd,int show){
@@ -135,7 +136,14 @@ RegDeleteTreeW(HKEY_CURRENT_USER,L"Software\\Classes\\cararenato-studio");
 #if !defined(STUDIO) && !defined(ONLINE)
 RegDeleteTreeW(HKEY_CURRENT_USER,L"Software\\Classes\\cararenato");
 #endif
-DeleteFileW(shortcut);RegDeleteTreeW(HKEY_CURRENT_USER,L"Software\\Microsoft\\Windows\\CurrentVersion\\Uninstall\\" TITLE);MessageBoxW(NULL,dir,L"Remove remaining app files manually. Projects kept.",MB_OK);return 0;}
+DeleteFileW(shortcut);
+#if defined(ONLINE) || defined(STUDIO)
+SHGetFolderPathW(NULL,CSIDL_DESKTOPDIRECTORY,NULL,0,shortcut);wcscat(shortcut,L"\\" TITLE L".lnk");DeleteFileW(shortcut);
+#endif
+RegDeleteTreeW(HKEY_CURRENT_USER,L"Software\\Microsoft\\Windows\\CurrentVersion\\Uninstall\\" TITLE);MessageBoxW(NULL,dir,L"Remove remaining app files manually. Projects kept.",MB_OK);return 0;}
+#if defined(ONLINE) || defined(STUDIO)
+int boot=bootstrap(src);if(boot>=0)return boot;
+#else
 int choice=_wcsicmp(src,dest)?MessageBoxW(NULL,L"시작 메뉴에 설치하시겠습니까? 아니요를 선택하면 설치 없이 실행됩니다.",TITLE,MB_YESNOCANCEL|MB_ICONQUESTION):IDNO;if(choice==IDCANCEL)return 0;if(choice==IDYES){
 if(!CopyFileW(src,dest,FALSE)){MessageBoxW(NULL,L"Close the installed copy and retry.",TITLE,MB_OK);return 1;}
 #if !defined(STUDIO) && !defined(ONLINE)
@@ -145,6 +153,7 @@ reg(L"Software\\Classes\\cararenato-studio",NULL,L"URL:Cararenato Studio");reg(L
 #endif
 CoInitialize(NULL);IShellLinkW *link;IPersistFile *f;if(SUCCEEDED(CoCreateInstance(&CLSID_ShellLink,NULL,CLSCTX_INPROC_SERVER,&IID_IShellLinkW,(void**)&link))){link->lpVtbl->SetPath(link,dest);if(SUCCEEDED(link->lpVtbl->QueryInterface(link,&IID_IPersistFile,(void**)&f))){f->lpVtbl->Save(f,shortcut,TRUE);f->lpVtbl->Release(f);}link->lpVtbl->Release(link);}CoUninitialize();
 swprintf(args,1024,L"\"%ls\" /remove",dest);reg(L"Software\\Microsoft\\Windows\\CurrentVersion\\Uninstall\\" TITLE,L"DisplayName",TITLE);reg(L"Software\\Microsoft\\Windows\\CurrentVersion\\Uninstall\\" TITLE,L"UninstallString",args);ShellExecuteW(NULL,L"open",dest,NULL,NULL,SW_SHOW);return 0;}
+#endif
 #if defined(STUDIO) || defined(ONLINE)
 return studioMain(inst);
 #endif
