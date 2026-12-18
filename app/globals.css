@@ -2368,3 +2368,45 @@ article {
 .studioConnect{background:linear-gradient(135deg,#232944,#151722 70%);padding:22px;border-radius:18px;border:1px solid #35394d;margin:20px 0}
 .studioConnect h3{margin:14px 0}.studioConnect>div{display:flex;justify-content:space-between;flex-wrap:wrap;padding:14px 0;border-top:1px solid #ffffff1f;gap:10px;overflow-wrap:anywhere}.studioConnect span{font-size:13px;color:#acb8ce}.studioConnect input{width:100%;max-width:410px}
 .profileHero{display:grid;grid-template-columns:minmax(160px,260px) 1fr;align-items:center;gap:24px;border:1px solid #35394b;border-radius:20px;padding:24px;background:linear-gradient(140deg,#2b324c,#191b24 65%)}.profileHero .viewer{height:250px;border-radius:16px;overflow:hidden}.profileHero h1{margin:0}.profileHero p{color:#a7adbc}.profileCounts{display:flex;gap:18px;flex-wrap:wrap;margin:20px 0}.profilePanel textarea{width:100%;min-height:94px;background:#20232d;border:1px solid #3c4152;border-radius:12px;color:inherit;padding:14px}.profilePanel h3{margin-top:28px}.profileGames{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:14px}.profileGames button{padding:24px 14px;border:1px solid #383d4c;border-radius:14px;background:linear-gradient(145deg,#263d61,#23232d);text-align:left;min-height:100px}.profileGames small{display:block;margin-top:14px;color:#a9c8ff}.profileInitial{border-radius:50%;background:#334061;color:white;width:42px;height:42px;flex-shrink:0}.profilePanel{max-width:1000px}@media(max-width:650px){.profileHero{grid-template-columns:1fr;padding:14px;gap:12px}.profileHero .viewer{height:180px}}
+
+.gameChat .chatShortcut {font-size:12px;opacity:.7;border:1px solid currentColor;border-radius:4px;padding:1px 6px;margin-left:3px}
+@media (pointer:coarse) {.gameChat .chatShortcut{display:none}}
+
+/* Home — focus on actual playable scenes, quick actions, and a more immersive game gallery. */
+.homeRevamp .homeWelcome{display:flex;justify-content:space-between;align-items:center;gap:15px;margin:0 0 22px}
+.homeRevamp .homeWelcome h1{font-size:clamp(25px,3vw,39px);font-weight:800;letter-spacing:-.05em;margin:0 0 5px}
+.homeRevamp .homeWelcome p{margin:0;color:#a9b4c0;font-size:14px}
+.homeWelcome>button{display:flex;align-items:center;gap:8px;background:#242b34;border:1px solid #3a4651;border-radius:12px;padding:12px 16px;white-space:nowrap}
+.homeWelcome>button strong{color:#83eed1}
+.homeSpotlight{display:grid;grid-template-columns:minmax(0,2.2fr) minmax(0,1fr);gap:14px}
+.homeHero{position:relative;display:flex;align-items:flex-end;min-height:310px;border-radius:20px;overflow:hidden;background-size:cover;background-position:center;border:1px solid #829ed328;padding:clamp(22px,3.2vw,42px)}
+.heroCopy{max-width:380px;position:relative}
+.heroCopy>small{color:#bcece0;font-size:14px;font-weight:700}
+.heroCopy h2{font-size:clamp(30px,4vw,49px);line-height:1.08;margin:10px 0;text-shadow:0 2px 14px #0008;letter-spacing:-.06em}
+.heroCopy p{color:#e1ebf1;font-size:15px;max-width:320px;line-height:1.6;margin:0 0 20px}
+.heroCopy>div{display:flex;gap:9px;flex-wrap:wrap}
+.heroCopy button{padding:12px 18px;gap:8px;border-radius:10px;font-weight:700;min-height:44px}
+.heroCopy .heroPlay{background:#83e9cc;color:#102824}
+.heroCopy .heroDetails{background:#ffffff1b;border:1px solid #ffffff4d;color:white}
+.spotlightSide{display:grid;grid-template-rows:1fr 1fr;gap:14px}
+.spotlightSide button{display:flex;align-items:flex-end;justify-content:space-between;min-height:140px;text-align:left;border-radius:17px;padding:17px;background-size:cover;background-position:center;border:1px solid #839cb825}
+.spotlightSide button small{display:block;color:#bdcbd6;font-size:13px}
+.spotlightSide button strong{display:block;font-size:clamp(17px,2vw,25px);color:#fff;margin-top:4px}
+.spotlightSide button>svg{background:#79dfc0;color:#122d29;border-radius:50%;padding:8px;width:35px;height:35px;flex:none}
+.homeRevamp .title.friendsTitle{margin-top:30px}
+.homeRevamp .cards{grid-template-columns:repeat(3,minmax(0,1fr));gap:22px 15px}
+.homeRevamp .cards .cover{aspect-ratio:1.76;border-radius:13px;background-position:center!important}
+.homeRevamp .cards .tile strong{font-size:18px;margin-top:8px}
+.homeRevamp .cards .tile small{color:#a9b4c0;font-size:13px}
+.homeRevamp .cards article{background:#1c2027;border:1px solid #ffffff0d;border-radius:15px;padding:7px 7px 13px;transition:border-color .15s}
+.homeRevamp .cards article:hover{border-color:#78e7c57a}
+.homeRevamp .cards .tile strong,.homeRevamp .cards .tile small{padding:0 6px}
+.homeRevamp .buddy i{position:relative}.friendOnline{position:absolute;right:3px;bottom:2px;width:13px;height:13px;border-radius:50%;background:#5ce4aa;border:2px solid #161b23}
+.cashPacks{display:grid;grid-template-columns:repeat(auto-fit,minmax(135px,1fr));gap:10px;margin:15px 0}
+.cashPacks button{display:flex;flex-direction:column;align-items:flex-start;gap:9px;border:1px solid #40504d;background:#182a29;border-radius:12px;padding:17px;text-align:left}
+.cashPacks button svg{color:#87e5d3}.cashPacks button span{color:#e1e6e9}.cashPacks button:disabled{opacity:.62;cursor:not-allowed}
+.payState{display:flex;gap:8px;align-items:center;color:#caced5}.paymentSummary{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:10px 0}
+.paymentSummary>div{padding:14px;background:#202a31;border-radius:10px}.paymentSummary strong{display:block;font-size:22px;margin-top:8px}
+.paymentSection a{color:#92ead3}.paymentSection .receipt{margin-top:8px}
+@media(max-width:950px){.homeSpotlight{grid-template-columns:1fr}.spotlightSide{grid-template-columns:1fr 1fr;grid-template-rows:auto}.homeHero{min-height:280px}.homeRevamp .cards{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:560px){.homeRevamp .homeWelcome{align-items:flex-start}.homeWelcome>button{padding:9px}.homeWelcome p{font-size:12px}.homeHero{min-height:250px;padding:20px}.spotlightSide button{min-height:108px;padding:10px}.homeRevamp .cards{gap:10px}.homeRevamp .cards .tile strong{font-size:15px}.homeRevamp .cards .tile small{font-size:11px}.paymentSummary{grid-template-columns:1fr}}

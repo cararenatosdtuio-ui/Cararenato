@@ -84,6 +84,10 @@ window.startGame = (host, id, color, map, win, online, options = {}) => {
   window.addEventListener("keydown", key);
   window.addEventListener("keyup", key);
   window.addEventListener("blur", clear);
+  function focusTyping(e) {
+    if (e.target?.closest?.('input,textarea,select,[contenteditable]:not([contenteditable="false"])')) clear();
+  }
+  window.addEventListener("focusin", focusTyping);
   host.parentElement.querySelectorAll("[data-key]").forEach((b) => {
     b.onpointerdown = (e) => {
       b.setPointerCapture(e.pointerId);
@@ -233,7 +237,8 @@ window.startGame = (host, id, color, map, win, online, options = {}) => {
         !!(keys.KeyA || keys.ArrowLeft),
       z = vz + +!!(keys.KeyS || keys.ArrowDown) - !!(keys.KeyW || keys.ArrowUp),
       speed = Math.hypot(x, z);
-    const pad = navigator.getGamepads?.()?.[0];
+    const typing = document.activeElement?.closest?.('input,textarea,select,[contenteditable]:not([contenteditable="false"])');
+    const pad = typing ? null : navigator.getGamepads?.()?.[0];
     if (pad && !avatar) {
       let axis = (i) => (Math.abs(pad.axes[i]) > 0.18 ? pad.axes[i] : 0);
       x += axis(0);
@@ -296,6 +301,7 @@ window.startGame = (host, id, color, map, win, online, options = {}) => {
     window.removeEventListener("keydown", key);
     window.removeEventListener("keyup", key);
     window.removeEventListener("blur", clear);
+    window.removeEventListener("focusin", focusTyping);
     S.traverse((m) => {
       if (m.isInstancedMesh) m.dispose();
     });

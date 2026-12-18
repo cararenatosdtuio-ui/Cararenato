@@ -3,6 +3,7 @@
 import Studio from "./studio";
 import Account from "./account";
 import Wallet from "./wallet";
+import CashPayments from "./cash-payments";
 import { Social } from "./social";
 import { useState, useEffect, useRef } from "react";
 import { Download, Monitor, Smartphone } from "lucide-react";
@@ -465,6 +466,7 @@ export function Hub({
             (u.admin ? (
               <>
                 <h2>관리자</h2>
+                <CashPayments u={u} refresh={refresh} admin />
                 <h3>무료 멤버십 관리</h3>
                 {u.people.map((m: any) => (
                   <div className="receipt" key={m.id}>

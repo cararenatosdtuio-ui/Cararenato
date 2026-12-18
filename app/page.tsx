@@ -589,7 +589,7 @@ export default function Page() {
     changed = useRef(false);
   useEffect(() => {
     if (location.hash === "#games") T(1);
-    if (location.hash === "#wallet" || location.hash === "#vip") T(14);
+    if (location.hash === "#wallet" || location.hash === "#vip" || new URLSearchParams(location.search).has("checkout")) T(14);
     if (location.hash.startsWith("#profile")) {
       setProfileId(location.hash.split("/")[1] || "");
       T(12);
@@ -980,7 +980,7 @@ export default function Page() {
           <span>앱 다운로드</span>
         </button>
       </aside>
-      <main key={q ? "results" : tab} data-tab={tab}>
+      <main key={q ? "results" : tab} data-tab={tab} className={home ? "homeRevamp" : ""}>
         {q &&
           u &&
           u.people
@@ -992,7 +992,16 @@ export default function Page() {
             ))}
         {home && (
           <>
-            <h1>홈</h1>
+            <div className="homeWelcome">
+              <div><h1>{u ? u.nick+" 님, 환영합니다" : "Cararenato"}</h1><p>나만의 세계를 발견하고 친구들과 함께 플레이하세요.</p></div>
+              <button onClick={()=>go(14)}><Diamond size={18}/> 내 지갑 {u && <strong>{u.unlimited ? "∞" : u.canato.toLocaleString("ko-KR")}</strong>}</button>
+            </div>
+            <div className="homeSpotlight">
+              <section className="homeHero" style={{backgroundImage:"linear-gradient(90deg,#0b1821f2 0%,#10222dc0 35%,transparent 88%),url(/world-0.webp)"}}>
+                <div className="heroCopy"><small>추천 월드</small><h2>스카이 아일랜드</h2><p>구름 위 광장부터 먼 섬의 전망대까지. 자유롭게 탐험해 보세요.</p><div><button className="heroPlay" onClick={()=>start(0)}><Play size={19} fill="currentColor"/> 플레이</button><button className="heroDetails" onClick={()=>K(0)}>자세히 보기</button></div></div>
+              </section>
+              <div className="spotlightSide">{[4,1].map(i=><button key={i} onClick={()=>K(i)} style={{backgroundImage:"linear-gradient(0deg,#0e1622f5,transparent 95%),url(/world-"+i+".webp)"}}><span><small>{types[i]}</small><strong>{names[i]}</strong></span><Play size={20}/></button>)}</div>
+            </div>
             {app && (
               <div className="appShortcuts">
                 <button onClick={() => go(4)}>
@@ -1052,7 +1061,7 @@ export default function Page() {
                     onClick={() => profile(m.id)}
                     title={m.nick}
                   >
-                    <i>{m.nick.slice(0, 1)}</i>
+                    <i>{m.nick.slice(0, 1)}{m.room!==null&&m.room!==undefined&&<b className="friendOnline"/>}</i>
                     <span>{m.nick}</span>
                   </button>
                 ))

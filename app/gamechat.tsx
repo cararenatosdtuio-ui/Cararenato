@@ -2,6 +2,7 @@
 import { useState, useRef, useEffect } from "react";
 import { MessageCircle, Send, X } from "lucide-react";
 import { request } from "./social";
+import { isGameChatShortcut } from "../lib/chat-shortcut.mjs";
 export default function GameChat({
   room,
   me,
@@ -23,6 +24,19 @@ export default function GameChat({
       body: JSON.stringify({ room, scope, op: "chat", message }),
     });
   const seq = useRef(0);
+  useEffect(() => {
+    function shortcut(e: KeyboardEvent) {
+      if (!isGameChatShortcut(e)) return;
+      e.preventDefault();
+      toggle(true);
+      field.current?.focus();
+    }
+    window.addEventListener("keydown", shortcut);
+    return () => window.removeEventListener("keydown", shortcut);
+  }, []);
+  useEffect(() => {
+    if (open) field.current?.focus();
+  }, [open]);
   useEffect(() => {
     if (!open) return;
     let timer: any,
@@ -55,12 +69,11 @@ export default function GameChat({
     <div className="gameChat">
       {!open ? (
         <button
-          onClick={() => {
-            toggle(true);
-            requestAnimationFrame(() => field.current?.focus());
-          }}
+          onClick={() => toggle(true)}
+          title="채팅 열기 (/)"
+          aria-keyshortcuts="/"
         >
-          <MessageCircle size={17} /> 채팅
+          <MessageCircle size={17} /> 채팅 <span className="chatShortcut">/</span>
         </button>
       ) : (
         <section>

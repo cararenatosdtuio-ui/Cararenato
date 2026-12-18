@@ -2,6 +2,7 @@
 import { useState } from "react";
 import { Diamond, Coins, ArrowRightLeft, Gamepad2 } from "lucide-react";
 import { request } from "./social";
+import CashPayments from "./cash-payments";
 
 export default function Wallet({ u, refresh }: any) {
   const [busy, setBusy] = useState(false);
@@ -51,6 +52,7 @@ export default function Wallet({ u, refresh }: any) {
           {message && <p role="status">{message}</p>}
         </section>
       )}
+      <CashPayments u={u} refresh={refresh} />
       <section className="walletNotice">
         <h3><Gamepad2 size={20}/>플레이 보상</h3>
         <p>로그인 후 게임에서 활동하면 <strong>3분마다 2 Canto</strong>를 받습니다. 매일 첫 접속 시 10 Canto도 지급합니다.</p>

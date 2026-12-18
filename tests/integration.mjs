@@ -141,9 +141,11 @@ assert.equal(afterOwner.canato,beforeOwner.canato)
 assert.equal(afterOwner.canto,beforeOwner.canto)
 assert(afterOwner.items.includes('gold'))
 assert(afterOwner.groups.some(g=>g.body==='owner group'))
-const retired=Function(stripTypeScriptTypes(readFileSync('app/api/payments/route.ts','utf8')).replaceAll('export ','')+';return {GET,POST}')()
-assert.equal(retired.GET().status,410)
-assert.equal(retired.POST().status,410)
+const paymentsCode=['lib/session.ts','lib/payment-catalog.ts','app/api/payments/route.ts'].map(f=>readFileSync(f,'utf8').replace(/^import .*$/gm,'')).join('\n')
+const payments=Function('env',stripTypeScriptTypes(paymentsCode).replaceAll('export ','')+';return {GET,POST}')(runtime)
+const paymentReq=(op,body={},cookie=b)=>new Request(origin+'/api/payments',{method:op?'POST':'GET',headers:{cookie,origin,'Content-Type':'application/json'},...(op?{body:JSON.stringify({op,...body})}:{})})
+assert.equal((await (await payments.GET(paymentReq(''))).json()).enabled,false)
+assert.equal((await payments.POST(paymentReq('create',{pack:'c1000'}))).status,503)
 assert.equal((await call(ownerCookie)).settlement,undefined)
 await call(b,'grantvip',{target:B.id,body:'VIP+'},403)
 await call(ownerCookie,'grantvip',{target:B.id,body:'VIP'})
@@ -156,7 +158,32 @@ assert.equal((await call(b)).canato,50)
 await call(ownerCookie,'grantvip',{target:B.id,body:'none'})
 assert.equal((await call(b)).vip,null)
 
-console.log('PASS retired checkout and preserved admin grants')
+console.log('PASS disabled live checkout and preserved admin grants')
+// Fake provider responses only: no real card charge or external call.
+runtime.CARA_PAYMENTS_ENABLED='1';runtime.TOSS_CLIENT_KEY='live_ck_mock';runtime.TOSS_SECRET_KEY='live_sk_mock';
+const initialBalance=(await call(b)).canato;
+const order=await (await payments.POST(paymentReq('create',{pack:'c1000'}))).json();
+assert.equal(order.amount,1000);assert.equal(order.canato,110);
+assert.equal((await payments.POST(paymentReq('confirm',{orderId:order.id,paymentKey:'mockkey',amount:1}))).status,403);
+assert.equal((await payments.POST(paymentReq('confirm',{orderId:order.id,paymentKey:'mockkey',amount:1000},a2))).status,403);
+const originalFetch=globalThis.fetch;
+let providerConfirmed=false,approveCalls=0;
+globalThis.fetch=async(url,options)=>{
+ const data={orderId:order.id,paymentKey:'mockkey',totalAmount:1000,balanceAmount:1000,currency:'KRW',status:'DONE',approvedAt:new Date().toISOString()};
+ if(String(url).endsWith('/confirm')){approveCalls++;providerConfirmed=true;return Response.json(data);}
+ return providerConfirmed?Response.json(data):Response.json({}, {status:404});
+};
+try{
+ const confirmBody={orderId:order.id,paymentKey:'mockkey',amount:1000};
+ assert.equal((await payments.POST(paymentReq('confirm',confirmBody))).status,200);
+ assert.equal((await payments.POST(paymentReq('confirm',confirmBody))).status,200);
+ assert.equal(approveCalls,1);assert.equal((await call(b)).canato,initialBalance+110);
+ const sales=await (await payments.GET(paymentReq('',{},ownerCookie))).json();
+ assert.equal(sales.sales.gross,1000);
+ assert.equal((await (await payments.GET(paymentReq(''))).json()).sales,undefined);
+}finally{globalThis.fetch=originalFetch;delete runtime.CARA_PAYMENTS_ENABLED;delete runtime.TOSS_CLIENT_KEY;delete runtime.TOSS_SECRET_KEY;}
+console.log('PASS mock payment price and ownership validation, provider approval, idempotent Canato credit and admin-only gross sales');
+
 const dayNow=new Date(stamp+32400000).toISOString().slice(0,10)
 const boundary=async(ms)=>{
  db.prepare("INSERT OR REPLACE INTO playtime VALUES(?,?,?,?)").run(A.id,2,dayNow,ms)

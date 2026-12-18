@@ -1,0 +1,10 @@
+import assert from "node:assert/strict";
+import {isGameChatShortcut as shortcut} from "../lib/chat-shortcut.mjs";
+const slash={key:"/",code:"Slash",target:{closest:()=>null}};
+assert(shortcut(slash));
+assert(shortcut({...slash,key:"ㅗ"}));
+assert(!shortcut({...slash,key:"?",shiftKey:true}));
+for (const k of ["repeat","ctrlKey","metaKey","altKey","isComposing","defaultPrevented"])assert(!shortcut({...slash,[k]:true}));
+assert(!shortcut({...slash,target:{closest:()=>({})}}));
+assert(!shortcut({...slash,key:"w",code:"KeyW"}));
+console.log("PASS slash opens chat; modifiers, composition, repeated key and editable targets ignored");
