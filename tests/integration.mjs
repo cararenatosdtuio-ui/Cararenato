@@ -38,7 +38,12 @@ const route=readFileSync('app/api/room/route.ts','utf8').replace(/^import .*$/gm
 const game=Function('env',stripTypeScriptTypes(readFileSync('lib/session.ts','utf8').replace(/^import .*$/gm,'')+route).replaceAll('export ','')+';return POST')({DB})
 function presence(cookie,x){return game(new Request(origin+'/api/room',{method:'POST',headers:{cookie,origin,'Content-Type':'application/json'},body:JSON.stringify({room:0,x,y:0,z:0})}))}
 assert.equal((await presence(a2,0)).status,200)
-assert.equal((await (await presence(b,0)).json())[0].uid,A.id)
+db.prepare("INSERT INTO profiles(uid,data) VALUES(?,?)").run(A.id,JSON.stringify({color:'#23ffad',recent:[4],look:{face:1,accessory:2,hair:35,skin:'invalid',private:'secret'}}))
+const visible=(await (await presence(b,0)).json())[0]
+assert.equal(visible.uid,A.id)
+assert.equal(visible.color,'#23ffad')
+assert.deepEqual(visible.look,{face:1,accessory:2,hair:0,outfit:0})
+assert(!('profile' in visible||'recent' in visible))
 assert.equal((await presence(a2,0)).status,429)
 let tick=Date.now();const original=Date.now;Date.now=()=>tick
 for(let i=0;i<310;i++){tick+=2000;await presence(a2,i%2?10:0)}

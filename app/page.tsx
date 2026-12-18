@@ -80,7 +80,174 @@ const colors = [
   "#f7f7ff",
   "#292b34",
 ];
+const defaults = {
+  hair: 0,
+  face: 0,
+  accessory: 0,
+  outfit: 0,
+  hairColor: "#302533",
+  skin: "#ffc28b",
+  pants: "#283047",
+};
+const normalize = (v: any) => ({
+  ...base,
+  ...v,
+  look: { ...defaults, ...v?.look },
+});
+function Wardrobe({
+  p,
+  save,
+  status,
+  nick,
+  play,
+}: {
+  p: typeof base;
+  save: (v: Partial<typeof base>) => void;
+  status: string;
+  nick: string;
+  play: () => void;
+}) {
+  const [motion, setMotion] = useState("idle");
+  const [tab, setTab] = useState(0);
+  function choose(
+    key: "outfit" | "hair" | "face" | "accessory",
+    title: string,
+    values: string[],
+  ) {
+    return (
+      <section>
+        <h3>{title}</h3>
+        <div>
+          {values.map((label, i) => (
+            <button
+              key={label}
+              aria-pressed={p.look[key] === i}
+              onClick={() => save({ look: { ...p.look, [key]: i } })}
+            >
+              {label}
+            </button>
+          ))}
+        </div>
+      </section>
+    );
+  }
+  function palette(
+    key: "color" | "hairColor" | "skin" | "pants",
+    title: string,
+    values: string[],
+  ) {
+    return (
+      <section>
+        <h3>{title}</h3>
+        <div>
+          {values.map((c, i) => (
+            <button
+              className="dye"
+              aria-label={title + " " + (i + 1)}
+              key={c}
+              aria-pressed={(key === "color" ? p.color : p.look[key]) === c}
+              style={{ background: c }}
+              onClick={() =>
+                save(
+                  key === "color"
+                    ? { color: c }
+                    : { look: { ...p.look, [key]: c } },
+                )
+              }
+            />
+          ))}
+        </div>
+      </section>
+    );
+  }
+  return (
+    <div className="wardrobe">
+      <div className="fitting">
+        <Viewer color={p.color} look={p.look} motion={motion} />
+        <div>
+          {["idle", "run", "wave", "jump"].map((m, i) => (
+            <button
+              key={m}
+              aria-pressed={motion === m}
+              onClick={() => setMotion(m)}
+            >
+              {["기본", "달리기", "인사", "점프"][i]}
+            </button>
+          ))}
+        </div>
+        <small>드래그로 360° 회전 · 휠로 확대</small>
+      </div>
+      <div className="options">
+        <header>
+          <strong>{nick}</strong>
+          <small>{status}</small>
+        </header>
+        <div className="styles">
+          {["의상", "헤어", "얼굴", "장신구"].map((s, i) => (
+            <button key={s} aria-pressed={tab === i} onClick={() => setTab(i)}>
+              {s}
+            </button>
+          ))}
+        </div>
+        {tab === 0 && (
+          <>
+            {choose("outfit", "상의", ["후드 재킷", "반팔 티셔츠", "탐험가"])}
+            {palette("color", "상의 색상", colors)}
+            {palette("pants", "하의 색상", [
+              "#283047",
+              "#111218",
+              "#37609a",
+              "#ece9da",
+              "#ba945b",
+              "#9351a4",
+              "#48635b",
+            ])}
+          </>
+        )}
+        {tab === 1 && (
+          <>
+            {choose("hair", "스타일", ["스파이크", "롱 헤어", "숏컷", "없음"])}
+            {palette("hairColor", "헤어 색상", [
+              "#302533",
+              "#924d32",
+              "#ffbc54",
+              "#dedfff",
+              "#fc6487",
+              "#696bfd",
+              "#169f87",
+            ])}
+          </>
+        )}
+        {tab === 2 && (
+          <>
+            {choose("face", "표정", ["미소", "활짝", "집중"])}
+            {palette("skin", "피부색", [
+              "#ffdfc7",
+              "#ffc28b",
+              "#de975e",
+              "#b97651",
+              "#895039",
+              "#54342b",
+              "#a6ceef",
+            ])}
+          </>
+        )}
+        {tab === 3 &&
+          choose("accessory", "머리 장신구", [
+            "헤드폰",
+            "비니",
+            "선글라스",
+            "없음",
+          ])}
+        <button className="primary" onClick={play}>
+          게임 찾기
+        </button>
+      </div>
+    </div>
+  );
+}
 const base = {
+  look: defaults,
   fav: [] as number[],
   recent: [] as number[],
   done: [] as number[],
@@ -213,6 +380,7 @@ export default function Page() {
     queue = useRef(Promise.resolve()),
     changed = useRef(false);
   useEffect(() => {
+    if (location.hash === "#avatar") T(4);
     if (location.hash === "#admin") T(18);
     if (location.hash === "#downloads") T(5);
     let script = document.createElement("script");
@@ -225,15 +393,16 @@ export default function Page() {
         const saved = (await r.json()) as typeof base;
         cloud.current = true;
         if (!changed.current) {
-          P((latest.current = saved || base));
+          P((latest.current = normalize(saved)));
           A("계정 연결됨");
         } else save({});
       })
       .catch(() => {
         if (!changed.current)
           P(
-            (latest.current =
-              JSON.parse(localStorage.cararenato || "null") || base),
+            (latest.current = normalize(
+              JSON.parse(localStorage.cararenato || "null"),
+            )),
           );
         A("기기 저장");
       });
@@ -320,6 +489,7 @@ export default function Page() {
               save({ done: [...p.done, game] });
           },
           u && game < 6 ? UsersOnline : null,
+          p.look,
         );
       } catch {
         E(
@@ -714,47 +884,18 @@ export default function Page() {
               <Shirt />
               아바타
             </h2>
-            <div className="panel">
-              <Viewer color={p.color} />
-              <section>
-                <h2>{u?.nick || "게스트"}</h2>
-                <small>드래그하여 360° 회전</small>
-                <p>완료한 월드 {p.done.length} / 6</p>
-                <h3>상의 색상</h3>
-                <div className="filters">
-                  {colors.map((c, i) => (
-                    <button
-                      key={c}
-                      aria-label={
-                        [
-                          "보라",
-                          "파랑",
-                          "빨강",
-                          "민트",
-                          "주황",
-                          "흰색",
-                          "검정",
-                        ][i]
-                      }
-                      style={{ background: c, width: 40, height: 40 }}
-                      onClick={() => save({ color: c })}
-                    >
-                      {p.color === c && (
-                        <Check color={i === 5 ? "black" : "white"} />
-                      )}
-                    </button>
-                  ))}
-                </div>
-                <p>{status}</p>
-                <button className="primary" onClick={() => go(1)}>
-                  게임 찾기
-                </button>
-              </section>
-            </div>
+            <Wardrobe
+              p={p}
+              save={save}
+              status={status}
+              nick={u?.nick || "게스트"}
+              play={() => go(1)}
+            />
           </>
         )}
         {tab >= 5 && !q && (
           <Hub
+            look={p.look}
             key={tab}
             tab={tab}
             u={u}

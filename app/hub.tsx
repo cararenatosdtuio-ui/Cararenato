@@ -7,18 +7,20 @@ export function Downloads() {
       <h2>
         <Download />앱 다운로드
       </h2>
-      {["Player", "Studio", "Android"].map((app, i) => (
+      {["Player", "Studio", "Android-3D", "Android"].map((app, i) => (
         <a
           key={app}
           download
-          href={"/Cararenato-" + app + (i === 2 ? ".apk" : ".exe")}
+          href={"/Cararenato-" + app + (i >= 2 ? ".apk" : ".exe")}
         >
-          <i>{i === 2 ? <Smartphone /> : <Monitor />}</i>
+          <i>{i >= 2 ? <Smartphone /> : <Monitor />}</i>
           <span>
             Cararenato {app}
             <small>
-              {i === 2
-                ? "Android 8 이상 · 오프라인 APK"
+              {i >= 2
+                ? i === 2
+                  ? "3D 테스트판 · Android 8 이상 · 별도 설치"
+                  : "기존 버전 · Android 8 이상"
                 : "Windows 10 및 11 · 64비트 EXE"}
             </small>
           </span>
@@ -29,7 +31,8 @@ export function Downloads() {
         <summary>설치와 조작 방법</summary>
         <p>
           Player 실행 후 Yes를 누르면 시작 메뉴와 게임 링크가 연결됩니다. 1~6
-          키로 월드를 바꾸고 Ctrl+O로 프로젝트를 엽니다.
+          키로 월드를 바꾸고 V로 상의 색상을 변경하세요. Ctrl+O로 프로젝트를
+          엽니다.
         </p>
         <p>
           Studio에서 발판을 클릭해 편집하고 F5로 테스트하세요. Ctrl+S 저장 ·
@@ -37,22 +40,42 @@ export function Downloads() {
         </p>
         <p>iPhone과 iPad에서는 Safari의 홈 화면에 추가를 이용하세요.</p>
       </details>
-      <small>
-        v0.1 · Windows 미서명 · Android 테스트 서명 · 실기기 검증 전
-      </small>
+      <small>Windows 미서명 · Android 테스트 서명 · 실기기 검증 전</small>
       <a href="/SHA256SUMS.txt" download>
         SHA-256 체크섬 받기
       </a>
     </div>
   );
 }
-export function Viewer({ color }: { color: string }) {
+export function Viewer({
+  color,
+  look,
+  motion,
+}: {
+  color: string;
+  look?: object;
+  motion?: string;
+}) {
+  const control = useRef<any>(null);
+  const current = useRef({ color, ...look, motion });
+  useEffect(() => {
+    current.current = { color, ...look, motion };
+    control.current?.update(current.current);
+  }, [color, look, motion]);
   let el = useRef<HTMLDivElement>(null);
   useEffect(() => {
     let stop: any;
     function run() {
       if (el.current)
-        stop = (window as any).startGame(el.current, -1, color, [], () => {});
+        stop = control.current = (window as any).startGame(
+          el.current,
+          -1,
+          current.current.color,
+          [],
+          () => {},
+          null,
+          current.current,
+        );
     }
     if ((window as any).startGame) run();
     else window.addEventListener("game-ready", run);
@@ -60,7 +83,7 @@ export function Viewer({ color }: { color: string }) {
       window.removeEventListener("game-ready", run);
       stop?.();
     };
-  }, [color]);
+  }, []);
   return (
     <div
       ref={el}
@@ -75,7 +98,7 @@ export function Viewer({ color }: { color: string }) {
     />
   );
 }
-export function Hub({ tab, u, refresh, go, save, playMap }: any) {
+export function Hub({ tab, look, u, refresh, go, save, playMap }: any) {
   const [register, R] = useState(false),
     [msg, M] = useState(""),
     [busy, B] = useState(false),
@@ -338,7 +361,7 @@ export function Hub({ tab, u, refresh, go, save, playMap }: any) {
                 ["gold", "골드 재킷", "95 Canato", "#fccc31"],
               ].map(([id, name, price, color]) => (
                 <div className="row" key={id}>
-                  <Viewer color={color} />
+                  <Viewer color={color} look={look} />
                   <h3>
                     {name} · {price}
                   </h3>

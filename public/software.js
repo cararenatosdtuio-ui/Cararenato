@@ -1,72 +1,156 @@
 import * as T from "./three.js";
+// Depth-buffered fallback for devices where WebGL is unavailable.
 export function renderer() {
-  let domElement = document.createElement("canvas");
+  let surface = document.createElement("canvas");
   try {
-    if (domElement.getContext("webgl2", { antialias: true }))
-      return new T.WebGLRenderer({ canvas: domElement, antialias: true });
+    if (surface.getContext("webgl2", { antialias: true, alpha: true })) {
+      const r = new T.WebGLRenderer({
+        canvas: surface,
+        alpha: true,
+        antialias: true,
+      });
+      r.setClearColor(0, 0);
+      return r;
+    }
   } catch {}
-  domElement = document.createElement("canvas");
-  let ctx = domElement.getContext("2d");
+  const canvas = document.createElement("canvas"),
+    ctx = canvas.getContext("2d");
+  let img,
+    zbuf,
+    ratio = 1;
+  const clip = new T.Matrix4(),
+    mv = new T.Matrix4(),
+    frustum = new T.Frustum(),
+    normal = new T.Matrix3();
+  const light = new T.Vector3(0.42, 0.82, -0.4).normalize(),
+    c = new T.Color(),
+    n = new T.Vector3();
+  let screen = new Float32Array(4096);
+  function tri(a, b, d, w, h, r, g, bl) {
+    const x = screen[a],
+      y = screen[a + 1],
+      z = screen[a + 2],
+      x1 = screen[b],
+      y1 = screen[b + 1],
+      z1 = screen[b + 2],
+      x2 = screen[d],
+      y2 = screen[d + 1],
+      z2 = screen[d + 2];
+    if (z <= 0 || z1 <= 0 || z2 <= 0) return;
+    const dx = x1 - x,
+      dy = y1 - y,
+      ex = x2 - x,
+      ey = y2 - y,
+      area = dx * ey - dy * ex;
+    if (area >= -0.001) return;
+    const l = Math.max(0, Math.ceil(Math.min(x, x1, x2))),
+      t = Math.max(0, Math.ceil(Math.min(y, y1, y2))),
+      right = Math.min(w - 1, Math.floor(Math.max(x, x1, x2))),
+      bottom = Math.min(h - 1, Math.floor(Math.max(y, y1, y2)));
+    if (l > right || t > bottom) return;
+    const ux = ey / area,
+      uy = -ex / area,
+      vx = -dy / area,
+      vy = dx / area,
+      k = screen[a + 3],
+      dk = screen[b + 3] - k,
+      ek = screen[d + 3] - k;
+    const pixels = img.data;
+    for (let py = t; py <= bottom; py++) {
+      let u = (l - x) * ux + (py - y) * uy,
+        v = (l - x) * vx + (py - y) * vy,
+        off = py * w + l;
+      for (let px = l; px <= right; px++, off++, u += ux, v += vx) {
+        if (u < -0.00001 || v < -0.00001 || u + v > 1.00001) continue;
+        const iz = z + (z1 - z) * u + (z2 - z) * v;
+        if (iz <= zbuf[off]) continue;
+        zbuf[off] = iz;
+        let i = off * 4,
+          shade = k + dk * u + ek * v;
+        pixels[i] = r * shade;
+        pixels[i + 1] = g * shade;
+        pixels[i + 2] = bl * shade;
+        pixels[i + 3] = 255;
+      }
+    }
+  }
   return {
-    domElement,
-    setPixelRatio() {},
-    dispose() {},
-    setSize(w, h) {
-      domElement.width = w;
-      domElement.height = h;
+    domElement: canvas,
+    software: true,
+    dispose() {
+      img = zbuf = null;
+    },
+    setPixelRatio(v) {
+      ratio = v;
+    },
+    setSize(width, height) {
+      const scale = Math.min(
+        ratio,
+        Math.sqrt(570000 / Math.max(1, width * height)),
+      );
+      const w = (canvas.width = Math.max(1, Math.round(width * scale))),
+        h = (canvas.height = Math.max(1, Math.round(height * scale)));
+      canvas.style.width = width + "px";
+      canvas.style.height = height + "px";
+      img = ctx.createImageData(w, h);
+      zbuf = new Float32Array(w * h);
     },
     render(scene, cam) {
-      let { width: w, height: h } = domElement;
+      if (!img) return;
+      const { width: w, height: h } = canvas;
+      zbuf.fill(0);
+      img.data.fill(0);
       cam.updateMatrixWorld();
       scene.updateMatrixWorld();
-      ctx.fillStyle = scene.background.getStyle();
-      ctx.fillRect(0, 0, w, h);
-      let faces = [];
+      frustum.setFromProjectionMatrix(
+        clip.multiplyMatrices(cam.projectionMatrix, cam.matrixWorldInverse),
+      );
       scene.traverseVisible((m) => {
-        if (!m.isMesh) return;
-        let pts = [],
-          mv = new T.Matrix4().multiplyMatrices(
-            cam.matrixWorldInverse,
-            m.matrixWorld,
-          );
-        for (let i = 0; i < 8; i++) {
-          let v = new T.Vector3(
-              (i & 1) - 0.5,
-              ((i >> 1) & 1) - 0.5,
-              ((i >> 2) & 1) - 0.5,
-            ).applyMatrix4(mv),
-            z = -v.z;
-          v.applyMatrix4(cam.projectionMatrix);
-          pts.push([((v.x + 1) * w) / 2, ((1 - v.y) * h) / 2, z]);
+        if (!m.isMesh || !frustum.intersectsObject(m)) return;
+        mv.multiplyMatrices(cam.matrixWorldInverse, m.matrixWorld);
+        let distance = -mv.elements[14];
+        if (distance > scene.fog.far + 4) return;
+        normal.getNormalMatrix(m.matrixWorld);
+        const e = clip.multiplyMatrices(cam.projectionMatrix, mv).elements;
+        const attr = m.geometry.attributes,
+          pos = attr.position.array,
+          norm = attr.normal.array,
+          idx = m.geometry.index?.array;
+        if (screen.length < attr.position.count * 4)
+          screen = new Float32Array(attr.position.count * 4);
+        for (let i = 0, j = 0; i < pos.length; i += 3, j += 4) {
+          const x = pos[i],
+            y = pos[i + 1],
+            z = pos[i + 2],
+            depth = e[3] * x + e[7] * y + e[11] * z + e[15],
+            iz = depth < 0.05 ? 0 : 1 / depth;
+          screen[j] =
+            ((1 + (e[0] * x + e[4] * y + e[8] * z + e[12]) * iz) * w) / 2;
+          screen[j + 1] =
+            ((1 - (e[1] * x + e[5] * y + e[9] * z + e[13]) * iz) * h) / 2;
+          screen[j + 2] = iz;
+          n.fromArray(norm, i).applyNormalMatrix(normal);
+          screen[j + 3] = m.material.isMeshBasicMaterial
+            ? 1
+            : 0.75 + 0.11 * n.y + 0.31 * Math.max(0, n.dot(light));
         }
-        for (let [k, face] of [
-          [0.78, [0, 1, 3, 2]],
-          [0.92, [4, 6, 7, 5]],
-          [0.75, [0, 2, 6, 4]],
-          [0.65, [1, 5, 7, 3]],
-          [1.17, [2, 3, 7, 6]],
-          [0.5, [0, 4, 5, 1]],
-        ]) {
-          let f = face.map((i) => pts[i]);
-          if (f.some((p) => p[2] < 0.08) || f.every((p) => p[2] > 48)) continue;
-          let [a, b, c] = f;
-          if ((b[0] - a[0]) * (c[1] - a[1]) < (b[1] - a[1]) * (c[0] - a[0]))
-            continue;
-          faces.push([
-            f.reduce((s, p) => s + p[2], 0),
-            f,
-            m.material.color.clone().multiplyScalar(k).getStyle(),
-          ]);
-        }
+        c.copy(m.material.color)
+          .lerp(
+            scene.fog.color,
+            T.MathUtils.smoothstep(distance, scene.fog.near, scene.fog.far),
+          )
+          .convertLinearToSRGB();
+        let r = c.r * 255,
+          g = c.g * 255,
+          b = c.b * 255;
+        if (idx) {
+          for (let k = 0; k < idx.length; k += 3)
+            tri(idx[k] * 4, idx[k + 1] * 4, idx[k + 2] * 4, w, h, r, g, b);
+        } else
+          for (let k = 0; k < attr.position.count * 4; k += 12)
+            tri(k, k + 4, k + 8, w, h, r, g, b);
       });
-      faces.sort((a, b) => b[0] - a[0]);
-      for (let [, f, c] of faces) {
-        ctx.beginPath();
-        for (let [x, y] of f) ctx.lineTo(x, y);
-        ctx.closePath();
-        ctx.fillStyle = c;
-        ctx.fill();
-      }
+      ctx.putImageData(img, 0, 0);
     },
   };
 }

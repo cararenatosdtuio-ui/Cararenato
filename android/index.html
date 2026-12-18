@@ -37,12 +37,25 @@
       bottom: 18px;
     }
     h1 {
-      margin-top: 10vh;
+      margin: 12px;
     }
   </style>
   <main>
     <h1>Cararenato</h1>
-    <p>모든 발판의 보석을 모으세요</p>
+    <div
+      style="
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        margin-bottom: 10px;
+      "
+    >
+      <div
+        id="avatar"
+        style="width: 165px; height: 145px; touch-action: none"
+      ></div>
+      <button id="style">스타일 변경</button>
+    </div>
   </main>
   <section hidden>
     <div id="host"></div>
@@ -56,6 +69,29 @@
   <script type="module">
     import "./game.js";
     const main = document.querySelector("main");
+    const styles = [
+      { color: "#8460ff" },
+      { color: "#248aff", hair: 1, accessory: 1, face: 1 },
+      { color: "#ff515b", hair: 2, accessory: 2, outfit: 2 },
+      { color: "#16bea2", hairColor: "#f5cc69", outfit: 1 },
+    ];
+    let index = Number(localStorage.styleIndex) || 0,
+      style = styles[index];
+    const preview = window.startGame(
+      document.querySelector("#avatar"),
+      -1,
+      style.color,
+      [],
+      null,
+      null,
+      style,
+    );
+    document.querySelector("#style").onclick = () => {
+      index = (index + 1) % styles.length;
+      localStorage.styleIndex = index;
+      style = styles[index];
+      preview.update(style);
+    };
     [
       "스카이 아일랜드",
       "마법사의 숲",
@@ -68,6 +104,7 @@
       main.append(b);
       b.textContent = name;
       b.onclick = () => {
+        preview();
         main.hidden = true;
         document.querySelector("section").hidden = false;
         const score = (a, b) =>
@@ -77,9 +114,11 @@
         window.startGame(
           document.querySelector("#host"),
           i,
-          "#7755ff",
+          style.color,
           null,
           score,
+          null,
+          style,
         );
       };
     });

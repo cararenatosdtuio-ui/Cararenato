@@ -1480,3 +1480,119 @@ article {
     min-height: 37px;
   }
 }
+.wardrobe {
+  display: grid;
+  grid-template-columns: 1.1fr 1fr;
+  gap: 22px;
+  max-width: 1140px;
+  margin: auto;
+}
+.wardrobe > div {
+  min-width: 0;
+  background: #212125;
+  border: 1px solid #ffffff12;
+  border-radius: 22px;
+  overflow: hidden;
+}
+.fitting {
+  text-align: center;
+  padding-bottom: 17px;
+}
+.fitting .viewer {
+  height: clamp(350px, 51vh, 510px) !important;
+  border-radius: 0 !important;
+}
+.wardrobe small {
+  color: #bfc1cd;
+  font-size: 13px;
+}
+.wardrobe .options {
+  padding: clamp(16px, 2vw, 32px);
+  display: flex;
+  flex-direction: column;
+  gap: 21px;
+}
+.wardrobe .options header,
+.wardrobe section div,
+.wardrobe .styles,
+.fitting > div + div {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 9px;
+}
+.wardrobe .options header {
+  position: static;
+  background: none;
+  height: auto;
+  padding: 0;
+  justify-content: space-between;
+  font-size: 21px;
+  border: 0;
+}
+.fitting > div + div {
+  justify-content: center;
+  margin: 16px 0 10px;
+}
+.wardrobe button:not(.primary) {
+  padding: 10px 14px;
+  border-radius: 12px;
+  background: #33343a;
+  font-size: 14px;
+  color: #dcdce4;
+  font-weight: 600;
+}
+.wardrobe button:hover {
+  filter: brightness(1.16);
+}
+.wardrobe button[aria-pressed="true"] {
+  background: #fafaff;
+  color: #18191f;
+}
+.wardrobe .styles button {
+  flex: 1;
+  padding-inline: 5px;
+}
+.wardrobe section h3 {
+  font-size: 15px;
+  margin: 0 0 13px;
+}
+.wardrobe button.dye {
+  border-radius: 50%;
+  padding: 0;
+  width: clamp(29px, 3vw, 42px);
+  aspect-ratio: 1;
+  border: 1px solid #ffffff20;
+}
+.wardrobe button.dye[aria-pressed="true"] {
+  outline: 2px solid white;
+  outline-offset: 2px;
+}
+.wardrobe .primary {
+  margin-top: auto;
+  width: 100%;
+  justify-content: center;
+}
+@media (max-width: 940px) {
+  .wardrobe {
+    grid-template-columns: 1fr;
+    max-width: 540px;
+    gap: 12px;
+  }
+  .fitting .viewer {
+    height: clamp(235px, 36vh, 360px) !important;
+  }
+  .wardrobe button:not(.primary, .dye) {
+    padding: 9px 10px;
+    font-size: 13px;
+  }
+  .wardrobe .options {
+    gap: 17px;
+  }
+  .fitting > div + div {
+    margin: 10px 0 5px;
+  }
+  .fitting {
+    padding-bottom: 10px;
+  }
+}
