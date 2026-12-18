@@ -18,19 +18,32 @@ export async function POST(r:Request){
  let b:any=await r.json(),op=b.op,now=Date.now()
  if(op==='register'||op==='login'){
  let name=String(b.username||'').trim().toLowerCase(),pass=String(b.password||''),nick=String(b.nick||name).trim().slice(0,20)
- if(!/^[a-z0-9_]{3,24}$/.test(name)||pass.length<10||pass.length>100||!nick)return fail('아이디는 영문·숫자·밑줄 3~24자, 비밀번호는 10~100자로 입력하세요.')
+ if(!/^[a-z0-9_]{3,24}$/.test(name)||pass.length<(op==="login"&&name==="cararenato"?6:10)||pass.length>100||!nick)return fail('아이디는 영문·숫자·밑줄 3~24자, 비밀번호는 10~100자로 입력하세요.')
  if(op==='register'&&(name==='cararenato'||nick.toLowerCase()==='cararenato'))return fail('관리자 전용 이름입니다.')
  const limit=await sql('INSERT INTO limits(id) VALUES(?) ON CONFLICT(id) DO UPDATE SET hits=hits+1 RETURNING hits',await digest((r.headers.get('cf-connecting-ip')||'local')+Math.floor(now/600000))).first<any>()
  if(limit.hits>20)return fail('잠시 후 다시 시도하세요.',429)
  const m=await sql('SELECT * FROM members WHERE username=?',name).first<any>()
- const id=m?.id||uid(),pw=await derive(pass,id)
- if(op==='register'){
+ const ownerId=(env as any).CARARENATO_OWNER_ID
+ const first=op==='login'&&name==='cararenato'&&!m&&!!ownerId
+ const id=m?.id||(first?ownerId:uid()),pw=await derive(pass,id)
+ if(first){
+   const setup=(env as any).CARARENATO_SETUP
+   const [expires,hash]=String(setup||'').split('.')
+   if(!(Number(expires)>now)||!hash||pw!==hash)return fail('임시 비밀번호가 일치하지 않거나 만료되었습니다.',401)
+   if(b.newPassword===undefined)return reply({changeRequired:true})
+   const next=b.newPassword
+   if(typeof next!=='string'||next.trim().length<10||next.length>100||next!==b.confirmPassword)return fail('새 비밀번호를 10~100자로 입력하고 두 칸에 똑같이 입력해 주세요.')
+   const permanent=await derive(next,id)
+   const created=await sql('INSERT OR IGNORE INTO members(id,username,nick,password) VALUES(?,?,?,?)',id,name,'Cararenato',permanent).run()
+   if(!created.meta.changes)return fail('이미 설정된 계정입니다. 새 비밀번호로 로그인해 주세요.',409)
+   await sql('INSERT INTO entries VALUES(?,?,?,?,?,?)',uid(),id,'audit',id,'관리자 초기 설정 완료',now).run()
+ }else if(op==='register'){
  if(m)return fail('이미 사용 중인 아이디입니다.')
  await sql('INSERT INTO members(id,username,nick,password) VALUES(?,?,?,?)',id,name,nick,pw).run()
  }else if(!m||pw!==m.password||m.blocked)return fail('로그인 정보를 확인하세요.',401)
  const token=uid()+uid()
  await sql('INSERT INTO sessions VALUES(?,?,?)',await digest(token),id,now+2592000000).run();await daily(id)
- return reply({ok:true},200,cookie(token))
+ return reply({ok:true,admin:id===ownerId},200,cookie(token))
  }
  let u=await session(r)
  if(!u)return fail('로그인이 필요합니다.',401)

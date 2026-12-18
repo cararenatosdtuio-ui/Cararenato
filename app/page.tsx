@@ -381,6 +381,7 @@ export default function Page() {
     changed = useRef(false);
   useEffect(() => {
     if (location.hash === "#avatar") T(4);
+    if (location.hash === "#login") T(16);
     if (location.hash === "#admin") T(18);
     if (location.hash === "#downloads") T(5);
     let script = document.createElement("script");

@@ -100,6 +100,7 @@ export function Viewer({
 }
 export function Hub({ tab, look, u, refresh, go, save, playMap }: any) {
   const [register, R] = useState(false),
+    [changing, setChanging] = useState(false),
     [msg, M] = useState(""),
     [busy, B] = useState(false),
     [pc, C] = useState(true),
@@ -119,8 +120,18 @@ export function Hub({ tab, look, u, refresh, go, save, playMap }: any) {
         return;
       }
       if (["login", "register", "logout"].includes(op)) {
-        localStorage.removeItem("cararenato");
-        location.href = "/";
+        const result = (await r.json()) as any;
+        if (result.changeRequired) {
+          setChanging(true);
+          return;
+        }
+        if (result.admin) {
+          location.hash = "admin";
+          location.reload();
+        } else {
+          history.replaceState(null, "", "/");
+          location.reload();
+        }
         return;
       }
       await refresh();
@@ -274,31 +285,19 @@ export function Hub({ tab, look, u, refresh, go, save, playMap }: any) {
       {!u ? (
         <>
           <img className="authlogo" src="/mark.svg" alt="Cararenato" />
-          <h2>{register ? "회원가입" : "로그인"}</h2>
+          <h2>
+            {changing
+              ? "Cararenato 관리자 비밀번호 설정"
+              : register
+                ? "Cararenato에 가입"
+                : "Cararenato에 로그인"}
+          </h2>
           <p>
-            {tab === 16
-              ? "Cararenato 계정으로 게임 기록과 아바타를 저장하세요."
-              : [
-                  "",
-                  "",
-                  "",
-                  "",
-                  "",
-                  "",
-                  "마켓플레이스",
-                  "친구",
-                  "메시지",
-                  "그룹",
-                  "커뮤니티",
-                  "동영상",
-                  "",
-                  "음악",
-                  "지갑",
-                  "",
-                  "설정",
-                  "알림",
-                  "관리자",
-                ][tab] + " 이용을 위해 로그인해 주세요."}
+            {changing
+              ? "처음 로그인할 때 사용할 새 비밀번호를 설정해 주세요. 이후에는 임시 비밀번호가 만료됩니다."
+              : register
+                ? "계정을 만들고 게임 기록과 아바타를 저장하세요."
+                : "아이디와 비밀번호를 입력해 주세요."}
           </p>
           <form
             className="login"
@@ -314,6 +313,7 @@ export function Hub({ tab, look, u, refresh, go, save, playMap }: any) {
               name="username"
               placeholder="아이디 · 영문, 숫자, 밑줄 3~24자"
               autoComplete="username"
+              readOnly={changing}
               required
             />
             {register && (
@@ -323,21 +323,58 @@ export function Hub({ tab, look, u, refresh, go, save, playMap }: any) {
               type="password"
               autoComplete={register ? "new-password" : "current-password"}
               name="password"
-              placeholder="비밀번호 10자 이상"
-              minLength={10}
+              placeholder={
+                register
+                  ? "비밀번호 10자 이상"
+                  : changing
+                    ? "임시 비밀번호"
+                    : "비밀번호"
+              }
+              readOnly={changing}
+              minLength={register ? 10 : 1}
+              maxLength={100}
               required
             />
+            {changing && (
+              <>
+                <input
+                  type="password"
+                  name="newPassword"
+                  autoComplete="new-password"
+                  placeholder="새 비밀번호 10~100자"
+                  minLength={10}
+                  maxLength={100}
+                  required
+                />
+                <input
+                  type="password"
+                  name="confirmPassword"
+                  autoComplete="new-password"
+                  placeholder="새 비밀번호 확인"
+                  minLength={10}
+                  maxLength={100}
+                  required
+                />
+              </>
+            )}
             <button className="primary" disabled={busy}>
-              {busy ? "처리 중" : register ? "가입하기" : "로그인"}
+              {busy
+                ? "처리 중"
+                : changing
+                  ? "비밀번호 설정 후 로그인"
+                  : register
+                    ? "가입하기"
+                    : "로그인"}
             </button>
           </form>
           <button
             onClick={() => {
-              R(!register);
+              if (changing) setChanging(false);
+              else R(!register);
               M("");
             }}
           >
-            {register ? "로그인으로 돌아가기" : "새 계정 만들기"}
+            {register || changing ? "로그인으로 돌아가기" : "새 계정 만들기"}
           </button>
         </>
       ) : (
@@ -350,6 +387,7 @@ export function Hub({ tab, look, u, refresh, go, save, playMap }: any) {
               <p>@{u.username}</p>
               <small>계정 ID {u.id}</small>
               {form("nick", "새 닉네임", "변경")}
+              {u.admin && <button onClick={() => go(18)}>관리자 페이지</button>}
               <button onClick={() => send("logout")}>로그아웃</button>
             </>
           )}
