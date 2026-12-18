@@ -44,11 +44,11 @@ try {
   assert.equal((await get()).canto, 10);
   for (let [name, type] of [
     ["clip.mp4", "video/mp4"],
-    ["music.wav", "audio/wav"],
+    ["music.wav", "audio/wav"],["moment.mp4","video/mp4"],
   ]) {
     let content = readFileSync("/tmp/" + name);
     let response = await media.POST(
-      new Request(origin + "?title=" + name, {
+      new Request(origin + "?kind="+(name==="moment.mp4"?"moment":"video")+"&title=" + name, {
         method: "POST",
         body: content,
         headers: {
@@ -59,7 +59,9 @@ try {
         },
       }),
     );
+    if(type==="audio/wav"){assert.equal(response.status,400);continue}
     assert.equal(response.status, 200);
+    assert.equal((await get()).feed.find(f=>f.body===name).kind,name==="moment.mp4"?"moment":"video");
     let id = (await get()).feed.find((f) => f.body === name).id;
     let read = await media.GET(
       new Request(origin + "?id=" + id, {

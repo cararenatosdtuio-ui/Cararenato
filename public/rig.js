@@ -192,6 +192,27 @@ export function character(k, scene, style = {}, simple = false) {
     }
     box(head, 0, 0.37, -0.387, 0.12, 0.05, 0.052, dark);
   }
+  if (style.item)
+    try {
+      const anchors = {
+        head: [head, 0, 0.95, 0],
+        face: [head, 0, 0.345, -0.4],
+        back: [upper, 0, 0.48, 0.34],
+        chest: [upper, 0, 0.5, -0.345],
+      };
+      for (const l of readItem(style.item).layers) {
+        const [parent, x, y, z] = anchors[l.anchor];
+        part(
+          parent,
+          x + l.xyz[0],
+          y + l.xyz[1],
+          z + l.xyz[2],
+          ...l.size,
+          l.color,
+          l.shape,
+        ).rotation.z = (l.angle * Math.PI) / 180;
+      }
+    } catch {}
   const limbs = [];
   for (let s of [-1, 1]) {
     const shoulder = group(upper, s * 0.595, 0.718, 0),
@@ -245,4 +266,37 @@ export function character(k, scene, style = {}, simple = false) {
     }
   }
   return { root, pose };
+}
+
+export function readItem(item) {
+  if (
+    item?.version !== 1 ||
+    typeof item.name !== "string" ||
+    !item.name.trim() ||
+    item.name.length > 32 ||
+    !Array.isArray(item.layers) ||
+    !item.layers.length ||
+    item.layers.length > 12
+  )
+    throw Error("잘못된 아이템 파일입니다.");
+  const layers = item.layers.map(
+    ({ anchor, shape, color, xyz, size, angle }) => {
+      const vec = (v, min, max) =>
+        Array.isArray(v) &&
+        v.length === 3 &&
+        v.every((n) => Number.isFinite(n) && n >= min && n <= max);
+      if (
+        !["head", "face", "back", "chest"].includes(anchor) ||
+        !["box", "disc", "gem", "cone", "round"].includes(shape) ||
+        !hex(color, null) ||
+        !vec(xyz, -1.5, 1.5) ||
+        !vec(size, 0.02, 2) ||
+        !Number.isFinite(angle) ||
+        Math.abs(angle) > 180
+      )
+        throw Error("아이템 부품의 크기와 위치를 확인하세요.");
+      return { anchor, shape, color, xyz, size, angle };
+    },
+  );
+  return { version: 1, name: item.name.trim(), layers };
 }

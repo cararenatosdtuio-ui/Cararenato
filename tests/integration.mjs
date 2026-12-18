@@ -87,43 +87,47 @@ await call(b,'friend',{target:A.id})
 await call(a2,'decline',{target:B.id})
 assert.equal((await call(b)).people.find(m=>m.id===A.id).sent,0)
 console.log('PASS group joins, membership enforcement, private history, reports, decline')
-const storage=new Map()
-runtime.BUCKET={async put(k,v,meta){storage.set(k,{body:v,...meta})},async get(k){return storage.get(k)},async delete(k){for(const key of [k].flat())storage.delete(key)}}
-const liveSource=['lib/session.ts','app/api/live/route.ts'].map(f=>readFileSync(f,'utf8').replace(/^import .*$/gm,'')).join('\n')
-const live=Function('env',stripTypeScriptTypes(liveSource).replaceAll('export ','')+';return {GET,POST}')(runtime)
-async function stream(cookie,op='',id='',body='',status=200,seq=0){
- const method=op?'POST':'GET'
- const r=await live[method](new Request(origin+'/api/live?op='+op+'&id='+id+(seq?'&seq='+seq:''),{method,headers:{cookie,origin,'content-type':op==='chunk'?'video/webm':'text/plain'},body:op?body:undefined}))
- assert.equal(r.status,status,op+' '+status)
- return r.ok&&seq?Buffer.from(await r.arrayBuffer()):r.json()
+async function play(cookie,room,fields={},status=200){
+ const resp=await game(new Request(origin+'/api/room',{method:'POST',headers:{cookie,origin,'Content-Type':'application/json'},body:JSON.stringify({room,...fields})}))
+ const value=await resp.json()
+ assert.equal(resp.status,status,JSON.stringify(value))
+ return value
 }
-const chunk=process.env.TEST_WEBM?readFileSync(process.env.TEST_WEBM):Buffer.from('test')
-await stream('','start','','no',401)
-const {id:liveId}=await stream(a2,'start','','my stream')
-await stream(a2,'start','','other',409)
-await stream(b,'chunk',liveId,chunk,403)
-await stream(b,'stop',liveId,'',403)
-for(let i=0;i<7;i++)await stream(a2,'chunk',liveId,chunk)
-assert.equal(storage.size,6)
-await stream(b,'',liveId,'',404,1)
-assert.deepEqual(await stream(b,'',liveId,'',200,7),chunk)
-assert.equal((await stream(b))[0].id,liveId)
-await stream(b,'watch',liveId)
-await stream(b,'chat',liveId,'first')
-await stream(b,'chat',liveId,'spam',429)
-const state=await stream(a2,'',liveId)
-assert.equal(state.viewers,1);assert.equal(state.messages[0].body,'first')
+const server={op:'chat',scope:'server'},globalChat={op:'chat',scope:'global'}
+const stamp=Date.now()
+let time=stamp+720000
+Date.now=()=>time
+const custom="world:"+update
+const point={x:0,y:0,z:0,details:true}
+await play('',0,server,401)
+await play(a2,custom,point)
+await play(b,1,point)
+await play(a2,custom,{...server,message:'hello game'})
+await play(a2,custom,{...server,message:'spam'},429)
+assert.equal((await play(b,1,server)).length,0)
+await play(b,custom,server,403)
+time+=1900
+await play(a2,custom,{...globalChat,message:'hello all'})
+assert.equal((await play(b,1,globalChat))[0].body,'hello all')
+await play(b,custom,point)
+assert.equal((await play(b,custom,server))[0].body,'hello game')
+await play(b,custom,{...server,message:'https://example.com'},400)
 await call(a2,'block',{target:B.id})
-assert.equal((await stream(b)).length,0)
-await stream(b,'',liveId,'',404,7)
+assert.equal((await play(b,custom,globalChat)).length,0)
 await call(b,'friend',{target:A.id},403)
 await call(b,'dm',{target:A.id,body:'blocked'},403)
 await call(a2,'unblock',{target:B.id})
-await stream(a2,'stop',liveId)
-assert.equal(storage.size,0)
-assert.equal((await stream(b)).length,0)
-console.log('PASS live access, segment transfer, viewer count, chat, rate limit, blocking, cleanup',chunk.length,'bytes')
-
+let countRewards=0
+const prevCanto=(await call(a2)).canto
+for(let i=0;i<302;i++){time+=2000;const r=await play(a2,custom,{...point,x:i%2?10:0});if(r.earned)countRewards++}
+assert.equal(countRewards,1)
+assert.equal((await call(a2)).canto,prevCanto+1)
+time+=32000
+const paused=await play(a2,custom,{...point,x:10})
+time+=2000
+assert.equal((await play(a2,custom,{...point,x:10})).ms,paused.ms)
+Date.now=original
+console.log('PASS game chat channels, spam, blocking, map isolation, idle pause, UGC 10-minute reward')
 const beforeOwner=await call(ownerCookie)
 assert.equal(beforeOwner.unlimited,true)
 assert.equal((await call(a2)).unlimited,false)

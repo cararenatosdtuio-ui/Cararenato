@@ -1,3 +1,4 @@
+import { itemWorkshop } from "./items.js";
 import { walkways } from "../../public/world.js";
 import * as T from "../../public/three.js";
 import { renderer } from "../../public/software.js";
@@ -472,6 +473,7 @@ function saveAs(name, data) {
   setTimeout(() => URL.revokeObjectURL(a.href), 30000);
   log("저장 요청 · " + name);
 }
+itemWorkshop(saveAs);
 on("save", () => saveAs("Cararenato.cstudio", json()));
 on("publish", () => {
   try {
@@ -622,7 +624,7 @@ canvas.addEventListener("wheel", (e) => {
 window.onblur = () => keys.clear();
 window.onkeyup = (e) => keys.delete(e.code);
 window.onkeydown = (e) => {
-  if ($("dialog").open || $("builder").open) return;
+  if ($("items").open || $("dialog").open || $("builder").open) return;
   if (e.code === "F5" || (playing && e.code === "Escape")) {
     e.preventDefault();
     if (!e.repeat) play();

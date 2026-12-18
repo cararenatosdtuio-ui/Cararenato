@@ -44,3 +44,17 @@ assert(!cross(5)(2.1,4,0))
 assert(!cross(5,1)(0,4,0))
 assert(walkways([[0,0,4,4,0],[7,8,4,4,0]])(3.5,4,0))
 console.log('PASS course array, stud bounds, gap threshold, height and diagonal')
+import {readItem,kit,character} from '../public/rig.js'
+import {Scene} from '../public/three.js'
+const jewel={version:1,name:"왕관",layers:[{shape:'gem',anchor:'head',color:'#fed111',xyz:[0,.15,0],size:[.25,.25,.25],angle:15}]}
+assert.deepEqual(readItem(JSON.parse(JSON.stringify(jewel))),jewel)
+assert.throws(()=>readItem({...jewel,layers:Array(13).fill(jewel.layers[0])}))
+assert.throws(()=>readItem({...jewel,layers:[{...jewel.layers[0],shape:'script'}]}))
+const craft=kit(),scene=new Scene()
+const avatar=character(craft,scene,{item:jewel})
+avatar.pose(300,0.03,true,false)
+let mounted=false
+avatar.root.traverse(o=>{if(o.material?.color.getHex()===0xfed111)mounted=true})
+assert(mounted)
+craft.dispose()
+console.log('PASS .citem validation and rig attachment')

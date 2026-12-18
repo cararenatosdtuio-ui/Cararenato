@@ -1,5 +1,6 @@
 "use client";
 import { useEffect, useRef, useState } from "react";
+import GameChat from "./gamechat";
 import { Hub, Downloads, Viewer } from "./hub";
 import {
   UserRoundPlus,
@@ -12,8 +13,6 @@ import {
   Flag,
   MessagesSquare,
   Video,
-  Radio,
-  Music,
   Wallet,
   Crown,
   Settings,
@@ -65,8 +64,8 @@ const menu = [
   "그룹",
   "커뮤니티",
   "동영상",
-  "라이브",
-  "음악",
+  "모먼트",
+  "",
   "Canato 구매",
   "VIP",
   "설정",
@@ -84,6 +83,7 @@ const defaults = {
   hair: 0,
   face: 0,
   accessory: 0,
+  item: null as any,
   outfit: 0,
   hairColor: "#302533",
   skin: "#ffc28b",
@@ -239,6 +239,36 @@ function Wardrobe({
             "선글라스",
             "없음",
           ])}
+        {tab === 3 && (
+          <section>
+            <h3>Studio 아이템</h3>
+            <p>{p.look.item?.name || "제작한 .citem 파일을 선택하세요."}</p>
+            <input
+              aria-label="Studio 아이템 착용"
+              type="file"
+              accept=".citem"
+              onChange={async (e) => {
+                const file = e.currentTarget.files?.[0];
+                e.currentTarget.value = "";
+                if (!file) return;
+                try {
+                  if (file.size > 10000) throw Error();
+                  const item = (window as any).readCararenatoItem(
+                    JSON.parse(await file.text()),
+                  );
+                  save({ look: { ...p.look, item, accessory: 3 } });
+                } catch {
+                  alert("유효한 Studio 아이템 파일을 선택하세요.");
+                }
+              }}
+            />
+            {p.look.item && (
+              <button onClick={() => save({ look: { ...p.look, item: null } })}>
+                착용 해제
+              </button>
+            )}
+          </section>
+        )}
         <button className="primary" onClick={play}>
           게임 찾기
         </button>
@@ -282,8 +312,8 @@ const icons = [
   Flag,
   MessagesSquare,
   Video,
-  Radio,
-  Music,
+  Video,
+  Video,
   Wallet,
   Crown,
   Settings,
@@ -293,7 +323,7 @@ const labels = [...menu, "알림", "관리자"];
 const groups = [
   [0, 1, 4, 6, 5],
   [7, 8, 9, 10],
-  [2, 3, 11, 12, 13],
+  [2, 3, 11, 12],
   [14, 15, 16],
 ];
 function square(i: number) {
@@ -432,7 +462,8 @@ export default function Page() {
     )
       T(14);
     if (location.hash === "#vip") T(15);
-    if (location.hash === "#live") T(12);
+    if (location.hash === "#moments") T(12);
+    if (location.hash === "#videos") T(11);
     if (location.hash === "#community") T(10);
     if (location.hash === "#friends") T(7);
     if (location.hash === "#messages") T(8);
@@ -498,7 +529,8 @@ export default function Page() {
         8: "messages",
         9: "groups",
         10: "community",
-        12: "live",
+        11: "videos",
+        12: "moments",
         14: "wallet",
         15: "vip",
         18: "admin",
@@ -526,21 +558,28 @@ export default function Page() {
     J((r) => r + 1);
   }
   const [users, UsersOnline] = useState<string[] | null>(null);
-  const [world, W] = useState({ title: "", tiles: [] as number[][] });
+  const controller = useRef<any>(null);
+  const [reward, setReward] = useState(0),
+    [credit, setCredit] = useState(false);
+  const [world, W] = useState({ id: "", title: "", tiles: [] as number[][] });
   function playMap(entry: any) {
     let tiles: number[][] = [];
     Array.from(entry.target).forEach((c, i) => {
       if (c === "1" && i !== 3) tiles.push([(i % 7) - 3, -Math.floor(i / 7)]);
     });
-    W({ title: entry.body, tiles: [[0, 0], ...tiles] });
+    UsersOnline(null);
+    W({ id: entry.id, title: entry.body, tiles: [[0, 0], ...tiles] });
     G(6);
     B(0);
     E("");
     J((r) => r + 1);
   }
+  const room = game === 6 ? "world:" + world.id : game;
   const total = game === 6 ? world.tiles.length - 1 : 9 + 2 * game;
   useEffect(() => {
-    let stop: any;
+    let stop: any, notice: any;
+    setReward(0);
+    setCredit(false);
     function esc(e: KeyboardEvent) {
       if (e.key === "Escape") {
         G(-1);
@@ -552,7 +591,7 @@ export default function Page() {
     function run() {
       if (game < 0 || !host.current) return;
       try {
-        stop = (window as any).startGame(
+        stop = controller.current = (window as any).startGame(
           host.current,
           game,
           p.color,
@@ -562,8 +601,19 @@ export default function Page() {
             if (count === max && game !== 6 && !p.done.includes(game))
               save({ done: [...p.done, game] });
           },
-          u && game < 6 ? UsersOnline : null,
-          p.look,
+          u
+            ? (names: string[] | null, ms: number, earned: boolean) => {
+                UsersOnline(names);
+                if (ms != null) setReward(ms);
+                if (earned) {
+                  setCredit(true);
+                  refresh();
+                  clearTimeout(notice);
+                  notice = setTimeout(() => setCredit(false), 4500);
+                }
+              }
+            : null,
+          { ...p.look, room },
         );
       } catch {
         E(
@@ -574,11 +624,12 @@ export default function Page() {
     if ((window as any).startGame) run();
     else window.addEventListener("game-ready", run);
     return () => {
+      clearTimeout(notice);
       stop?.();
       window.removeEventListener("game-ready", run);
       window.removeEventListener("keydown", esc);
     };
-  }, [game, round]);
+  }, [game, round, u?.id]);
   function fav(i: number) {
     return (
       <button
@@ -825,7 +876,7 @@ export default function Page() {
                   <Shirt size={17} /> 아바타
                 </button>
                 <button onClick={() => go(12)}>
-                  <Radio size={17} /> 라이브
+                  <Video size={17} /> 모먼트
                 </button>
                 <button onClick={() => go(9)}>
                   <Flag size={17} /> 그룹
@@ -997,7 +1048,16 @@ export default function Page() {
             playMap={playMap}
             initial={contact}
             openChat={openChat}
-            joinGame={start}
+            joinGame={(id: any) => {
+              if (typeof id === "number") start(id);
+              else {
+                const w = u?.feed.find(
+                  (e: any) => e.kind === "world" && "world:" + e.id === id,
+                );
+                if (w) playMap(w);
+                else alert("게시한 게임을 찾을 수 없습니다.");
+              }
+            }}
           />
         )}
         {(home || tab === 1) &&
@@ -1096,22 +1156,44 @@ export default function Page() {
           <div ref={host} className="host" />
           <div className="hud">
             {game === 6 ? world.title : names[game]} <Diamond color="#ffc443" />
-            {score} / {total}
+            {score} / {total} {score === total && " · 수집 완료 ✓"}
           </div>
-          {u && game < 6 && (
-            <div className="room">
-              {users
-                ? "접속 " + (users.length + 1) + "명　" + users.join(", ")
-                : "동기화 대기 중"}
-            </div>
-          )}
-          <button
-            className="close"
-            aria-label="게임 종료"
-            onClick={() => G(-1)}
-          >
-            <X />
-          </button>
+          <div className="room">
+            {u
+              ? users
+                ? "접속 " +
+                  (users.length + 1) +
+                  "명 · " +
+                  (credit
+                    ? "+1 Canto 적립"
+                    : reward >= 10800000
+                      ? "오늘 적립 완료"
+                      : Math.floor((reward % 600000) / 60000) +
+                        "분 " +
+                        String(Math.floor((reward % 60000) / 1000)).padStart(
+                          2,
+                          "0",
+                        ) +
+                        "초 / 10분 · 1 Canto")
+                : "동기화 대기 중"
+              : "게스트 · 로그인하면 채팅과 적립이 가능합니다."}
+          </div>
+          <div className="playActions">
+            <button
+              onClick={(e) => {
+                controller.current?.reset();
+                e.currentTarget.blur();
+              }}
+            >
+              <RotateCcw size={16} />
+              재설정
+            </button>
+            <button onClick={() => G(-1)}>
+              <X size={16} />
+              나가기
+            </button>
+          </div>
+          {u && <GameChat key={String(room)} room={room} me={u.id} />}
           <div className="tips">
             WASD 이동　·　5스터드 이내 자동 횡단　·　Space 점프　·　우클릭
             회전　·　휠 확대
@@ -1122,19 +1204,11 @@ export default function Page() {
             </div>
             <button data-key="Space">점프</button>
           </div>
-          {(err || score === total) && (
+          {err && (
             <div className="overlay">
               <section className="dialog">
-                <h2>{err || "보석을 모두 모았어요!"}</h2>
-                <div className="actions">
-                  {!err && (
-                    <button className="primary" onClick={() => start(game)}>
-                      <RotateCcw />
-                      다시 시작
-                    </button>
-                  )}
-                  <button onClick={() => G(-1)}>나가기</button>
-                </div>
+                <h2>{err}</h2>
+                <button onClick={() => G(-1)}>나가기</button>
               </section>
             </div>
           )}

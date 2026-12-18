@@ -59,7 +59,7 @@
   </main>
   <section hidden>
     <div id="host"></div>
-    <button onclick="location.reload()">종료</button><b></b>
+    <button onclick="location.reload()">나가기</button><button id="reset" style="left:104px;right:auto" >재설정</button><b></b>
     <footer>
       <div
         data-stick
@@ -132,7 +132,7 @@
           (document.querySelector("b").textContent =
             a === b ? "완료!" : a + " / " + b);
         score(0, 9 + i * 2);
-        window.startGame(
+        const game=window.startGame(
           document.querySelector("#host"),
           i,
           style.color,
@@ -140,7 +140,7 @@
           score,
           null,
           style,
-        );
+        );document.querySelector("#reset").onclick=()=>game.reset();
       };
     });
   </script>

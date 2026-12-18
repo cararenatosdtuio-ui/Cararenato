@@ -14,8 +14,8 @@ import java.util.ArrayList;
 public final class Online extends Activity {
     static final String HOST="cararenato-worlds.bracedpenny128.chatgpt.site";
     static final String HOME="https://"+HOST+"/?app=android";
-    static final String[] ROUTES={"friends","messages","live","avatar"};
-    static final String[] LABELS={"친구","메시지","라이브","아바타"};
+    static final String[] ROUTES={"friends","messages","moments","avatar"};
+    static final String[] LABELS={"친구","메시지","모먼트","아바타"};
     WebView web;
     ProgressBar progress;
     LinearLayout recovery;
@@ -75,7 +75,7 @@ public final class Online extends Activity {
         settings.setMediaPlaybackRequiresUserGesture(false);
         settings.setAllowFileAccess(false);settings.setAllowContentAccess(false);
         settings.setMixedContentMode(WebSettings.MIXED_CONTENT_NEVER_ALLOW);
-        settings.setUserAgentString(settings.getUserAgentString()+" CararenatoAndroid/0.1");
+        settings.setUserAgentString(settings.getUserAgentString()+" CararenatoAndroid/0.3");
         CookieManager.getInstance().setAcceptThirdPartyCookies(web,false);
         web.setWebViewClient(new WebViewClient(){
             @Override public boolean shouldOverrideUrlLoading(WebView w,WebResourceRequest req){

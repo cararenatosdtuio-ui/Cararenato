@@ -14,7 +14,7 @@ static void resizeStudio(void){
 }
 #ifdef ONLINE
 #define HOMEURL L"https://cararenato-worlds.bracedpenny128.chatgpt.site/"
-static const WCHAR *sections[]={L"home",L"games",L"avatar",L"friends",L"messages",L"groups",L"live",L"downloads"};
+static const WCHAR *sections[]={L"home",L"games",L"avatar",L"friends",L"messages",L"groups",L"moments",L"downloads"};
 static void navigateApp(int action){
  if(!controller)return;
  ICoreWebView2 *web=NULL;
@@ -112,7 +112,7 @@ static int studioMain(HINSTANCE inst){
  RegisterClassW(&wc);frame=CreateWindowW(TITLE,TITLE,WS_OVERLAPPEDWINDOW,CW_USEDEFAULT,CW_USEDEFAULT,1300,830,NULL,NULL,inst,NULL);
  if(!frame||!start){failure();return 1;}
 #ifdef ONLINE
- HMENU bar=CreateMenu();const WCHAR *labels[]={L"홈",L"게임",L"아바타",L"친구",L"메시지",L"그룹",L"라이브",L"다운로드",L"새로고침"};
+ HMENU bar=CreateMenu();const WCHAR *labels[]={L"홈",L"게임",L"아바타",L"친구",L"메시지",L"그룹",L"모먼트",L"다운로드",L"새로고침"};
  for(int i=0;i<9;i++)AppendMenuW(bar,MF_STRING,i+1,labels[i]);
  SetMenu(frame,bar);
 #endif

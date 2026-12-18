@@ -1,7 +1,8 @@
 import { renderer } from "./software.js";
 import * as T from "./three.js";
-import { kit, character } from "./rig.js";
+import { kit, character, readItem } from "./rig.js";
 import { world, walkways } from "./world.js";
+window.readCararenatoItem = readItem;
 window.startGame = (host, id, color, map, win, online, options = {}) => {
   const avatar = id === -1,
     R = renderer(),
@@ -37,7 +38,11 @@ window.startGame = (host, id, color, map, win, online, options = {}) => {
     active = true,
     count = 0;
   function key(e) {
-    if (avatar) return;
+    if (
+      avatar ||
+      (e.type === "keydown" && e.target?.matches?.("input,textarea"))
+    )
+      return;
     keys[e.code] = e.type === "keydown";
     if (e.code === "Space") e.preventDefault();
   }
@@ -160,16 +165,22 @@ window.startGame = (host, id, color, map, win, online, options = {}) => {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
-          room: id,
+          room: options.room ?? id,
+          details: true,
           x: Math.round(p.x * 10),
           y: Math.round(p.y * 10),
           z: Math.round(p.z * 10),
         }),
       });
       if (!res.ok) throw Error();
-      let list = await res.json();
+      let result = await res.json();
+      const list = result.players || result;
       if (!active) return;
-      online(list.map((row) => row.nick));
+      online(
+        list.map((row) => row.nick),
+        result.ms,
+        result.earned,
+      );
       for (let [key, other] of remotes)
         if (!list.some((r) => r.uid === key)) {
           S.remove(other);
@@ -332,6 +343,16 @@ window.startGame = (host, id, color, map, win, online, options = {}) => {
     k.dispose();
     R.dispose();
     canvas.remove();
+  };
+  stop.reset = () => {
+    clear();
+    p.set(0, 0, 0);
+    checkpoint = [0, 0, 0];
+    vy = 0;
+    ground = true;
+    yaw = 0;
+    pitch = 0.36;
+    dist = 6.2;
   };
   stop.update = (style) => {
     if (!avatar) return;

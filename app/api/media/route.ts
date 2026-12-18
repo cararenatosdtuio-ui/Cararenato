@@ -5,17 +5,7 @@ export async function POST(r: Request) {
   if (!u || !same(r)) return fail("로그인 필요", 403);
   let type = r.headers.get("content-type") || "",
     title = new URL(r.url).searchParams.get("title")?.trim().slice(0, 80);
-  if (
-    !title ||
-    ![
-      "video/mp4",
-      "video/webm",
-      "audio/mpeg",
-      "audio/wav",
-      "audio/ogg",
-      "audio/mp4",
-    ].includes(type)
-  )
+  if (!title || !["video/mp4", "video/webm"].includes(type))
     return fail("지원하지 않는 형식입니다.");
   let size = Number(r.headers.get("content-length"));
   if (size < 1 || size > 25000000 || !r.body)
@@ -29,7 +19,7 @@ export async function POST(r: Request) {
       "INSERT INTO entries VALUES(?,?,?,?,?,?)",
       id,
       u.id,
-      type.startsWith("audio") ? "music" : "video",
+      new URL(r.url).searchParams.get("kind") === "moment" ? "moment" : "video",
       "",
       title,
       Date.now(),
@@ -45,7 +35,7 @@ export async function GET(r: Request) {
   const id = new URL(r.url).searchParams.get("id") || "";
   if (
     !(await sql(
-      "SELECT id FROM entries WHERE id=? AND kind IN ('music','video')",
+      "SELECT id FROM entries WHERE id=? AND kind IN ('moment','video')",
       id,
     ).first())
   )

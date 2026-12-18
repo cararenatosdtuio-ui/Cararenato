@@ -1,5 +1,5 @@
 "use client";
-import Live from "./live";
+
 import Wallet from "./wallet";
 import { Social } from "./social";
 import { useState, useEffect, useRef } from "react";
@@ -49,7 +49,7 @@ export function Downloads() {
                   ? "3D 테스트판 · Android 8 이상 · 별도 설치"
                   : "기존 버전 · Android 8 이상"
                 : i === 0
-                  ? "3D 게임 제작 · Windows 64비트"
+                  ? "0.5 · 게임과 아바타 아이템 제작 · Windows 64비트"
                   : "오프라인 게임 · Windows 64비트"}
             </small>
           </span>
@@ -59,18 +59,22 @@ export function Downloads() {
       <details>
         <summary>설치와 조작 방법</summary>
         <p>
+          Studio 도구 상자에서 아바타 아이템을 열고 .citem으로 저장하세요.
+          사이트 아바타 메뉴의 장신구 탭에서 착용할 수 있습니다.
+        </p>
+        <p>
           Player 실행 후 Yes를 누르면 시작 메뉴와 게임 링크가 연결됩니다. 1~6
           키로 월드를 바꾸고 V로 상의 색상을 변경하세요. Ctrl+O로 프로젝트를
           엽니다.
         </p>
         <p>
-          Studio 0.4는 Microsoft Edge WebView2 Runtime이 필요합니다. 파트를
+          Studio 0.5는 Microsoft Edge WebView2 Runtime이 필요합니다. 파트를
           선택하고 연속 배치에서 발판 간격과 높이를 설정하세요. 같은 높이에서
           5스터드까지 걸어서 건널 수 있습니다. F5 테스트 · Esc 종료 · Ctrl+S
           프로젝트 저장 · Ctrl+O 열기 · Ctrl+Z/Y 실행 취소 및 다시 실행
         </p>
         <p>
-          Android 앱 아이콘을 길게 누르면 친구·메시지·라이브 바로가기를 사용할
+          Android 앱 아이콘을 길게 누르면 친구·메시지·모먼트 바로가기를 사용할
           수 있습니다. 기기에 따라 표시 항목이 다릅니다.
         </p>
         <p>
@@ -179,7 +183,8 @@ export function Hub({
             8: "messages",
             9: "groups",
             10: "community",
-            12: "live",
+            11: "videos",
+            12: "moments",
             14: "wallet",
             15: "vip",
           } as Record<number, string>
@@ -232,10 +237,9 @@ export function Hub({
             {x.nick} · {new Date(x.ts).toLocaleString("ko-KR")}
           </small>
           <p>{x.body}</p>
-          {kind === "video" && (
+          {(kind === "video" || kind === "moment") && (
             <video controls preload="metadata" src={"/api/media?id=" + x.id} />
           )}
-          {kind === "music" && <audio controls src={"/api/media?id=" + x.id} />}
         </div>
       ));
   }
@@ -249,7 +253,10 @@ export function Hub({
     const req = new XMLHttpRequest();
     req.open(
       "POST",
-      "/api/media?title=" + encodeURIComponent(e.target.titleText.value),
+      "/api/media?kind=" +
+        (tab === 12 ? "moment" : "video") +
+        "&title=" +
+        encodeURIComponent(e.target.titleText.value),
     );
     req.upload.onprogress = (e) => P(Math.round((100 * e.loaded) / e.total));
     req.setRequestHeader("Content-Type", f.type);
@@ -481,7 +488,7 @@ export function Hub({
               joinGame={joinGame}
             />
           )}
-          {tab === 12 && <Live u={u} />}
+
           {tab === 10 && (
             <>
               <h2>커뮤니티</h2>
@@ -489,9 +496,9 @@ export function Hub({
               {stream("post")}
             </>
           )}
-          {(tab === 11 || tab === 13) && (
+          {(tab === 11 || tab === 12) && (
             <>
-              <h2>{tab === 11 ? "Cararenato TUBE" : "Cararenato Music"}</h2>
+              <h2>{tab === 11 ? "Cararenato TUBE" : "모먼트"}</h2>
               <p>
                 직접 제작하거나 이용 권한이 있는 파일만 업로드하세요. 최대 25 MB
               </p>
@@ -500,16 +507,12 @@ export function Hub({
                 <input
                   type="file"
                   name="file"
-                  accept={
-                    tab === 11
-                      ? "video/mp4,video/webm"
-                      : "audio/mpeg,audio/wav,audio/ogg,audio/mp4"
-                  }
+                  accept="video/mp4,video/webm"
                   required
                 />
                 <button disabled={busy}>{busy ? prog + "%" : "업로드"}</button>
               </form>
-              {stream(tab === 11 ? "video" : "music")}
+              {stream(tab === 11 ? "video" : "moment")}
             </>
           )}
           {tab === 15 && <Wallet vip u={u} refresh={refresh} />}
