@@ -7,7 +7,10 @@
 #include <math.h>
 #include <stdio.h>
 #include <wchar.h>
-#ifdef STUDIO
+#if defined(ONLINE)
+#define TITLE L"Cararenato"
+int edit=0;
+#elif defined(STUDIO)
 #define TITLE L"Cararenato Studio"
 int edit=1;
 #else
@@ -102,25 +105,25 @@ if(k>='1'&&k<='6')preset(k-'1');if(k==VK_ESCAPE)DestroyWindow(wnd);if(k=='O'&&ke
 if(k=='R')reset();break;
 case WM_DESTROY:PostQuitMessage(0);return 0;}return DefWindowProc(wnd,msg,k,l);}
 void reg(LPCWSTR path,LPCWSTR name,LPCWSTR value){HKEY key;if(!RegCreateKeyW(HKEY_CURRENT_USER,path,&key)){RegSetValueExW(key,name,0,REG_SZ,(BYTE*)value,(wcslen(value)+1)*2);RegCloseKey(key);}}
-#ifdef STUDIO
+#if defined(STUDIO) || defined(ONLINE)
 #include "studio/host.h"
 #endif
 int WINAPI WinMain(HINSTANCE inst,HINSTANCE prev,LPSTR cmd,int show){
  WCHAR src[MAX_PATH],shortcut[MAX_PATH],args[1024];GetModuleFileNameW(NULL,src,MAX_PATH);SHGetFolderPathW(NULL,CSIDL_LOCAL_APPDATA,NULL,0,dir);wcscat(dir,L"\\Cararenato");CreateDirectoryW(dir,NULL);swprintf(dest,MAX_PATH,L"%ls\\%ls.exe",dir,TITLE);swprintf(autosave,MAX_PATH,L"%ls\\autosave.cworld",dir);
 SHGetFolderPathW(NULL,CSIDL_PROGRAMS,NULL,0,shortcut);wcscat(shortcut,L"\\" TITLE L".lnk");
 if(!strcmp(cmd,"/remove")){
-#ifndef STUDIO
+#if !defined(STUDIO) && !defined(ONLINE)
 RegDeleteTreeW(HKEY_CURRENT_USER,L"Software\\Classes\\cararenato");
 #endif
 DeleteFileW(shortcut);RegDeleteTreeW(HKEY_CURRENT_USER,L"Software\\Microsoft\\Windows\\CurrentVersion\\Uninstall\\" TITLE);MessageBoxW(NULL,dir,L"Remove remaining app files manually. Projects kept.",MB_OK);return 0;}
-int choice=_wcsicmp(src,dest)?MessageBoxW(NULL,L"Install for this user and create a Start menu shortcut? No runs portable.",TITLE,MB_YESNOCANCEL|MB_ICONQUESTION):IDNO;if(choice==IDCANCEL)return 0;if(choice==IDYES){
+int choice=_wcsicmp(src,dest)?MessageBoxW(NULL,L"시작 메뉴에 설치하시겠습니까? 아니요를 선택하면 설치 없이 실행됩니다.",TITLE,MB_YESNOCANCEL|MB_ICONQUESTION):IDNO;if(choice==IDCANCEL)return 0;if(choice==IDYES){
 if(!CopyFileW(src,dest,FALSE)){MessageBoxW(NULL,L"Close the installed copy and retry.",TITLE,MB_OK);return 1;}
-#ifndef STUDIO
+#if !defined(STUDIO) && !defined(ONLINE)
 reg(L"Software\\Classes\\cararenato",NULL,L"URL:Cararenato");reg(L"Software\\Classes\\cararenato",L"URL Protocol",L"");swprintf(args,1024,L"\"%ls\" \"%%1\"",dest);reg(L"Software\\Classes\\cararenato\\shell\\open\\command",NULL,args);
 #endif
 CoInitialize(NULL);IShellLinkW *link;IPersistFile *f;if(SUCCEEDED(CoCreateInstance(&CLSID_ShellLink,NULL,CLSCTX_INPROC_SERVER,&IID_IShellLinkW,(void**)&link))){link->lpVtbl->SetPath(link,dest);if(SUCCEEDED(link->lpVtbl->QueryInterface(link,&IID_IPersistFile,(void**)&f))){f->lpVtbl->Save(f,shortcut,TRUE);f->lpVtbl->Release(f);}link->lpVtbl->Release(link);}CoUninitialize();
 swprintf(args,1024,L"\"%ls\" /remove",dest);reg(L"Software\\Microsoft\\Windows\\CurrentVersion\\Uninstall\\" TITLE,L"DisplayName",TITLE);reg(L"Software\\Microsoft\\Windows\\CurrentVersion\\Uninstall\\" TITLE,L"UninstallString",args);ShellExecuteW(NULL,L"open",dest,NULL,NULL,SW_SHOW);return 0;}
-#ifdef STUDIO
+#if defined(STUDIO) || defined(ONLINE)
 return studioMain(inst);
 #endif
 preset(0);

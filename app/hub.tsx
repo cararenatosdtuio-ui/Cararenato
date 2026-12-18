@@ -9,7 +9,31 @@ export function Downloads() {
       <h2>
         <Download />앱 다운로드
       </h2>
-      {["Player", "Studio", "Android-3D", "Android"].map((app, i) => (
+      <a className="onlineDownload" href="/Cararenato-Windows.exe" download>
+        <i>
+          <Monitor />
+        </i>
+        <span>
+          Cararenato · Windows<small>온라인 앱 · Windows 10/11 64비트</small>
+        </span>
+        <Download />
+      </a>
+      <a className="onlineDownload" href="/Cararenato-Mobile.apk" download>
+        <i>
+          <Smartphone />
+        </i>
+        <span>
+          Cararenato · Android
+          <small>온라인 앱 + 오프라인 게임 · Android 8 이상</small>
+        </span>
+        <Download />
+      </a>
+      <small>
+        기존 Cararenato 계정으로 로그인하세요. Windows 앱에는 Microsoft Edge
+        WebView2 Runtime이 필요합니다.
+      </small>
+      <strong>제작 도구와 오프라인 플레이어</strong>
+      {["Studio", "Player", "Android-3D", "Android"].map((app, i) => (
         <a
           key={app}
           download
@@ -23,7 +47,9 @@ export function Downloads() {
                 ? i === 2
                   ? "3D 테스트판 · Android 8 이상 · 별도 설치"
                   : "기존 버전 · Android 8 이상"
-                : "Windows 10 및 11 · 64비트 EXE"}
+                : i === 0
+                  ? "3D 게임 제작 · Windows 64비트"
+                  : "오프라인 게임 · Windows 64비트"}
             </small>
           </span>
           <Download />
@@ -41,7 +67,14 @@ export function Downloads() {
           선택하고 축을 드래그하세요. F5 테스트 · Esc 종료 · Ctrl+S 프로젝트
           저장 · Ctrl+O 열기 · Ctrl+Z/Y 실행 취소 및 다시 실행
         </p>
-        <p>iPhone과 iPad에서는 Safari의 홈 화면에 추가를 이용하세요.</p>
+        <p>
+          Android 앱 아이콘을 길게 누르면 친구·메시지·라이브 바로가기를 사용할
+          수 있습니다. 기기에 따라 표시 항목이 다릅니다.
+        </p>
+        <p>
+          iPhone과 iPad에서는 Safari에서 이 사이트를 열고 공유 → 홈 화면에
+          추가를 선택하세요.
+        </p>
       </details>
       <small>Windows 미서명 · Android 테스트 서명 · 실기기 검증 전</small>
       <a href="/SHA256SUMS.txt" download>

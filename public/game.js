@@ -38,7 +38,49 @@ window.startGame = (host, id, color, map, win, online, options = {}) => {
     keys[e.code] = e.type === "keydown";
     if (e.code === "Space") e.preventDefault();
   }
+  const stick = avatar
+    ? null
+    : host.parentElement.querySelector("[data-stick]");
+  const touches = new Map();
+  let vx = 0,
+    vz = 0,
+    stickId = null,
+    pinch = 0;
+  function resetStick() {
+    vx = vz = 0;
+    stickId = null;
+    if (stick) stick.firstElementChild.style.transform = "";
+  }
+  if (stick) {
+    const update = (e) => {
+      if (e.pointerId !== stickId) return;
+      const r = stick.getBoundingClientRect(),
+        dx = e.clientX - r.left - r.width / 2,
+        dz = e.clientY - r.top - r.height / 2;
+      const max = r.width * 0.35,
+        l = Math.hypot(dx, dz),
+        m = Math.max(l, max);
+      vx = l < max * 0.13 ? 0 : dx / m;
+      vz = l < max * 0.13 ? 0 : dz / m;
+      stick.firstElementChild.style.transform =
+        "translate(" + vx * max + "px," + vz * max + "px)";
+    };
+    stick.onpointerdown = (e) => {
+      if (stickId !== null) return;
+      stickId = e.pointerId;
+      stick.setPointerCapture(stickId);
+      update(e);
+    };
+    stick.onpointermove = update;
+    stick.onlostpointercapture = (e) => {
+      if (e.pointerId === stickId) resetStick();
+    };
+  }
   function clear() {
+    resetStick();
+    touches.clear();
+    drag = null;
+    pinch = 0;
     keys = {};
   }
   window.addEventListener("keydown", key);
@@ -54,12 +96,36 @@ window.startGame = (host, id, color, map, win, online, options = {}) => {
   canvas.oncontextmenu = (e) => e.preventDefault();
   canvas.onpointerdown = (e) => {
     if (avatar || e.button === 2 || e.pointerType !== "mouse") {
+      if (e.pointerType === "touch") {
+        touches.set(e.pointerId, [e.clientX, e.clientY]);
+        if (touches.size === 2) {
+          let [a, b] = touches.values();
+          pinch = Math.hypot(a[0] - b[0], a[1] - b[1]);
+        }
+      }
       drag = [e.clientX, e.clientY];
       canvas.setPointerCapture(e.pointerId);
     }
   };
-  canvas.onlostpointercapture = () => (drag = null);
+  canvas.onlostpointercapture = (e) => {
+    touches.delete(e.pointerId);
+    drag = touches.values().next().value || null;
+    pinch = 0;
+  };
+  function zoom(delta) {
+    dist = Math.max(avatar ? 3 : 0, Math.min(avatar ? 6 : 14, dist + delta));
+  }
   canvas.onpointermove = (e) => {
+    if (touches.has(e.pointerId)) {
+      touches.set(e.pointerId, [e.clientX, e.clientY]);
+      if (touches.size >= 2) {
+        const [a, b] = touches.values(),
+          next = Math.hypot(a[0] - b[0], a[1] - b[1]);
+        if (pinch) zoom((pinch - next) * 0.025);
+        pinch = next;
+        return;
+      }
+    }
     if (drag) {
       yaw -= (e.clientX - drag[0]) * 0.006;
       pitch = Math.max(
@@ -71,10 +137,7 @@ window.startGame = (host, id, color, map, win, online, options = {}) => {
   };
   canvas.onwheel = (e) => {
     e.preventDefault();
-    dist = Math.max(
-      avatar ? 3 : 0,
-      Math.min(avatar ? 6 : 14, dist + e.deltaY * 0.006),
-    );
+    zoom(e.deltaY * 0.006);
   };
   let p = a.position,
     observer = new ResizeObserver(() => {
@@ -160,8 +223,11 @@ window.startGame = (host, id, color, map, win, online, options = {}) => {
       other.animate(t, dt, moving, other.position.y > 0.1);
       other.position.lerp(other.goal, Math.min(1, dt * 5));
     }
-    let x = +!!(keys.KeyD || keys.ArrowRight) - !!(keys.KeyA || keys.ArrowLeft),
-      z = +!!(keys.KeyS || keys.ArrowDown) - !!(keys.KeyW || keys.ArrowUp),
+    let x =
+        vx +
+        +!!(keys.KeyD || keys.ArrowRight) -
+        !!(keys.KeyA || keys.ArrowLeft),
+      z = vz + +!!(keys.KeyS || keys.ArrowDown) - !!(keys.KeyW || keys.ArrowUp),
       speed = Math.hypot(x, z);
     const pad = navigator.getGamepads?.()?.[0];
     if (pad && !avatar) {
@@ -175,8 +241,8 @@ window.startGame = (host, id, color, map, win, online, options = {}) => {
     }
     if (speed) {
       let r = Math.atan2(x, z) + yaw;
-      p.x += Math.sin(r) * dt * 7;
-      p.z += Math.cos(r) * dt * 7;
+      p.x += Math.sin(r) * dt * 7 * Math.min(1, speed * 1.4);
+      p.z += Math.cos(r) * dt * 7 * Math.min(1, speed * 1.4);
       a.rotation.y = r + Math.PI;
     }
     if (!avatar && keys.Space && ground) {
@@ -244,6 +310,12 @@ window.startGame = (host, id, color, map, win, online, options = {}) => {
   requestAnimationFrame(frame);
   const stop = () => {
     active = false;
+    if (stick)
+      stick.onpointermove =
+        stick.onpointerdown =
+        stick.onlostpointercapture =
+          null;
+    clear();
     clearInterval(timer);
     observer.disconnect();
     window.removeEventListener("keydown", key);

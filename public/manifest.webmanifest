@@ -1,1 +1,69 @@
-{"name":"Cararenato","short_name":"Cararenato","start_url":"/","display":"standalone","background_color":"#101115","theme_color":"#101115","icons":[{"src":"/icon.png","sizes":"512x512","type":"image/png"},{"src":"/small.png","sizes":"192x192","type":"image/png"}]}
+{
+  "name": "Cararenato",
+  "short_name": "Cararenato",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#101115",
+  "theme_color": "#101115",
+  "icons": [
+    {
+      "src": "/icon.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    },
+    {
+      "src": "/small.png",
+      "sizes": "192x192",
+      "type": "image/png"
+    }
+  ],
+  "id": "/",
+  "scope": "/",
+  "lang": "ko",
+  "shortcuts": [
+    {
+      "name": "친구",
+      "url": "/#friends",
+      "icons": [
+        {
+          "src": "/small.png",
+          "sizes": "192x192",
+          "type": "image/png"
+        }
+      ]
+    },
+    {
+      "name": "메시지",
+      "url": "/#messages",
+      "icons": [
+        {
+          "src": "/small.png",
+          "sizes": "192x192",
+          "type": "image/png"
+        }
+      ]
+    },
+    {
+      "name": "라이브",
+      "url": "/#live",
+      "icons": [
+        {
+          "src": "/small.png",
+          "sizes": "192x192",
+          "type": "image/png"
+        }
+      ]
+    },
+    {
+      "name": "게임",
+      "url": "/#games",
+      "icons": [
+        {
+          "src": "/small.png",
+          "sizes": "192x192",
+          "type": "image/png"
+        }
+      ]
+    }
+  ]
+}

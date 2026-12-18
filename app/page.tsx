@@ -340,6 +340,43 @@ export default function Page() {
   const [drawer, D] = useState(false),
     [finding, H] = useState(false);
   const search = useRef<HTMLInputElement>(null);
+  const [app, setApp] = useState("");
+  useEffect(() => {
+    const android = navigator.userAgent.includes("CararenatoAndroid/");
+    const desktop =
+      new URLSearchParams(location.search).get("app") === "windows" ||
+      sessionStorage.getItem("cararenato.windows") === "1";
+    if (desktop) sessionStorage.setItem("cararenato.windows", "1");
+    setApp(
+      android
+        ? "android"
+        : desktop
+          ? "windows"
+          : matchMedia("(display-mode: standalone)").matches ||
+              (navigator as any).standalone
+            ? "standalone"
+            : "",
+    );
+  }, []);
+  useEffect(() => {
+    if (app !== "android") return;
+    (window as any).caraBack = () => {
+      if (game >= 0) G(-1);
+      else if (modal) M(false);
+      else if (pick >= 0) K(-1);
+      else if (drawer) D(false);
+      else if (finding || q) {
+        H(false);
+        Q("");
+        search.current?.blur();
+      } else if (tab !== 0) go(0);
+      else return false;
+      return true;
+    };
+    return () => {
+      delete (window as any).caraBack;
+    };
+  }, [app, tab, game, modal, pick, drawer, finding, q]);
 
   useEffect(() => {
     const shortcut = (e: KeyboardEvent) => {
@@ -388,6 +425,7 @@ export default function Page() {
     queue = useRef(Promise.resolve()),
     changed = useRef(false);
   useEffect(() => {
+    if (location.hash === "#games") T(1);
     if (location.hash === "#live") T(12);
     if (location.hash === "#community") T(10);
     if (location.hash === "#friends") T(7);
@@ -447,6 +485,7 @@ export default function Page() {
   function go(n: number) {
     const hash = (
       {
+        1: "games",
         4: "avatar",
         5: "downloads",
         7: "friends",
@@ -691,7 +730,7 @@ export default function Page() {
         </div>
       </header>
       <footer>
-        {[0, 1, 4, 6, -1].map((i) => {
+        {(app ? [0, 1, 7, 8, -1] : [0, 1, 4, 6, -1]).map((i) => {
           const Icon = i < 0 ? Menu : icons[i];
           return (
             <button
@@ -772,6 +811,24 @@ export default function Page() {
         {home && (
           <>
             <h1>홈</h1>
+            {app && (
+              <div className="appShortcuts">
+                <button onClick={() => go(4)}>
+                  <Shirt size={17} /> 아바타
+                </button>
+                <button onClick={() => go(12)}>
+                  <Radio size={17} /> 라이브
+                </button>
+                <button onClick={() => go(9)}>
+                  <Flag size={17} /> 그룹
+                </button>
+                {app === "android" && (
+                  <a href="cararenato-offline://play">
+                    <Play size={17} /> 오프라인 게임
+                  </a>
+                )}
+              </div>
+            )}
             <div className="title friendsTitle">
               <h2>친구{u && <span> ({friends.length})</span>}</h2>
               <button onClick={() => go(7)}>
@@ -977,29 +1034,33 @@ export default function Page() {
               {types[pick]} · {levels[pick]} · 보석 {9 + 2 * pick}개
             </small>
             <p>{descriptions[pick]}</p>
-            <a className="primary" href={"cararenato://play/" + pick}>
-              <Monitor />
-              Windows 플레이어로 열기
-            </a>
+            {!app && (
+              <a className="primary" href={"cararenato://play/" + pick}>
+                <Monitor />
+                Windows 플레이어로 열기
+              </a>
+            )}
             <button
-              className="web"
+              className={app ? "primary" : "web"}
               onClick={() => {
                 start(pick);
                 K(-1);
               }}
             >
               <Play />
-              브라우저에서 플레이
+              {app ? "플레이" : "브라우저에서 플레이"}
             </button>
-            <button
-              className="web"
-              onClick={() => {
-                K(-1);
-                M(true);
-              }}
-            >
-              앱 다운로드
-            </button>
+            {!app && (
+              <button
+                className="web"
+                onClick={() => {
+                  K(-1);
+                  M(true);
+                }}
+              >
+                앱 다운로드
+              </button>
+            )}
           </section>
         </div>
       )}
@@ -1047,11 +1108,10 @@ export default function Page() {
             WASD 이동　·　Space 점프　·　우클릭 회전　·　휠 확대
           </div>
           <div className="pad">
-            {["KeyW", "KeyA", "KeyS", "KeyD", "Space"].map((k, i) => (
-              <button key={k} data-key={k}>
-                {["▲", "◀", "▼", "▶", "점프"][i]}
-              </button>
-            ))}
+            <div className="stick" data-stick="" aria-label="이동 조이스틱">
+              <i />
+            </div>
+            <button data-key="Space">점프</button>
           </div>
           {(err || score === total) && (
             <div className="overlay">

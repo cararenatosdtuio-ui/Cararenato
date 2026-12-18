@@ -61,9 +61,30 @@
     <div id="host"></div>
     <button onclick="location.reload()">종료</button><b></b>
     <footer>
-      <button data-key="KeyW">▲</button><br /><button data-key="KeyA">◀</button
-      ><button data-key="KeyS">▼</button><button data-key="KeyD">▶</button
-      ><button id="j" data-key="Space">점프</button>
+      <div
+        data-stick
+        style="
+          display: grid;
+          place-items: center;
+          width: 116px;
+          height: 116px;
+          background: #141c3299;
+          touch-action: none;
+          border-radius: 50%;
+          border: 1px solid #ffffff70;
+        "
+      >
+        <i
+          style="
+            width: 47px;
+            height: 47px;
+            background: #fff;
+            border-radius: 50%;
+            pointer-events: none;
+          "
+        ></i>
+      </div>
+      <button id="j" data-key="Space">점프</button>
     </footer>
   </section>
   <script type="module">

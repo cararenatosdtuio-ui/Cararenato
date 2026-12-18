@@ -47,6 +47,15 @@ function Viewer({ id, seq }: { id: string; seq: number }) {
   );
 }
 export default function Live({ u }: any) {
+  const [mobile, setMobile] = useState(false);
+  useEffect(
+    () =>
+      setMobile(
+        /Android|iPhone|iPad|iPod/i.test(navigator.userAgent) ||
+          (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1),
+      ),
+    [],
+  );
   const [list, rooms] = useState<any[]>([]),
     [id, select] = useState(""),
     [data, info] = useState<any>(null),
@@ -262,36 +271,43 @@ export default function Live({ u }: any) {
       {error && <p role="status">{error}</p>}
       {!id && !preview && (
         <>
-          <div className="liveBox">
-            <strong>내 방송 준비</strong>
-            <div className="bar">
-              <input
-                placeholder="방송 제목"
-                maxLength={70}
-                value={title}
-                onChange={(e) => name(e.target.value)}
-              />
-              <select
-                aria-label="영상 소스"
-                value={source}
-                onChange={(e) => choose(e.target.value)}
-              >
-                <option value="screen">화면 공유</option>
-                <option value="camera">카메라</option>
-              </select>
-              <button
-                className="air"
-                disabled={busy || !title.trim()}
-                onClick={prepare}
-              >
-                미리보기
-              </button>
-            </div>
+          {mobile ? (
             <small>
-              PC 브라우저에서 공유할 화면을 선택하세요. 방송 시작 전까지 본인만
-              볼 수 있습니다. 마이크는 기본으로 꺼져 있습니다.
+              방송을 선택해 시청하고 채팅에 참여하세요. 방송 송출은 PC에서
+              지원합니다.
             </small>
-          </div>
+          ) : (
+            <div className="liveBox">
+              <strong>내 방송 준비</strong>
+              <div className="bar">
+                <input
+                  placeholder="방송 제목"
+                  maxLength={70}
+                  value={title}
+                  onChange={(e) => name(e.target.value)}
+                />
+                <select
+                  aria-label="영상 소스"
+                  value={source}
+                  onChange={(e) => choose(e.target.value)}
+                >
+                  <option value="screen">화면 공유</option>
+                  <option value="camera">카메라</option>
+                </select>
+                <button
+                  className="air"
+                  disabled={busy || !title.trim()}
+                  onClick={prepare}
+                >
+                  미리보기
+                </button>
+              </div>
+              <small>
+                PC 브라우저에서 공유할 화면을 선택하세요. 방송 시작 전까지
+                본인만 볼 수 있습니다. 마이크는 기본으로 꺼져 있습니다.
+              </small>
+            </div>
+          )}
           <h3>방송 중 · {list.length}</h3>
           <div className="cardsLive">
             {list.map((a) => (
