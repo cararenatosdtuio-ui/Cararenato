@@ -18,7 +18,7 @@ export async function POST(r:Request){
  batch.unshift(sql(`INSERT INTO playtime SELECT ?,?,?,? WHERE EXISTS(SELECT 1 FROM presence WHERE uid=? AND ts=?) ON CONFLICT(uid,room) DO UPDATE SET ms=CASE WHEN day<>excluded.day THEN excluded.ms ELSE min(10800000,ms+excluded.ms) END,day=excluded.day`,id,room,day,elapsed,id,prev.ts))
  batch.unshift(sql(`UPDATE members SET canto=canto+1 WHERE id=? AND EXISTS (SELECT 1 FROM presence WHERE uid=? AND ts=?) AND EXISTS (SELECT 1 FROM playtime WHERE uid=? AND room=? AND day=? AND ms<10800000 AND CAST((ms+?)/600000 AS INTEGER)>CAST(ms/600000 AS INTEGER))`,id,id,prev.ts,id,room,day,elapsed))
  }
- batch.push(sql('SELECT p.uid,m.nick,p.x,p.y,p.z,f.data AS profile FROM presence p JOIN members m ON p.uid=m.id LEFT JOIN profiles f ON f.uid=p.uid WHERE p.uid<>? AND p.room=? AND ts>? AND m.blocked=0 ORDER BY ts DESC LIMIT 15',id,room,now-6000))
+ batch.push(sql('SELECT p.uid,m.nick,p.x,p.y,p.z,f.data AS profile FROM presence p JOIN members m ON p.uid=m.id LEFT JOIN profiles f ON f.uid=p.uid WHERE p.uid<>? AND p.room=? AND ts>? AND m.blocked=0 AND NOT EXISTS(SELECT 1 FROM edges WHERE kind=\'block\' AND ((uid=? AND other=p.uid) OR (uid=p.uid AND other=?))) ORDER BY ts DESC LIMIT 15',id,room,now-6000,id,id))
  const results=await db().batch(batch)
  return reply(results[results.length-1].results.map(({profile,...row}:any)=>{
   let data

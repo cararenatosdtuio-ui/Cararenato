@@ -319,6 +319,11 @@ function Head() {
   );
 }
 export default function Page() {
+  const [contact, setContact] = useState("");
+  function openChat(id: string) {
+    setContact(id);
+    go(8);
+  }
   const [tab, T] = useState(0),
     [q, Q] = useState(""),
     [compact, collapse] = useState(false),
@@ -369,9 +374,12 @@ export default function Page() {
   }
   useEffect(() => {
     refresh();
-    const t = setInterval(() => {
-      if (!document.hidden && [7, 8, 10, 17].includes(tab)) refresh();
-    }, 15000);
+    const t = setInterval(
+      () => {
+        if (!document.hidden && [0, 7, 8, 9, 10, 17].includes(tab)) refresh();
+      },
+      tab === 0 ? 12000 : 6000,
+    );
     return () => clearInterval(t);
   }, [tab]);
   const host = useRef<HTMLDivElement>(null),
@@ -380,6 +388,11 @@ export default function Page() {
     queue = useRef(Promise.resolve()),
     changed = useRef(false);
   useEffect(() => {
+    if (location.hash === "#live") T(12);
+    if (location.hash === "#community") T(10);
+    if (location.hash === "#friends") T(7);
+    if (location.hash === "#messages") T(8);
+    if (location.hash === "#groups") T(9);
     if (location.hash === "#avatar") T(4);
     if (location.hash === "#login") T(16);
     if (location.hash === "#admin") T(18);
@@ -432,6 +445,19 @@ export default function Page() {
     }
   }
   function go(n: number) {
+    const hash = (
+      {
+        4: "avatar",
+        5: "downloads",
+        7: "friends",
+        8: "messages",
+        9: "groups",
+        10: "community",
+        12: "live",
+        18: "admin",
+      } as Record<number, string>
+    )[n];
+    history.replaceState(null, "", hash ? "/#" + hash : "/");
     H(false);
     D(false);
     T(n);
@@ -784,7 +810,7 @@ export default function Page() {
                   <button
                     className="buddy"
                     key={m.id}
-                    onClick={() => go(8)}
+                    onClick={() => openChat(m.id)}
                     title={m.nick}
                   >
                     <i>{m.nick.slice(0, 1)}</i>
@@ -904,6 +930,9 @@ export default function Page() {
             go={go}
             save={save}
             playMap={playMap}
+            initial={contact}
+            openChat={openChat}
+            joinGame={start}
           />
         )}
         {(home || tab === 1) &&

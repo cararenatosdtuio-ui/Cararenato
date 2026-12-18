@@ -9,9 +9,21 @@ export async function GET(r:Request){
  let u=await session(r)
  if(!u)return reply(null)
  if(u){await daily(u.id);u=await session(r)}
- const people=await sql("SELECT m.id,m.username,m.nick,EXISTS(SELECT 1 FROM edges WHERE uid=? AND other=m.id AND kind='friend') sent, EXISTS(SELECT 1 FROM edges WHERE other=? AND uid=m.id AND kind='friend') received,EXISTS(SELECT 1 FROM edges WHERE uid=? AND other=m.id AND kind='follow') following FROM members m WHERE m.id<>? AND blocked=0 ORDER BY username LIMIT 100",u.id,u.id,u.id,u.id).all()
- const feed=await sql("SELECT e.id,e.uid,e.kind,e.body,e.ts,e.target,m.nick FROM entries e JOIN members m ON e.uid=m.id WHERE m.blocked=0 AND (kind IN ('post','video','music','group','world') OR (kind='dm' AND (uid=? OR target=?)) OR (kind='test' AND uid=?) OR (kind='audit' AND ?=1)) ORDER BY ts DESC LIMIT 100",u.id,u.id,u.id,admin(u)?1:0).all()
- delete u.hash;return reply({...u,admin:admin(u),people:people.results,feed:feed.results})
+ const now=Date.now()
+ const people=await sql(`SELECT m.id,m.username,m.nick,
+ EXISTS(SELECT 1 FROM edges WHERE uid=?1 AND other=m.id AND kind='friend') sent,
+ EXISTS(SELECT 1 FROM edges WHERE other=?1 AND uid=m.id AND kind='friend') received,
+ EXISTS(SELECT 1 FROM edges WHERE uid=?1 AND other=m.id AND kind='follow') following,
+ EXISTS(SELECT 1 FROM edges WHERE uid=?1 AND other=m.id AND kind='block') muted,
+ (SELECT room FROM presence WHERE uid=m.id AND ts>?2) room
+ FROM members m WHERE m.id<>?1 AND m.blocked=0 AND NOT EXISTS(SELECT 1 FROM edges WHERE uid=m.id AND other=?1 AND kind='block')
+ ORDER BY received DESC,sent DESC,username LIMIT 500`,u.id,now-6500).all()
+ const feed=await sql(`SELECT e.id,e.uid,e.kind,e.body,e.ts,e.target,m.nick FROM entries e JOIN members m ON e.uid=m.id WHERE m.blocked=0 AND
+ (e.kind IN ('post','video','music','group','world') OR (e.kind='dm' AND (e.uid=?1 OR e.target=?1)) OR (e.kind='test' AND e.uid=?1) OR (e.kind IN ('audit','report') AND ?2=1))
+ AND NOT EXISTS(SELECT 1 FROM edges WHERE kind='block' AND ((uid=?1 AND other=m.id) OR (uid=m.id AND other=?1)))
+ ORDER BY e.ts DESC,e.rowid DESC LIMIT 100`,u.id,admin(u)?1:0).all()
+ const groups=await sql(`SELECT e.id,e.uid,e.body,m.nick,(e.uid=?1 OR EXISTS(SELECT 1 FROM edges WHERE uid=?1 AND other=e.id AND kind='member')) joined FROM entries e JOIN members m ON m.id=e.uid WHERE e.kind='group' AND m.blocked=0 AND NOT EXISTS(SELECT 1 FROM edges WHERE kind='block' AND ((uid=?1 AND other=m.id) OR (uid=m.id AND other=?1))) ORDER BY joined DESC,e.ts DESC LIMIT 200`,u.id).all()
+ delete u.hash;return reply({...u,admin:admin(u),groups:groups.results,people:people.results,feed:feed.results})
 }
 export async function POST(r:Request){
  if(!same(r)||!r.headers.get('content-type')?.startsWith('application/json'))return fail('요청 출처 오류',403)
@@ -50,6 +62,25 @@ export async function POST(r:Request){
  const id=u.id,body=String(b.body||'').trim().slice(0,400),target=String(b.target||'')
  const record=(kind:string,text:string)=>sql('INSERT INTO entries VALUES(?,?,?,?,?,?)',uid(),id,kind,target,text,now)
  if(op==='logout'){await sql('DELETE FROM sessions WHERE hash=?',u.hash).run();return reply(true,200,cookie(''))}
+ const blocked=async(other:string)=>await sql("SELECT 1 FROM edges WHERE kind='block' AND ((uid=? AND other=?) OR (uid=? AND other=?))",id,other,other,id).first()
+ if(['block','unblock','report'].includes(op)&&target!==id&&await sql('SELECT 1 FROM members WHERE id=?',target).first()){
+  if(op==='block')await db().batch([sql("DELETE FROM edges WHERE kind IN ('friend','follow') AND ((uid=? AND other=?) OR (uid=? AND other=?))",id,target,target,id),sql("INSERT OR IGNORE INTO edges VALUES(?,?,'block')",id,target)])
+  else if(op==='unblock')await sql("DELETE FROM edges WHERE uid=? AND other=? AND kind='block'",id,target).run()
+  else if(body)await record('report',body).run()
+  else return fail('신고 사유를 입력하세요.')
+  return reply(true)
+ }
+ if(['join','leave','groupchat','groupread'].includes(op)){
+  const g=await sql("SELECT e.uid FROM entries e JOIN members m ON m.id=e.uid WHERE e.id=? AND e.kind='group' AND m.blocked=0",target).first<any>()
+  if(!g||await blocked(g.uid))return fail('그룹에 접근할 수 없습니다.',403)
+  if(op==='join')await sql("INSERT OR IGNORE INTO edges VALUES(?,?,'member')",id,target).run()
+  else if(op==='leave'&&g.uid!==id)await sql("DELETE FROM edges WHERE uid=? AND other=? AND kind='member'",id,target).run()
+  else if(g.uid!==id&&!await sql("SELECT 1 FROM edges WHERE uid=? AND other=? AND kind='member'",id,target).first())return fail('그룹에 가입해 주세요.',403)
+  else if(op==='groupchat'&&body)await record('groupchat',body).run()
+  else if(op==='groupread')return reply((await sql(`SELECT e.id,e.uid,e.body,e.ts,m.nick FROM entries e JOIN members m ON m.id=e.uid WHERE e.kind='groupchat' AND e.target=?2 AND m.blocked=0 AND NOT EXISTS(SELECT 1 FROM edges WHERE kind='block' AND ((uid=?1 AND other=m.id) OR (uid=m.id AND other=?1))) ORDER BY e.ts DESC,e.rowid DESC LIMIT 100`,id,target).all()).results.reverse())
+  else return fail('요청을 처리할 수 없습니다.')
+  return reply(true)
+ }
  if(op==='world'){
  if(!body||!/^([01]){168}$/.test(target)||target[3]!=='1'||target.split('1').length<3)return fail('유효한 Studio 프로젝트를 선택하세요.')
  if(b.update){let a=await sql("UPDATE entries SET target=?,body=?,ts=? WHERE uid=? AND kind='world' AND id=?",target,body.slice(0,50),now,id,String(b.update)).run();if(!a.meta.changes)return fail('수정 권한이 없습니다.',403)}
@@ -69,12 +100,15 @@ export async function POST(r:Request){
  if(!a.meta.changes)return fail('10 Canato가 필요합니다.')
  }else if(op==='post'&&body)await record(op,body).run()
  else if(op==='nick'&&body&&body.toLowerCase()!=='cararenato')await sql('UPDATE members SET nick=? WHERE id=?',body.slice(0,20),id).run()
- else if(['friend','follow','dm','unfriend','unfollow'].includes(op)&&target!==id&&await sql('SELECT id FROM members WHERE id=? AND blocked=0',target).first()){
- if(op==='dm'){
+ else if(['friend','follow','dm','thread','decline','unfriend','unfollow'].includes(op)&&target!==id&&await sql('SELECT id FROM members WHERE id=? AND blocked=0',target).first()){
+ if(await blocked(target))return fail('차단된 사용자입니다.',403)
+ if(op==='dm'||op==='thread'){
  const a=await sql("SELECT count(*) n FROM edges WHERE kind='friend' AND ((uid=? AND other=?) OR (uid=? AND other=?))",id,target,target,id).first<any>()
- if(a.n!==2||!body)return fail('친구에게만 메시지를 보낼 수 있습니다.')
+ if(a.n!==2||(op==='dm'&&!body))return fail('친구에게만 메시지를 보낼 수 있습니다.')
+ if(op==='thread')return reply((await sql(`SELECT e.id,e.uid,e.body,e.ts,m.nick FROM entries e JOIN members m ON m.id=e.uid WHERE e.kind='dm' AND ((e.uid=?1 AND e.target=?2) OR (e.uid=?2 AND e.target=?1)) ORDER BY e.ts DESC,e.rowid DESC LIMIT 100`,id,target).all()).results.reverse())
  await record(op,body).run()
- }else if(op==='unfriend')await sql("DELETE FROM edges WHERE kind='friend' AND ((uid=? AND other=?) OR (uid=? AND other=?))",id,target,target,id).run()
+ }else if(op==='decline')await sql("DELETE FROM edges WHERE uid=? AND other=? AND kind='friend'",target,id).run()
+ else if(op==='unfriend')await sql("DELETE FROM edges WHERE kind='friend' AND ((uid=? AND other=?) OR (uid=? AND other=?))",id,target,target,id).run()
  else if(op==='unfollow')await sql("DELETE FROM edges WHERE kind='follow' AND uid=? AND other=?",id,target).run()
  else await sql('INSERT OR IGNORE INTO edges VALUES(?,?,?)',id,target,op).run()
  }else if(op==='suspend'&&admin(u)&&target!==id){

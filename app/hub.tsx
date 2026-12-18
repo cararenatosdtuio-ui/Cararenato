@@ -1,4 +1,6 @@
 "use client";
+import Live from "./live";
+import { Social } from "./social";
 import { useState, useEffect, useRef } from "react";
 import { Download, Monitor, Smartphone } from "lucide-react";
 export function Downloads() {
@@ -99,7 +101,18 @@ export function Viewer({
     />
   );
 }
-export function Hub({ tab, look, u, refresh, go, save, playMap }: any) {
+export function Hub({
+  tab,
+  look,
+  u,
+  refresh,
+  go,
+  save,
+  playMap,
+  initial,
+  openChat,
+  joinGame,
+}: any) {
   const [register, R] = useState(false),
     [changing, setChanging] = useState(false),
     [msg, M] = useState(""),
@@ -126,7 +139,19 @@ export function Hub({ tab, look, u, refresh, go, save, playMap }: any) {
           setChanging(true);
           return;
         }
-        if (result.admin) {
+        const destination = (
+          {
+            7: "friends",
+            8: "messages",
+            9: "groups",
+            10: "community",
+            12: "live",
+          } as Record<number, string>
+        )[tab];
+        if (op !== "logout" && destination) {
+          history.replaceState(null, "", "/#" + destination);
+          location.reload();
+        } else if (result.admin) {
           location.hash = "admin";
           location.reload();
         } else {
@@ -261,17 +286,6 @@ export function Hub({ tab, look, u, refresh, go, save, playMap }: any) {
           <button onClick={() => go(16)}>로그인 후 게시</button>
         )}
         <Downloads />
-      </section>
-    );
-  if (tab === 12)
-    return (
-      <section className="hub">
-        <h2>라이브</h2>
-        <p>
-          현재 방송 송출 서버가 연결되지 않았습니다. OBS 스트림 키는 아직
-          발급되지 않습니다.
-        </p>
-        <button onClick={() => go(11)}>동영상 보기</button>
       </section>
     );
   if (tab === 15)
@@ -425,90 +439,18 @@ export function Hub({ tab, look, u, refresh, go, save, playMap }: any) {
               ))}
             </>
           )}
-          {(tab === 7 || tab === 8 || tab === 17) && (
-            <>
-              <h2>
-                {tab === 7
-                  ? "친구 찾기"
-                  : tab === 8
-                    ? "친구 메시지"
-                    : "알림 · 친구 요청"}
-              </h2>
-              {!u.people.some((m: any) =>
-                tab === 8
-                  ? m.sent && m.received
-                  : tab === 17
-                    ? m.received && !m.sent
-                    : true,
-              ) && <p>아직 표시할 항목이 없습니다.</p>}
-              {u.people
-                .filter((m: any) =>
-                  tab === 8
-                    ? m.sent && m.received
-                    : tab === 17
-                      ? m.received && !m.sent
-                      : true,
-                )
-                .map((m: any) => (
-                  <div key={m.id} className="row">
-                    <h3>
-                      {m.nick} @{m.username}
-                    </h3>
-                    {tab === 8 ? (
-                      <>
-                        {u.feed
-                          .filter(
-                            (x: any) =>
-                              x.kind === "dm" &&
-                              (x.uid === m.id || x.target === m.id),
-                          )
-                          .reverse()
-                          .map((x: any) => (
-                            <p key={x.id}>
-                              {x.nick} · {x.body}
-                            </p>
-                          ))}
-                        {form("dm", "메시지", "전송", m.id)}
-                      </>
-                    ) : (
-                      <div className="filters">
-                        <button
-                          onClick={() =>
-                            send(m.sent ? "unfriend" : "friend", {
-                              target: m.id,
-                            })
-                          }
-                        >
-                          {m.sent
-                            ? m.received
-                              ? "친구 삭제"
-                              : "요청 취소"
-                            : m.received
-                              ? "수락"
-                              : "친구 추가"}
-                        </button>
-                        <button
-                          onClick={() =>
-                            send(m.following ? "unfollow" : "follow", {
-                              target: m.id,
-                            })
-                          }
-                        >
-                          {m.following ? "팔로우 취소" : "팔로우"}
-                        </button>
-                      </div>
-                    )}
-                  </div>
-                ))}
-            </>
+          {[7, 8, 9, 17].includes(tab) && (
+            <Social
+              u={u}
+              go={go}
+              refresh={refresh}
+              tab={tab}
+              initial={initial}
+              openChat={openChat}
+              joinGame={joinGame}
+            />
           )}
-          {tab === 9 && (
-            <>
-              <h2>그룹</h2>
-              {form("group", "그룹 이름", "생성 · 10 Canato")}
-              {stream("group")}
-            </>
-          )}
+          {tab === 12 && <Live u={u} />}
           {tab === 10 && (
             <>
               <h2>커뮤니티</h2>
@@ -595,6 +537,16 @@ export function Hub({ tab, look, u, refresh, go, save, playMap }: any) {
                     {m.username} 계정 정지
                   </button>
                 ))}
+                {u.feed
+                  .filter((x: any) => x.kind === "report")
+                  .map((x: any) => (
+                    <p key={x.id}>
+                      신고 · {x.nick} →{" "}
+                      {u.people.find((m: any) => m.id === x.target)?.username ||
+                        x.target}{" "}
+                      · {x.body}
+                    </p>
+                  ))}
                 {stream("audit")}
               </>
             ) : (

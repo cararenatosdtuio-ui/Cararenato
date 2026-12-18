@@ -1596,3 +1596,193 @@ article {
     padding-bottom: 10px;
   }
 }
+.network,
+.broadcast {
+  width: 100%;
+  display: grid;
+  gap: 18px;
+  min-width: 0;
+}
+.network h2,
+.broadcast h2 {
+  margin: 0;
+}
+.splitChat,
+.stage {
+  display: grid;
+  gap: 14px;
+  grid-template-columns: minmax(200px, 31%) minmax(0, 1fr);
+}
+.stage {
+  grid-template-columns: minmax(0, 1fr) minmax(260px, 32%);
+}
+.whoSearch,
+.person,
+.actions,
+.broadcast .bar {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  flex-wrap: wrap;
+}
+.whoSearch {
+  background: #16171b;
+  border-radius: 12px;
+  padding-left: 16px;
+  margin-bottom: 12px;
+  color: #949faa;
+}
+.hub .whoSearch input {
+  border: none;
+  background: transparent;
+}
+.person {
+  padding: 15px 0;
+  border-bottom: 1px solid #383940;
+}
+.person i {
+  font-style: normal;
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  background: #46485e;
+  border-radius: 50%;
+  font-size: 19px;
+}
+.network small,
+.broadcast small {
+  display: block;
+  font-size: 12px;
+  color: #b8bac6;
+  margin: 4px 0;
+}
+.network .actions {
+  margin-left: auto;
+  gap: 6px;
+}
+.hub .actions button,
+.hub .peer,
+.hub .thread button {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 13px;
+}
+.hub button.peer {
+  width: 100%;
+  justify-content: flex-start;
+  margin-bottom: 6px;
+  text-align: left;
+  background: #25262a;
+}
+.hub button.peer.active,
+.hub .thread button {
+  background: #4759cd;
+  color: white;
+}
+.thread,
+.nothing,
+.liveBox {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 16px;
+  background: #1b1c21;
+  border: 1px solid #38393e;
+  border-radius: 16px;
+  min-width: 0;
+}
+.nothing {
+  align-items: center;
+  text-align: center;
+  padding: 38px 18px;
+}
+.bubbles {
+  height: clamp(235px, 43vh, 480px);
+  overflow: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  align-items: flex-start;
+  padding: 8px 0;
+}
+.bubbles > div {
+  max-width: 92%;
+}
+.bubbles .mine {
+  align-self: flex-end;
+  text-align: right;
+}
+.bubbles div p {
+  display: inline-block;
+  text-align: left;
+  background: #303138;
+  border-radius: 14px 14px 14px 3px;
+  padding: 10px 13px;
+  overflow-wrap: anywhere;
+}
+.bubbles .mine p {
+  background: #4254c6;
+  border-radius: 14px 14px 3px 14px;
+  color: white;
+}
+.thread form {
+  gap: 6px;
+  display: flex;
+}
+.thread input {
+  width: 80px;
+}
+.thread button {
+  padding: 12px;
+}
+.broadcast video {
+  width: 100%;
+  aspect-ratio: 16/9;
+  object-fit: contain;
+  background: #090a0c;
+  border-radius: 13px;
+}
+.hub .broadcast button.air {
+  background: #d93252;
+  color: white;
+}
+.hub .broadcast button {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+}
+.broadcast .bar input {
+  flex: 1;
+  min-width: 130px;
+}
+.liveBox strong,
+.network strong,
+.peer span {
+  overflow-wrap: anywhere;
+}
+.broadcast .cardsLive {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(240px, 100%), 1fr));
+  gap: 12px;
+}
+.liveBox button {
+  align-self: flex-start;
+}
+@media (max-width: 800px) {
+  .splitChat,
+  .stage {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .network .actions {
+    margin-left: 0;
+  }
+  .splitChat > div:first-child {
+    max-height: 245px;
+    overflow: auto;
+  }
+  .stage .bubbles {
+    height: 200px;
+  }
+}
