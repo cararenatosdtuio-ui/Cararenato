@@ -215,7 +215,6 @@ export function itemWorkshop(saveAs, saveItem) {
     e.target.value = "";
     if (!file) return;
     try {
-      if (file.size > 10000) throw Error();
       item = readItem(JSON.parse(await file.text()));
       idx = 0;
       face(item.layers[0].anchor === "back");

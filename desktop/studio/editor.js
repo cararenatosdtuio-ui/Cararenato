@@ -1,4 +1,5 @@
-import {studioCloud} from "./cloud.js";
+import { createAutosave } from "./autosave.mjs";
+import { studioCloud } from "./cloud.js";
 import { itemWorkshop } from "./items.js";
 import { walkways } from "../../public/world.js";
 import * as T from "../../public/three.js";
@@ -6,14 +7,7 @@ import { renderer } from "../../public/software.js";
 import { kit, character } from "../../public/rig.js";
 import { OrbitControls } from "./OrbitControls.js";
 import { TransformControls } from "./TransformControls.js";
-import {
-  repeatDeck,
-  part,
-  sizes,
-  script,
-  parse,
-  legacy,
-} from "./project.mjs";
+import { repeatDeck, part, sizes, script, parse, legacy } from "./project.mjs";
 const $ = (id) => document.getElementById(id),
   on = (id, fn) => ($(id).onclick = fn);
 const V = T.Vector3,
@@ -184,21 +178,47 @@ function select(i) {
   let list = $("list"),
     top = list.parentElement.scrollTop;
   list.replaceChildren();
-  parts.forEach((a, j) => {
-    let b = document.createElement("button");
-    if (
-      !(a.name + " " + a.type)
-        .toLowerCase()
-        .includes($("filter").value.trim().toLowerCase())
-    )
-      return;
-    b.style.setProperty("--tint",a.color);
-    b.ondblclick=focusPart;
-    b.textContent = a.name + (a.code ? "   ‹/›" : "");
-    b.classList.toggle("active", j === index);
-    b.onclick = () => select(j);
-    list.append(b);
-  });
+  const query = $("filter").value.trim().toLowerCase();
+  const matches = parts.flatMap((a, j) =>
+    (a.name + " " + a.type).toLowerCase().includes(query) ? [j] : [],
+  );
+  let page = Math.max(0, Math.floor(matches.indexOf(index) / 250));
+  function renderPage() {
+    list.replaceChildren();
+    const pageCount = Math.max(1, Math.ceil(matches.length / 250));
+    if (pageCount > 1) {
+      const row = document.createElement("div");
+      row.className = "row";
+      for (const [label, delta] of [
+        ["‹", -1],
+        ["›", 1],
+      ]) {
+        const btn = document.createElement("button");
+        btn.textContent = label;
+        btn.disabled = page + delta < 0 || page + delta >= pageCount;
+        btn.onclick = () => {
+          page += delta;
+          renderPage();
+        };
+        row.append(btn);
+      }
+      const label = document.createElement("span");
+      label.textContent = page + 1 + "/" + pageCount;
+      row.append(label);
+      list.append(row);
+    }
+    for (const j of matches.slice(page * 250, (page + 1) * 250)) {
+      const a = parts[j],
+        b = document.createElement("button");
+      b.style.setProperty("--tint", a.color);
+      b.ondblclick = focusPart;
+      b.textContent = a.name + (a.code ? "   ‹/›" : "");
+      b.classList.toggle("active", j === index);
+      b.onclick = () => select(j);
+      list.append(b);
+    }
+  }
+  renderPage();
   list.parentElement.scrollTop = top;
   $("count").textContent = parts.length + " objects";
   fields();
@@ -260,22 +280,31 @@ function fields() {
 }
 function clamp(v, key) {
   return key === "s"
-    ? Math.min(500, Math.max(0.05, v))
-    : Math.min(5000, Math.max(-5000, v));
+    ? Math.min(100000, Math.max(0.001, v))
+    : Math.min(1000000, Math.max(-1000000, v));
 }
 const storage = "cararenato.studio.v1";
+const autosave = createAutosave(storage);
+let localRevision = 0;
 function json() {
   return JSON.stringify({ version: 1, parts });
 }
 function saveLocal() {
   cloud.changed();
-  try {
-    localStorage.setItem(storage, json());
-    $("status").textContent =
-      "자동 저장됨 · " + new Date().toLocaleTimeString();
-  } catch {
-    $("status").textContent = "자동 저장 실패 · Ctrl+S로 저장하세요";
-  }
+  const rev = ++localRevision;
+  $("status").textContent = "로컬 저장 중…";
+  autosave
+    .write(json())
+    .then(() => {
+      if (rev === localRevision)
+        $("status").textContent =
+          "자동 저장됨 · " + new Date().toLocaleTimeString();
+    })
+    .catch(() => {
+      if (rev === localRevision)
+        $("status").textContent =
+          "자동 저장 실패 · Ctrl+S로 파일을 저장하세요.";
+    });
   $("undo").disabled = cursor <= 0;
   $("redo").disabled = cursor >= stack.length - 1;
 }
@@ -284,7 +313,11 @@ function commit() {
   if (state !== stack[cursor]) {
     stack.splice(cursor + 1);
     stack.push(state);
-    if (stack.length > 100) stack.shift();
+    while (
+      stack.length > 2 &&
+      (stack.length > 100 || stack.reduce((n, x) => n + x.length, 0) > 32000000)
+    )
+      stack.shift();
     cursor = stack.length - 1;
   }
   draw();
@@ -319,9 +352,14 @@ function template(obby) {
   ];
 }
 function replace(p) {
-  if (!confirm("현재 작업을 바꾸시겠습니까? 필요하면 먼저 Ctrl+S로 백업하세요."))
+  if (
+    !confirm("현재 작업을 바꾸시겠습니까? 필요하면 먼저 Ctrl+S로 백업하세요.")
+  )
     return;
-  cloud.flush();cloud.fresh(); stack.length=0;cursor=-1;
+  cloud.flush();
+  cloud.fresh();
+  stack.length = 0;
+  cursor = -1;
   parts = p;
   index = 0;
   commit();
@@ -331,7 +369,6 @@ on("new", () => replace(template(false).slice(0, 2)));
 on("base", () => replace(template(false).slice(0, 2)));
 on("obby", () => replace(template(true)));
 function add(type) {
-  if (parts.length >= 300) return log("프로젝트 최대 300개");
   if (type === "Spawn" && parts.some((a) => a.type === "Spawn")) {
     select(parts.findIndex((a) => a.type === "Spawn"));
     focusPart();
@@ -368,8 +405,6 @@ function layout() {
     $("axis").value,
     ...values.slice(1),
   );
-  if (parts.length + batch.length > 300)
-    throw Error("최대 300개까지 배치할 수 있습니다.");
   return batch;
 }
 function measure() {
@@ -406,8 +441,7 @@ on("generate", () => {
   log(batch.length + "개 추가 · Ctrl+Z로 일괄 취소");
 });
 on("duplicate", () => {
-  if (parts.length >= 300 || parts[index].type === "Spawn")
-    return log("복제할 수 없습니다.");
+  if (parts[index].type === "Spawn") return log("복제할 수 없습니다.");
   let a = structuredClone(parts[index]);
   a.p[0] = clamp(a.p[0] + 4, "p");
   a.name = a.name.slice(0, 45) + " copy";
@@ -477,22 +511,36 @@ function saveAs(name, data) {
   setTimeout(() => URL.revokeObjectURL(a.href), 30000);
   log("저장 요청 · " + name);
 }
-const cloud=studioCloud(json,data=>{parts=parse(data);index=0;stack.length=0;cursor=-1;commit();home()})
-itemWorkshop(saveAs,cloud.saveItem);
+const cloud = studioCloud(json, (data) => {
+  parts = parse(data);
+  index = 0;
+  stack.length = 0;
+  cursor = -1;
+  commit();
+  home();
+});
+itemWorkshop(saveAs, cloud.saveItem);
 on("save", () => saveAs("Cararenato.cstudio", json()));
-on("rbxl",()=>$("rbxlFile").click())
-$("rbxlFile").onchange=async e=>{
- const f=e.target.files[0];e.target.value="";
- if(!f)return;
- try{const result=await cloud.importRbxl(f);replace(parse(result));log("RBXL 정적 파트 가져오기 완료 · "+result.parts.length+"개")}catch(err){log(err.message);alert(err.message)}
-}
+on("rbxl", () => $("rbxlFile").click());
+$("rbxlFile").onchange = async (e) => {
+  const f = e.target.files[0];
+  e.target.value = "";
+  if (!f) return;
+  try {
+    const result = await cloud.importRbxl(f);
+    replace(parse(result));
+    log("RBXL 정적 파트 가져오기 완료 · " + result.parts.length + "개");
+  } catch (err) {
+    log(err.message);
+    alert(err.message);
+  }
+};
 on("open", () => $("file").click());
 $("file").onchange = async (e) => {
   const f = e.target.files[0];
   if (!f) return;
   e.target.value = "";
   try {
-    if (f.size > 1000000) throw Error("파일이 너무 큽니다.");
     const loaded = f.name.toLowerCase().endsWith(".cworld")
       ? legacy(new Uint8Array(await f.arrayBuffer()))
       : parse(JSON.parse(await f.text()));
@@ -622,7 +670,13 @@ canvas.addEventListener("wheel", (e) => {
 window.onblur = () => keys.clear();
 window.onkeyup = (e) => keys.delete(e.code);
 window.onkeydown = (e) => {
-  if ($("cloud").open || $("items").open || $("dialog").open || $("builder").open) return;
+  if (
+    $("cloud").open ||
+    $("items").open ||
+    $("dialog").open ||
+    $("builder").open
+  )
+    return;
   if (e.code === "F5" || (playing && e.code === "Escape")) {
     e.preventDefault();
     if (!e.repeat) play();
@@ -750,59 +804,103 @@ function simulate(t, dt) {
     " / " +
     parts.filter((a) => a.type === "Gem").length;
 }
+const panes = ["tools", "tree", "props", "out"];
+function panelState(hidden) {
+  for (const name of panes) {
+    document.body.classList.toggle("hide-" + name, hidden.includes(name));
+    document
+      .querySelector('[data-pane="' + name + '"]')
+      .classList.toggle("active", !hidden.includes(name));
+  }
+  try {
+    localStorage.studioPanes = JSON.stringify(hidden);
+  } catch {}
+}
+function hiddenPanes() {
+  return panes.filter((n) => document.body.classList.contains("hide-" + n));
+}
+function ribbon(tab) {
+  for (const b of document.querySelectorAll("[data-tab]"))
+    b.classList.toggle("active", b.dataset.tab === tab);
+  for (const group of document.querySelectorAll("[data-when]"))
+    group.hidden = !group.dataset.when.split(" ").includes(tab);
+}
+for (const b of document.querySelectorAll("[data-tab]"))
+  b.onclick = () => ribbon(b.dataset.tab);
+for (const b of document.querySelectorAll("[data-pane]"))
+  b.onclick = () => {
+    const hidden = hiddenPanes(),
+      key = b.dataset.pane;
+    panelState(
+      hidden.includes(key) ? hidden.filter((k) => k !== key) : [...hidden, key],
+    );
+  };
 try {
-  parts = parse(JSON.parse(localStorage.getItem(storage)));
-  log("자동 저장 프로젝트 복구");
+  panelState(JSON.parse(localStorage.studioPanes));
 } catch {
-  parts = template(false);
-  index = 2;
-  log("Studio 준비 완료 · 파트를 선택하고 축을 드래그하세요.");
+  panelState([]);
 }
-const panes=["tools","tree","props","out"]
-function panelState(hidden){
- for(const name of panes){
- document.body.classList.toggle("hide-"+name,hidden.includes(name))
- document.querySelector('[data-pane="'+name+'"]').classList.toggle("active",!hidden.includes(name))
- }
- try{localStorage.studioPanes=JSON.stringify(hidden)}catch{}
-}
-function hiddenPanes(){return panes.filter(n=>document.body.classList.contains("hide-"+n))}
-function ribbon(tab){
- for(const b of document.querySelectorAll("[data-tab]"))b.classList.toggle("active",b.dataset.tab===tab)
- for(const group of document.querySelectorAll("[data-when]"))group.hidden=!group.dataset.when.split(" ").includes(tab)
-}
-for(const b of document.querySelectorAll("[data-tab]"))b.onclick=()=>ribbon(b.dataset.tab)
-for(const b of document.querySelectorAll("[data-pane]"))b.onclick=()=>{
- const hidden=hiddenPanes(),key=b.dataset.pane
- panelState(hidden.includes(key)?hidden.filter(k=>k!==key):[...hidden,key])
-}
-try{panelState(JSON.parse(localStorage.studioPanes))}catch{panelState([])}
-ribbon("home")
-on("restore",()=>panelState([]))
-let previous=[]
-on("clean",()=>{const hidden=hiddenPanes();if(hidden.length===4)panelState(previous);else{previous=hidden;panelState(panes)}})
-on("command",()=>{panelState(hiddenPanes().filter(k=>k!=="out"));$("cmd").focus()})
-on("local",()=>{const active=$("local").classList.toggle("active");tool.setSpace(active?"local":"world")})
-on("align",()=>{
- const box=new T.Box3().setFromObject(nodes[index])
- parts[index].p[1]=clamp(parts[index].p[1]-box.min.y,"p");commit()
-})
-on("turn",()=>{const a=parts[index];a.r[1]=(a.r[1]+90)%360;commit()})
-on("flat",()=>{parts[index].r=[0,0,0];commit()})
-for(const [id,dir] of [["front",[0,0,1]],["above",[0,1,.0001]],["side",[1,0,0]]])on(id,()=>{
- const o=nodes[index];orbit.target.copy(o.position)
- cam.position.copy(o.position).add(new V(...dir).multiplyScalar(Math.max(5,...o.scale.toArray())*1.65));orbit.update()
-})
-for(const [id,v] of [["spin",45],["float",1],["bounce",15]])on(id,()=>{
- $("script").click()
- const lines=$("code").value.split("\n").filter(line=>line.trim()&&line.trim().split(/\s+/)[0]!==id)
- $("code").value=[...lines,id+" "+v].join("\n")
-})
+ribbon("home");
+on("restore", () => panelState([]));
+let previous = [];
+on("clean", () => {
+  const hidden = hiddenPanes();
+  if (hidden.length === 4) panelState(previous);
+  else {
+    previous = hidden;
+    panelState(panes);
+  }
+});
+on("command", () => {
+  panelState(hiddenPanes().filter((k) => k !== "out"));
+  $("cmd").focus();
+});
+on("local", () => {
+  const active = $("local").classList.toggle("active");
+  tool.setSpace(active ? "local" : "world");
+});
+on("align", () => {
+  const box = new T.Box3().setFromObject(nodes[index]);
+  parts[index].p[1] = clamp(parts[index].p[1] - box.min.y, "p");
+  commit();
+});
+on("turn", () => {
+  const a = parts[index];
+  a.r[1] = (a.r[1] + 90) % 360;
+  commit();
+});
+on("flat", () => {
+  parts[index].r = [0, 0, 0];
+  commit();
+});
+for (const [id, dir] of [
+  ["front", [0, 0, 1]],
+  ["above", [0, 1, 0.0001]],
+  ["side", [1, 0, 0]],
+])
+  on(id, () => {
+    const o = nodes[index];
+    orbit.target.copy(o.position);
+    cam.position
+      .copy(o.position)
+      .add(
+        new V(...dir).multiplyScalar(Math.max(5, ...o.scale.toArray()) * 1.65),
+      );
+    orbit.update();
+  });
+for (const [id, v] of [
+  ["spin", 45],
+  ["float", 1],
+  ["bounce", 15],
+])
+  on(id, () => {
+    $("script").click();
+    const lines = $("code")
+      .value.split("\n")
+      .filter((line) => line.trim() && line.trim().split(/\s+/)[0] !== id);
+    $("code").value = [...lines, id + " " + v].join("\n");
+  });
 
-commit();
-cloud.start();
-snapping();
-$("translate").click();
 function loop(t) {
   let dt = Math.min(0.04, (t - stamp) / 1000);
   stamp = t;
@@ -840,4 +938,24 @@ function loop(t) {
   R.render(scene, cam);
   requestAnimationFrame(loop);
 }
-requestAnimationFrame(loop);
+async function boot() {
+  document.body.inert = true;
+  try {
+    parts = parse(JSON.parse(await autosave.read()));
+    log("자동 저장 프로젝트 복구");
+  } catch {
+    parts = template(false);
+    index = 2;
+    log("Studio 준비 완료");
+  }
+  commit();
+  cloud.start();
+  snapping();
+  $("translate").click();
+  document.body.inert = false;
+  requestAnimationFrame(loop);
+}
+boot().catch((err) => {
+  document.body.inert = false;
+  alert(err.message);
+});

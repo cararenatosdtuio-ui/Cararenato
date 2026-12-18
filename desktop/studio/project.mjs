@@ -55,12 +55,7 @@ export function parse(data) {
   const bad = () => {
     throw Error("유효한 Studio 프로젝트를 선택하세요.");
   };
-  if (
-    data?.version !== 1 ||
-    !Array.isArray(data.parts) ||
-    data.parts.length > 300 ||
-    !data.parts.length
-  )
+  if (data?.version !== 1 || !Array.isArray(data.parts) || !data.parts.length)
     bad();
   for (const a of data.parts) {
     if (
@@ -81,8 +76,8 @@ export function parse(data) {
         a[k].some(
           (v) =>
             !Number.isFinite(v) ||
-            Math.abs(v) > 5000 ||
-            (k === "s" && (v < 0.05 || v > 500)),
+            Math.abs(v) > 1000000 ||
+            (k === "s" && (v < 0.001 || v > 100000)),
         )
       )
         bad();
@@ -104,7 +99,7 @@ export function legacy(bytes) {
       : null,
   ).filter(Boolean);
 }
-export function exportGrid(parts) {
+export function exportGrid(parts, partial = false) {
   const bytes = new Uint8Array(168);
   bytes[3] = 1;
   for (const a of parts) {
@@ -113,7 +108,7 @@ export function exportGrid(parts) {
       z = Math.round(-a.p[2] / 4);
     if (x >= 0 && x < 7 && z >= 0 && z < 24) bytes[z * 7 + x] = 1;
   }
-  if (bytes.reduce((a, b) => a + b) < 2)
+  if (!partial && bytes.reduce((a, b) => a + b) < 2)
     throw Error("원점에서 -Z 방향 4 stud 지점에 파트를 추가하세요.");
   return bytes;
 }

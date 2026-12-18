@@ -17,3 +17,15 @@ const raw=Buffer.from('A test of zstandard compressed RBXL data. '.repeat(500))
 assert.deepEqual(Buffer.from(unZstd(zstdCompressSync(raw),raw.length)),raw)
 assert.throws(()=>unZstd(zstdCompressSync(raw),raw.length-1))
 console.log('PASS Zstandard decompression and bounds')
+import {readRbxlFile} from '../desktop/studio/rbxl.mjs'
+const large=new Blob([place.subarray(0,32),Buffer.concat([Buffer.from('SSTR'),u(0),u(40*1024*1024),u(0)]),new Uint8Array(40*1024*1024),place.subarray(32)])
+assert(large.size>40*1024*1024)
+assert.deepEqual(await readRbxlFile(large),readRbxl(place))
+const n=4000
+function manyFloat(x){const b=f(x);return Buffer.concat([...b].map(v=>Buffer.alloc(n,v)))}
+const big=Buffer.concat([header,chunk('INST',Buffer.concat([u(0),str('Part'),Buffer.from([0]),u(n),Buffer.alloc(n*4)])),prop('size',14,Buffer.concat([manyFloat(4),manyFloat(1),manyFloat(8)])),prop('CFrame',16,Buffer.concat([Buffer.alloc(n,2),manyFloat(1),manyFloat(2),manyFloat(-3)])),chunk('END\0',Buffer.alloc(0))])
+assert.equal((await readRbxlFile(new Blob([big]))).parts.length,n)
+console.log('PASS 40 MB+ local RBXL, skip large unrelated chunks and 4000 parts')
+const slab={...out,s:[2048,0.02,2048]}
+const {parse}=await import('../desktop/studio/project.mjs')
+assert.deepEqual(parse({version:1,parts:[slab]}),[slab])

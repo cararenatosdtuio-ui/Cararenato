@@ -60,7 +60,7 @@ export function Downloads() {
                       ? "3D 테스트판 · Android 8 이상 · 별도 설치"
                       : "기존 버전 · Android 8 이상"
                     : i === 0
-                      ? "0.8 · 게임과 아바타 아이템 제작 · Windows 64비트"
+                      ? "0.9 · 게임과 아바타 아이템 제작 · Windows 64비트"
                       : "오프라인 게임 · Windows 64비트"}
                 </small>
               </span>
@@ -80,7 +80,7 @@ export function Downloads() {
           엽니다.
         </p>
         <p>
-          Studio 0.8은 Microsoft Edge WebView2 Runtime이 필요합니다. 파트를
+          Studio 0.9는 Microsoft Edge WebView2 Runtime이 필요합니다. 파트를
           선택하고 연속 배치에서 발판 간격과 높이를 설정하세요. 같은 높이에서
           5스터드까지 걸어서 건널 수 있습니다. F5 테스트 · Esc 종료 · Ctrl+S
           프로젝트 저장 · Ctrl+O 열기 · Ctrl+Z/Y 실행 취소 및 다시 실행

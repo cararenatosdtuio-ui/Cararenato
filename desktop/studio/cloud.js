@@ -1,3 +1,4 @@
+import { readRbxlFile } from "./rbxl.mjs";
 const $ = (id) => document.getElementById(id);
 const endpoint =
   "https://cararenato-worlds.bracedpenny128.chatgpt.site/api/studio";
@@ -59,12 +60,47 @@ export function studioCloud(snapshot, load) {
     queue = queue
       .then(async () => {
         if (account !== owner) return;
-        const x = await api(op, {
-          id: target.id,
-          project,
-          name,
-          rev: target.rev,
-        });
+        let x;
+        const model = JSON.stringify(project);
+        if (
+          model.length <= 800000 &&
+          new TextEncoder().encode(model).length <= 800000
+        ) {
+          x = await api(op, { id: target.id, project, name, rev: target.rev });
+        } else {
+          const upload = crypto.randomUUID();
+          let seq = 0,
+            chunk = [],
+            size = 0;
+          async function sendChunk() {
+            if (!chunk.length) return;
+            if (account !== owner) throw Error("계정 연결이 변경되었습니다.");
+            status("대용량 프로젝트 동기화 중 · " + (seq + 1) + "번째 조각");
+            await api("chunk", {
+              id: target.id,
+              upload,
+              seq,
+              project: { version: 1, parts: chunk },
+            });
+            seq++;
+            chunk = [];
+            size = 0;
+          }
+          for (const part of project.parts) {
+            const len = JSON.stringify(part).length + 1;
+            if (size + len > 100000 && chunk.length) await sendChunk();
+            chunk.push(part);
+            size += len;
+          }
+          await sendChunk();
+          x = await api(op + "Chunks", {
+            id: target.id,
+            upload,
+            count: seq,
+            name,
+            rev: target.rev,
+          });
+        }
         target.rev = x.ts;
         if (target === doc) {
           persist();
@@ -80,7 +116,7 @@ export function studioCloud(snapshot, load) {
     if (!ready || !account || doc?.uid !== account.uid) return;
     clearTimeout(timer);
     status("저장 대기 중");
-    timer = setTimeout(() => push("save"), 900);
+    timer = setTimeout(() => push("save"), 1800);
   }
   async function pair(key) {
     const a = await api("pair", {}, key.trim());
@@ -119,10 +155,25 @@ export function studioCloud(snapshot, load) {
           await queue;
           const x = await api("open", { id: row.id });
           ready = false;
+          let project = x.project;
+          if (x.chunked) {
+            project = { version: 1, parts: [] };
+            for (let seq = 0; seq < x.chunked.count; seq++) {
+              status(
+                "계정에서 불러오는 중 · " + (seq + 1) + "/" + x.chunked.count,
+              );
+              const piece = await api("openChunk", {
+                id: row.id,
+                upload: x.chunked.upload,
+                seq,
+              });
+              for (const part of piece.parts) project.parts.push(part);
+            }
+          }
           doc = { uid: account.uid, id: row.id, rev: x.ts, name: x.name };
           persist();
           label();
-          load(x.project);
+          load(project);
           $("cloud").close();
           status("계정에서 열림");
         } catch (e) {
@@ -183,13 +234,16 @@ export function studioCloud(snapshot, load) {
     changed,
     fresh,
     importRbxl: async (file) => {
-      if (file.size > 8 * 1024 * 1024)
-        throw Error("RBXL 파일은 최대 8 MB입니다.");
-      const a = new Uint8Array(await file.arrayBuffer());
-      let str = "";
-      for (let i = 0; i < a.length; i += 32768)
-        str += String.fromCharCode(...a.subarray(i, i + 32768));
-      return api("importRbxl", { file: btoa(str) });
+      const rights = await api("rights");
+      if (!rights.importRbxl) throw Error("최고 관리자 전용 기능입니다.");
+      status("RBXL 읽는 중…");
+      try {
+        return await readRbxlFile(file, (at, total) =>
+          status("RBXL 읽는 중 · " + Math.floor((at * 100) / total) + "%"),
+        );
+      } finally {
+        status("RBXL 읽기 종료");
+      }
     },
     saveItem: async (item) => {
       await api("item", { item });

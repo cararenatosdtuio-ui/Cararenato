@@ -257,6 +257,20 @@ console.log('PASS mock email delivery, verification expiry, replay, privacy, own
  assert.equal((await call(a2)).feed.find(x=>x.id===id).body,'Sky II')
  const item={name:'Star',version:1,layers:[{anchor:'head',shape:'gem',color:'#ffffff',xyz:[0,0,0],size:[1,1,1],angle:0}]}
  await studio('',{op:'item',key,item});assert.deepEqual((await studio(a2)).items,[item]);assert.equal((await studio(b)).items.length,0)
+ const chunkId=crypto.randomUUID(),upload=crypto.randomUUID(),parts=Array.from({length:9500},(_,i)=>({...part('Part',0,0,-4),name:"Big part "+i}))
+ assert(JSON.stringify({version:1,parts}).length>1000000)
+ let count=0
+ for(let i=0;i<parts.length;i+=500){await studio('',{op:'chunk',id:chunkId,upload,seq:count++,key,project:{version:1,parts:parts.slice(i,i+500)}})}
+ await studio('',{op:'saveChunks',id:chunkId,upload,count:count+1,key,name:'Large world'},400)
+ const large=await studio('',{op:'publishChunks',id:chunkId,upload,count,key,name:'Large world'})
+ const opened=await studio('',{op:'open',id:chunkId,key});assert.equal(opened.chunked.count,count)
+ const restored=[];for(let i=0;i<count;i++){const row=await studio('',{op:'openChunk',id:chunkId,upload,seq:i,key});restored.push(...row.parts)}
+ assert.deepEqual(restored,parts)
+ await studio('',{op:'openChunk',id:chunkId,upload,seq:0,key:ownPair.token},404)
+ assert.equal((await call(a2)).feed.find(x=>x.id===chunkId).body,'Large world')
+ await studio('',{...draft,id:chunkId,rev:large.ts,name:'Large world edited'})
+ assert.deepEqual((await studio('',{op:'open',id:chunkId,key})).project,draft.project)
+ console.log('PASS large 9500-part chunked cloud save, reload, publication, ownership and legacy conversion')
  await studio(a2,{op:'revoke'});await studio('',{op:'open',id,key},401)
  console.log('PASS Studio pairing, private drafts, conflicts, game publication + update, wardrobe and revocation')
 }
