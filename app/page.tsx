@@ -1,8 +1,18 @@
 "use client";
 import { useEffect, useRef, useState } from "react";
+import { useStudio } from "./studio";
 import GameChat from "./gamechat";
 import { Hub, Downloads, Viewer } from "./hub";
 import {
+  Shuffle,
+  Undo2,
+  BookmarkPlus,
+  Trash2,
+  Glasses,
+  Smile,
+  Scissors,
+  Layers,
+  BadgeCheck,
   UserRoundPlus,
   Menu,
   Gem,
@@ -95,18 +105,46 @@ const normalize = (v: any) => ({
   look: { ...defaults, ...v?.look },
 });
 function Wardrobe({
+  uid,
   p,
   save,
   status,
   nick,
   play,
 }: {
+  uid?: string;
   p: typeof base;
   save: (v: Partial<typeof base>) => void;
   status: string;
   nick: string;
   play: () => void;
 }) {
+  const { items } = useStudio(uid);
+  const history = useRef<{ look: typeof defaults; color: string }[]>([]);
+  const [name, setName] = useState("");
+  const [styleIndex, styleChange] = useState(0);
+  const presets = ["#8163f6", "#1b9c84", "#c05a38", "#313744"];
+  function change(patch: Partial<typeof base>) {
+    history.current = [
+      ...history.current.slice(-19),
+      { color: p.color, look: p.look },
+    ];
+    save(patch);
+  }
+  function randomize() {
+    const sample = (n: number) => Math.floor(Math.random() * n);
+    change({
+      look: {
+        ...p.look,
+        hair: sample(4),
+        face: sample(3),
+        accessory: sample(4),
+        outfit: sample(3),
+        item: null,
+      },
+      color: colors[sample(colors.length)],
+    });
+  }
   const [motion, setMotion] = useState("idle");
   const [tab, setTab] = useState(0);
   function choose(
@@ -117,14 +155,26 @@ function Wardrobe({
     return (
       <section>
         <h3>{title}</h3>
-        <div>
+        <div className="styleTiles">
           {values.map((label, i) => (
             <button
               key={label}
               aria-pressed={p.look[key] === i}
-              onClick={() => save({ look: { ...p.look, [key]: i } })}
+              onClick={() => change({ look: { ...p.look, [key]: i } })}
             >
+              <span>
+                {key === "face" ? (
+                  ["◡", "ᗜ", "•_•"][i]
+                ) : key === "accessory" ? (
+                  <Glasses />
+                ) : key === "hair" ? (
+                  <Scissors />
+                ) : (
+                  <Shirt />
+                )}
+              </span>
               {label}
+              {p.look[key] === i && <Check size={15} />}
             </button>
           ))}
         </div>
@@ -148,7 +198,7 @@ function Wardrobe({
               aria-pressed={(key === "color" ? p.color : p.look[key]) === c}
               style={{ background: c }}
               onClick={() =>
-                save(
+                change(
                   key === "color"
                     ? { color: c }
                     : { look: { ...p.look, [key]: c } },
@@ -162,7 +212,26 @@ function Wardrobe({
   }
   return (
     <div className="wardrobe">
-      <div className="fitting">
+      <div
+        className="fitting"
+        style={{ "--stage": presets[styleIndex] } as any}
+      >
+        <div className="stageActions">
+          <button onClick={randomize}>
+            <Shuffle size={16} />
+            랜덤 코디
+          </button>
+          <button
+            disabled={!history.current.length}
+            onClick={() => {
+              const old = history.current.pop();
+              if (old) save(old);
+            }}
+          >
+            <Undo2 size={16} />
+            실행 취소
+          </button>
+        </div>
         <Viewer color={p.color} look={p.look} motion={motion} />
         <div>
           {["idle", "run", "wave", "jump"].map((m, i) => (
@@ -175,6 +244,17 @@ function Wardrobe({
             </button>
           ))}
         </div>
+        <div className="stageDots">
+          {presets.map((color, i) => (
+            <button
+              key={color}
+              style={{ background: color }}
+              aria-pressed={styleIndex === i}
+              aria-label={"배경 " + (i + 1)}
+              onClick={() => styleChange(i)}
+            />
+          ))}
+        </div>
         <small>드래그로 360° 회전 · 휠로 확대</small>
       </div>
       <div className="options">
@@ -183,9 +263,10 @@ function Wardrobe({
           <small>{status}</small>
         </header>
         <div className="styles">
-          {["의상", "헤어", "얼굴", "장신구"].map((s, i) => (
-            <button key={s} aria-pressed={tab === i} onClick={() => setTab(i)}>
-              {s}
+          {[Shirt, Scissors, Smile, Glasses, Layers].map((Icon, i) => (
+            <button key={i} aria-pressed={tab === i} onClick={() => setTab(i)}>
+              <Icon size={19} />
+              {["의상", "헤어", "얼굴", "장신구", "코디"][i]}
             </button>
           ))}
         </div>
@@ -242,31 +323,79 @@ function Wardrobe({
         {tab === 3 && (
           <section>
             <h3>Studio 아이템</h3>
-            <p>{p.look.item?.name || "제작한 .citem 파일을 선택하세요."}</p>
-            <input
-              aria-label="Studio 아이템 착용"
-              type="file"
-              accept=".citem"
-              onChange={async (e) => {
-                const file = e.currentTarget.files?.[0];
-                e.currentTarget.value = "";
-                if (!file) return;
-                try {
-                  if (file.size > 10000) throw Error();
-                  const item = (window as any).readCararenatoItem(
-                    JSON.parse(await file.text()),
-                  );
-                  save({ look: { ...p.look, item, accessory: 3 } });
-                } catch {
-                  alert("유효한 Studio 아이템 파일을 선택하세요.");
+            <p>
+              {p.look.item?.name ||
+                "Studio에서 내 옷장에 저장한 아이템을 착용하세요."}
+            </p>
+            {items.map((item) => (
+              <button
+                key={item.name}
+                onClick={() =>
+                  change({ look: { ...p.look, item, accessory: 3 } })
                 }
-              }}
-            />
+              >
+                {item.name} · 착용
+              </button>
+            ))}
             {p.look.item && (
-              <button onClick={() => save({ look: { ...p.look, item: null } })}>
+              <button
+                onClick={() => change({ look: { ...p.look, item: null } })}
+              >
                 착용 해제
               </button>
             )}
+          </section>
+        )}
+        {tab === 4 && (
+          <section className="looks">
+            <h3>내 코디 · {p.outfits.length} / 6</h3>
+            <form
+              onSubmit={(e) => {
+                e.preventDefault();
+                if (p.outfits.length >= 6) return;
+                save({
+                  outfits: [
+                    ...p.outfits,
+                    {
+                      name: name.trim() || "코디 " + (p.outfits.length + 1),
+                      look: p.look,
+                      color: p.color,
+                    },
+                  ],
+                });
+                setName("");
+              }}
+            >
+              <input
+                placeholder="코디 이름"
+                value={name}
+                onChange={(e) => setName(e.target.value)}
+                maxLength={20}
+              />
+              <button disabled={p.outfits.length >= 6}>
+                <BookmarkPlus size={16} />
+                저장
+              </button>
+            </form>
+            {p.outfits.map((o, i) => (
+              <div key={i}>
+                <button
+                  onClick={() => change({ look: o.look, color: o.color })}
+                >
+                  <Shirt size={24} color={o.color} />
+                  {o.name} · 입기
+                </button>
+                <button
+                  aria-label={o.name + " 삭제"}
+                  onClick={() => {
+                    if (confirm(o.name + " 코디를 삭제할까요?"))
+                      save({ outfits: p.outfits.filter((_, j) => j !== i) });
+                  }}
+                >
+                  <Trash2 size={16} />
+                </button>
+              </div>
+            ))}
           </section>
         )}
         <button className="primary" onClick={play}>
@@ -278,6 +407,7 @@ function Wardrobe({
 }
 const base = {
   look: defaults,
+  outfits: [] as { name: string; color: string; look: typeof defaults }[],
   fav: [] as number[],
   recent: [] as number[],
   done: [] as number[],
@@ -463,6 +593,7 @@ export default function Page() {
     if (location.hash === "#messages") T(8);
     if (location.hash === "#groups") T(9);
     if (location.hash === "#avatar") T(4);
+    if (location.hash === "#settings") T(16);
     if (location.hash === "#login") T(16);
     if (location.hash === "#admin") T(18);
     if (location.hash === "#downloads") T(5);
@@ -525,6 +656,7 @@ export default function Page() {
         10: "community",
         12: "moments",
         14: "wallet",
+        16: "settings",
 
         18: "admin",
       } as Record<number, string>
@@ -813,6 +945,7 @@ export default function Page() {
           <Head />
           <span>
             {u?.nick || "게스트"}
+            {u?.verified && <BadgeCheck size={16} color="#52e0a6" />}
             <small>{u ? status : "로그인 또는 회원가입"}</small>
           </span>
         </button>
@@ -1021,6 +1154,7 @@ export default function Page() {
               아바타
             </h2>
             <Wardrobe
+              uid={u?.id}
               p={p}
               save={save}
               status={status}
@@ -1187,10 +1321,6 @@ export default function Page() {
             </button>
           </div>
           {u && <GameChat key={String(room)} room={room} me={u.id} />}
-          <div className="tips">
-            WASD 이동　·　5스터드 이내 자동 횡단　·　Space 점프　·　우클릭
-            회전　·　휠 확대
-          </div>
           <div className="pad">
             <div className="stick" data-stick="" aria-label="이동 조이스틱">
               <i />

@@ -1,5 +1,5 @@
 <!doctype html><html lang="ko"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src data: blob:">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; connect-src https://cararenato-worlds.bracedpenny128.chatgpt.site; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src data: blob:">
 <title>Cararenato Studio</title>
 <style>
 *{box-sizing:border-box}body{margin:0;background:#14161c;color:#e4e6ef;font:13px 'Segoe UI','Malgun Gothic',sans-serif;height:100vh;display:flex;flex-direction:column;overflow:hidden;user-select:none}
@@ -25,19 +25,34 @@ dialog{color:#fff;background:#242734;border:1px solid #464d61;border-radius:12px
 body.playing main{display:block}body.playing main>aside,body.playing #right,body.playing nav,body.playing header button:not(#play),body.playing .center section{display:none}body.playing .center{height:100%;display:block}body.playing #view{height:100%}
 @media(max-width:1100px){main{grid-template-columns:135px 1fr 232px}nav button{min-width:42px;padding:5px}header strong{font-size:14px;margin-right:5px}nav i{margin:0 3px}}
 #items{max-width:790px;max-height:94vh}#items .work{display:grid;grid-template-columns:342px 320px;gap:18px}#dummy{background:#23293b;border-radius:14px;overflow:hidden}#items input,#items select{max-width:100%}#items .row>*{flex:1;min-width:0}#items h3{font-size:18px}#items label{color:#d2dbfa}#items button{background:#39435c}#items button.active{background:#525ce0}#items input[type=color]{padding:2px;height:34px}
-</style>
-<header><b>Ｃ</b><strong>Cararenato Studio</strong><button id="new">:FilePlus2:새 프로젝트</button><button id="open">:FolderOpen:열기</button><button id="save">:Save:저장</button><button id="publish">:Upload:웹용 내보내기</button><input id="file" type="file" accept=".cstudio,.cworld" hidden>
-<div style="flex:1"></div><button id="undo" title="Ctrl+Z">:Undo2:</button><button id="redo" title="Ctrl+Y">:Redo2:</button><button id="play">:Play:테스트 F5</button></header>
-<nav><button id="select">:MousePointer2:선택</button><button id="translate">:Move3d:이동</button><button id="scale">:Scaling:크기</button><button id="rotate">:Rotate3d:회전</button><i></i>
-<button id="duplicate">:CopyPlus:복제</button><button id="delete">:Trash2:삭제</button><button id="focus">:Scan:초점</button><i></i>
-<button id="grid">:Grid3x3:격자</button><button id="snap">:Magnet:맞춤</button><select id="unit"><option>0.25</option><option>0.5</option><option selected>1</option><option>2</option><option>4</option><option>5</option></select> stud<i></i>
-<button id="array">:Layers:연속 배치</button><button id="sky">:Sun:조명</button><button id="script">:Code2:스크립트</button><button id="reset">:Home:기본 시점</button></nav>
-<main><aside><h3>도구 상자</h3><button id="workshop" class="active" style="width:100%">:Shirt:아바타 아이템</button><div class="tools"><button data-add="Part">:Box:파트</button><button data-add="Ball">:Circle:구</button><button data-add="Cylinder">:Cylinder:원기둥</button><button data-add="Spawn">:MapPin:스폰</button><button data-add="Tree">:TreePine:나무</button><button data-add="NPC">:UserRound:NPC</button><button data-add="Gem">:Gem:보석</button><button data-add="Lava">:Flame:용암</button></div>
+body{--surface:#1b1e24;--stroke:#31353f;--blue:#68acff;background:#101217}
+header{padding:5px 12px;background:#12141a;border:0}header strong{font-size:14px}header b{background:#266eea;color:white;width:26px;height:26px;text-align:center;font:900 21px/26px Arial;border-radius:7px}header button{padding:6px 9px}#play{background:#146f51;font-weight:600;padding-inline:18px}
+#tabs,#ribbon>div{display:flex;align-items:center;gap:4px}#tabs{background:#12141a;padding:0 12px;border-bottom:1px solid var(--stroke)}#tabs span{margin-left:auto;color:#888fa1}#tabs button{color:#aeb6c6;border:0;padding:9px 18px;border-radius:6px 6px 0 0}#tabs .active{background:#22262e;color:white;box-shadow:inset 0 -2px #589eff}
+#ribbon{background:#22262e;padding:5px 10px;border-bottom:1px solid #373b45;min-height:74px}#ribbon>div{border-right:1px solid #3c414d;padding:0 12px 0 4px}#ribbon>div:last-child{border:0}#ribbon [hidden],body.playing #tabs{display:none}nav svg,.tools svg{color:#87bbff}#workshop svg,[data-add=Gem] svg{color:#f9c674}[data-add=Tree] svg,[data-add=Spawn] svg{color:#63dbb0}#delete svg,[data-add=Lava] svg{color:#ff8176}
+main{grid-template-columns:var(--left,184px) minmax(0,1fr) var(--right,282px);gap:2px}aside,section{background:var(--surface)}h3{background:#21252d;border-color:var(--stroke);font-size:12px;color:#cad1df}.tools button{border:1px solid #ffffff09;background:#242832;border-radius:8px}.tools button:hover{border-color:#5696ff}.tools{gap:7px}
+#right{grid-template-rows:42% 1fr}#filter{margin:0 8px 6px;width:calc(100% - 16px)!important}#list button{border-left:2px solid transparent}#list button.active{background:#244476;border-color:#6babff}#list button:before{content:"";background:var(--tint);border-radius:2px;width:10px;height:10px;flex-shrink:0}#fields label{color:#9facbf}#fields input{background:#12151b}#tag,#hint{background:#101722c9}footer{background:#17263c;color:#bcd5f7;padding:6px 12px}
+body.hide-tools main{--left:0px}body.hide-tools aside,body.hide-tree #treePane,body.hide-props #propPane,body.hide-out .center section{display:none}body.hide-tools .center{grid-column:2}body.hide-tools #right{grid-column:3}body.hide-out .center,body.hide-tree #right,body.hide-props #right{grid-template-rows:1fr}body.hide-tree.hide-props main{--right:0px}body.hide-tree.hide-props #right{display:none}
+@media(max-width:1100px){main{--left:145px;--right:235px}nav button{min-width:40px}#ribbon>div{gap:1px;padding-right:4px}header button{font-size:12px;padding:5px}}
+[hidden]{display:none!important} header{overflow-x:auto;flex-shrink:0}</style>
+<header><b>Ｃ</b><strong>Cararenato Studio</strong><button id="new">:FilePlus2:새 프로젝트</button><button id="open">:FolderOpen:열기</button><button id="save">:Save:저장</button><button id="publish">:Upload:게시</button><input id="file" type="file" accept=".cstudio,.cworld" hidden>
+<input id="projectName" maxlength="50" aria-label="프로젝트 이름" style="width:140px"><button id="connect">계정 연결</button><div style="flex:1"></div><button id="undo" title="Ctrl+Z">:Undo2:</button><button id="redo" title="Ctrl+Y">:Redo2:</button><button id="play">:Play:테스트 F5</button></header>
+<div id="tabs"><button data-tab="home">홈</button><button data-tab="model">모델</button><button data-tab="view">보기</button><button data-tab="code">스크립트</button><span>Workspace</span><button id="clean" title="패널 전체 전환">:Maximize2: 넓게 보기</button></div>
+<nav id="ribbon">
+<div data-when="home model"><button id="select">:MousePointer2:선택</button><button id="translate">:Move3d:이동</button><button id="scale">:Scaling:크기</button><button id="rotate">:Rotate3d:회전</button></div>
+<div data-when="home"><button data-add="Part">:Box:파트</button><button data-add="Spawn">:MapPin:스폰</button><button id="workshop">:Shirt:아이템</button><button id="duplicate">:CopyPlus:복제</button><button id="delete">:Trash2:삭제</button><button id="focus">:Scan:초점</button></div>
+<div data-when="model"><button id="local">:Axis3d:로컬 축</button><button id="array">:Layers:연속 배치</button><button id="align">:ArrowDownToLine:바닥에 맞춤</button><button id="flat">:RotateCcw:회전 초기화</button><button id="turn">:RotateCw:90° 회전</button></div>
+<div data-when="home model"><button id="snap">:Magnet:맞춤</button><select id="unit" aria-label="이동 단위"><option>0.1</option><option>0.25</option><option>0.5</option><option selected>1</option><option>2</option><option>4</option><option>5</option></select> stud</div>
+<div data-when="view"><button id="grid">:Grid3x3:격자</button><button id="sky">:Sun:조명</button><button id="reset">:Home:기본 시점</button><button id="front">:Square:정면</button><button id="above">:ArrowDown:위</button><button id="side">:ArrowLeft:측면</button></div>
+<div data-when="view"><button data-pane="tools">:Blocks:도구 상자</button><button data-pane="tree">:ListTree:탐색기</button><button data-pane="props">:SlidersHorizontal:속성</button><button data-pane="out">:Terminal:출력</button><button id="restore">:PanelsTopLeft:배치 초기화</button></div>
+<div data-when="code"><button id="script">:Code2:편집기</button><button id="command">:Terminal:명령 표시줄</button><button id="spin">:RotateCw:회전 추가</button><button id="float">:Waves:부유 추가</button><button id="bounce">:ArrowUp:점프 추가</button></div>
+</nav>
+<main><aside><h3>도구 상자</h3><div class="tools"><button data-add="Part">:Box:파트</button><button data-add="Ball">:Circle:구</button><button data-add="Cylinder">:Cylinder:원기둥</button><button data-add="Spawn">:MapPin:스폰</button><button data-add="Tree">:TreePine:나무</button><button data-add="NPC">:UserRound:NPC</button><button data-add="Gem">:Gem:보석</button><button data-add="Lava">:Flame:용암</button></div>
 <h3>템플릿</h3><button id="base">:Square:Baseplate</button><button id="obby">:Blocks:점프 코스</button>
 <p>WASD · 이동<br>Q / E · 하강 / 상승<br>우클릭 드래그 · 회전<br>휠 드래그 · 카메라 이동<br>휠 · 확대 및 축소<br>F · 선택에 초점<br>Ctrl+D · 복제</p></aside>
 <div class="center"><div id="view"><div id="tag"></div><div id="hint"></div></div><section><h3 style="padding:5px 12px;margin:0">출력</h3><div id="output"></div><input id="cmd" placeholder="명령 입력  ›  help   ·   move 0 3 0   ·   color #2288ff"></section></div>
-<div id="right"><section><input id="filter" style="width:100%" placeholder="탐색기 · 이름 또는 종류 검색"><div id="list"></div></section><section><h3>속성</h3><div id="fields"></div></section></div></main>
-<footer><span id="status"></span><span id="count"></span><span style="margin-left:auto">Cararenato Studio　0.5</span></footer>
+<div id="right"><section id="treePane"><h3>탐색기　/　Workspace</h3><input id="filter" style="width:100%" placeholder="탐색기 · 이름 또는 종류 검색"><div id="list"></div></section><section id="propPane"><h3>속성</h3><div id="fields"></div></section></div></main>
+<dialog id="cloud"><h3>Studio · 내 프로젝트</h3><p>사이트의 만들기 또는 다운로드에서 Studio 실행 및 연결을 선택하세요. 앱이 열리지 않으면 일회용 코드를 입력하세요.</p><div class="row"><input type="password" placeholder="연결 코드" id="linkCode"><button id="pair" class="active">연결</button><button id="disconnect">연결 해제</button><button id="closeCloud">닫기</button></div><div id="projects" style="display:grid;max-height:38vh;overflow:auto;margin:16px 0"></div></dialog>
+<footer><span id="cloudStatus">로컬 모드</span><span id="status"></span><span id="count"></span><span style="margin-left:auto">Cararenato Studio　0.7</span></footer>
 <dialog id="items"><h3>아바타 아이템 제작</h3><div class="work"><div><div id="dummy"></div><p>드래그로 회전 · 휠로 확대<br>저장 후 사이트의 아바타 → 장신구에서 착용하세요.</p></div>
 <div><div class="row"><input id="itemName" maxlength="32" placeholder="아이템 이름"><select id="itemPreset"><option value="">템플릿 선택</option><option value="0">별빛 왕관</option><option value="1">네온 고글</option><option value="2">오로라 날개</option><option value="3">수정 배지</option></select></div>
 <label>부품 · 최대 12개</label><div class="row"><select id="layers"></select><button id="copyLayer">복제</button><button id="dropLayer">삭제</button></div>
@@ -46,7 +61,7 @@ body.playing main{display:block}body.playing main>aside,body.playing #right,body
 <label>크기 X / Y / Z　·　stud</label><div class="row" id="size"></div>
 <label>회전　−180° ~ 180°</label><input id="itemangle" type="range" min="-180" max="180" style="width:100%">
 <label>기존 아이템 열기</label><input id="itemFile" type="file" accept=".citem">
-<div class="row" style="margin-top:16px"><button id="itemClose">닫기</button><button class="active" id="itemSave">.citem 저장</button></div></div></div></dialog>
+<div class="row" style="margin-top:16px"><button id="itemClose">닫기</button><button class="active" id="itemCloud">내 옷장에 저장</button><button id="itemSave">.citem 저장</button></div></div></div></dialog>
 <dialog id="builder"><h3>연속 배치 · 스터드</h3><p>선택한 파트에서 이어지는 코스를 만듭니다.</p>
 <label>진행 방향　<select id="axis"><option>-Z</option><option>+Z</option><option>+X</option><option>-X</option></select></label>
 <label>추가 개수　<input id="copies" type="number" min="1" max="48" value="6"></label>

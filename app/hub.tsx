@@ -1,5 +1,7 @@
 "use client";
 
+import Studio from "./studio";
+import Account from "./account";
 import Wallet from "./wallet";
 import { Social } from "./social";
 import { useState, useEffect, useRef } from "react";
@@ -49,7 +51,7 @@ export function Downloads() {
                   ? "3D 테스트판 · Android 8 이상 · 별도 설치"
                   : "기존 버전 · Android 8 이상"
                 : i === 0
-                  ? "0.5 · 게임과 아바타 아이템 제작 · Windows 64비트"
+                  ? "0.7 · 게임과 아바타 아이템 제작 · Windows 64비트"
                   : "오프라인 게임 · Windows 64비트"}
             </small>
           </span>
@@ -59,8 +61,8 @@ export function Downloads() {
       <details>
         <summary>설치와 조작 방법</summary>
         <p>
-          Studio 도구 상자에서 아바타 아이템을 열고 .citem으로 저장하세요.
-          사이트 아바타 메뉴의 장신구 탭에서 착용할 수 있습니다.
+          연결된 Studio의 아이템 제작 창에서 내 옷장에 저장을 누르세요. 사이트
+          아바타 메뉴의 장신구 탭에서 착용할 수 있습니다.
         </p>
         <p>
           Player 실행 후 Yes를 누르면 시작 메뉴와 게임 링크가 연결됩니다. 1~6
@@ -68,7 +70,7 @@ export function Downloads() {
           엽니다.
         </p>
         <p>
-          Studio 0.5는 Microsoft Edge WebView2 Runtime이 필요합니다. 파트를
+          Studio 0.7은 Microsoft Edge WebView2 Runtime이 필요합니다. 파트를
           선택하고 연속 배치에서 발판 간격과 높이를 설정하세요. 같은 높이에서
           5스터드까지 걸어서 건널 수 있습니다. F5 테스트 · Esc 종료 · Ctrl+S
           프로젝트 저장 · Ctrl+O 열기 · Ctrl+Z/Y 실행 취소 및 다시 실행
@@ -185,6 +187,7 @@ export function Hub({
             10: "community",
             12: "moments",
             14: "wallet",
+            16: "settings",
           } as Record<number, string>
         )[tab];
         if (op !== "logout" && destination) {
@@ -247,7 +250,8 @@ export function Hub({
     const req = new XMLHttpRequest();
     req.open(
       "POST",
-      "/api/media?kind=moment&title=" + encodeURIComponent(e.target.titleText.value),
+      "/api/media?kind=moment&title=" +
+        encodeURIComponent(e.target.titleText.value),
     );
     req.upload.onprogress = (e) => P(Math.round((100 * e.loaded) / e.total));
     req.setRequestHeader("Content-Type", f.type);
@@ -268,50 +272,12 @@ export function Hub({
       <section className="hub studio">
         <h2>Cararenato Studio</h2>
         <p>
-          Studio에서 원본은 .cstudio로 저장하세요. 웹용 내보내기로 만든 .cworld
-          파일을 올리면 7×24 격자의 발판 위치만 게시됩니다.
+          Studio에서 게시하면 웹 게임에 바로 반영됩니다. 웹 플레이어는 7×24 격자
+          발판을 지원하며, 전체 3D 원본은 Studio에서 열 수 있습니다.
         </p>
         {u ? (
           <>
-            <form
-              className="login"
-              onSubmit={async (e) => {
-                e.preventDefault();
-                let f = e.currentTarget as any;
-                let file = f.project.files[0];
-                if (file.size !== 168) return M("파일 형식이 잘못되었습니다.");
-                let t = new Uint8Array(await file.arrayBuffer());
-                if (t.some((v) => v > 1))
-                  return M("올바른 프로젝트를 선택하세요.");
-                send("world", {
-                  body: f.worldName.value,
-                  target: t.join(""),
-                  update: f.update.value,
-                });
-              }}
-            >
-              <input
-                name="worldName"
-                required
-                maxLength={50}
-                placeholder="게임 이름"
-              />
-              <input type="file" accept=".cworld" name="project" required />
-              <select name="update">
-                <option value="">새 게임으로 게시</option>
-                {u.feed
-                  .filter((x: any) => x.kind === "world" && x.uid === u.id)
-                  .map((x: any) => (
-                    <option key={x.id} value={x.id}>
-                      {x.body} 업데이트
-                    </option>
-                  ))}
-              </select>
-              <button className="primary" disabled={busy}>
-                게시하기
-              </button>
-            </form>
-            <p>{msg}</p>
+            <Studio uid={u.id} />
             {u.feed
               .filter((x: any) => x.kind === "world")
               .map((x: any) => (
@@ -427,16 +393,12 @@ export function Hub({
       ) : (
         <>
           {tab === 16 && (
-            <>
-              <h2>
-                {u.nick} {u.admin ? "Ⓒ" : ""} {u.vip?.tier}
-              </h2>
-              <p>@{u.username}</p>
-              <small>계정 ID {u.id}</small>
-              {form("nick", "새 닉네임", "변경")}
-              {u.admin && <button onClick={() => go(18)}>관리자 페이지</button>}
-              <button onClick={() => send("logout")}>로그아웃</button>
-            </>
+            <Account
+              u={u}
+              refresh={refresh}
+              go={go}
+              logout={() => send("logout")}
+            />
           )}
           {tab === 6 && (
             <>

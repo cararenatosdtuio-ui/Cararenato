@@ -1916,11 +1916,11 @@ article {
   color: #83dfc4;
 }
 .wallet progress {
-  display:block;
-  height:10px;
-  width:100%;
-  margin:0 0 9px;
-  accent-color:#927bff;
+  display: block;
+  height: 10px;
+  width: 100%;
+  margin: 0 0 9px;
+  accent-color: #927bff;
 }
 .wallet button:disabled {
   opacity: 0.6;
@@ -2055,3 +2055,315 @@ article {
     top: 55px;
   }
 }
+
+/* Avatar fitting room */
+.wardrobe {
+  grid-template-columns: minmax(0, 1fr) minmax(390px, 1fr);
+  max-width: 1180px;
+  align-items: stretch;
+  gap: 16px;
+}
+.wardrobe > div {
+  background: #191b22;
+  border-color: #30333d;
+}
+.wardrobe .fitting {
+  position: relative;
+  display: flex;
+  align-items: center;
+  flex-direction: column;
+  justify-content: center;
+  background: radial-gradient(
+    ellipse at 50% 40%,
+    color-mix(in srgb, var(--stage) 62%, #323747),
+    #12151c 79%
+  );
+}
+.wardrobe .fitting .viewer {
+  width: 100% !important;
+  margin: 0;
+  flex: 1;
+  background: transparent !important;
+  min-height: 350px;
+}
+.wardrobe .viewer canvas {
+  background: none !important;
+}
+.wardrobe .stageActions {
+  display: flex;
+  justify-content: space-between;
+  width: 100%;
+  padding: 14px;
+  z-index: 1;
+}
+.wardrobe .stageActions button:not(.primary) {
+  background: #10132387;
+  border: 1px solid #ffffff22;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.wardrobe .stageDots button:not(.primary) {
+  width: 23px;
+  height: 23px;
+  padding: 0;
+  border-radius: 50%;
+  border: 2px solid #20212a;
+}
+.wardrobe .stageDots button[aria-pressed="true"] {
+  outline: 2px solid white;
+}
+.wardrobe .options {
+  gap: 20px;
+  padding: 23px;
+}
+.wardrobe .styles {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  background: #111219;
+  padding: 5px;
+  border-radius: 15px;
+  gap: 2px;
+}
+.wardrobe .styles button:not(.primary) {
+  padding: 12px 1px;
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  align-items: center;
+  background: transparent;
+  color: #bcbfce;
+  font-size: 13px;
+}
+.wardrobe .styles button[aria-pressed="true"] {
+  background: #36384c;
+  color: #fff;
+}
+.wardrobe .styleTiles {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(74px, 1fr));
+}
+.wardrobe .styleTiles button:not(.primary) {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 7px;
+  padding: 13px 4px;
+  background: linear-gradient(#303340, #242732);
+  border: 1px solid #393d49;
+  position: relative;
+  font-size: 13px;
+}
+.wardrobe .styleTiles button[aria-pressed="true"] {
+  color: #e4dfff;
+  border-color: #a392ff;
+  box-shadow: inset 0 0 18px #7764ff30;
+}
+.wardrobe .styleTiles span {
+  height: 34px;
+  display: grid;
+  place-items: center;
+  font-size: 23px;
+  color: #c2bdff;
+}
+.wardrobe .styleTiles button > svg {
+  position: absolute;
+  top: 6px;
+  right: 6px;
+  color: #a9f4da;
+}
+.wardrobe .looks form,
+.wardrobe .looks div,
+.wardrobe .looks button {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 8px;
+}
+.wardrobe .looks div button:first-child {
+  flex: 1;
+  justify-content: start;
+  overflow-wrap: anywhere;
+}
+.wardrobe .looks input {
+  flex: 1;
+  min-width: 0;
+  background: #11141b;
+  border-radius: 12px;
+  padding: 12px;
+  border: 1px solid #353747;
+  color: #fff;
+}
+.wardrobe input[type="file"] {
+  max-width: 100%;
+  margin: 12px 0;
+}
+.wardrobe input::file-selector-button {
+  border: 0;
+  border-radius: 9px;
+  padding: 10px 14px;
+  background: #383d51;
+  color: white;
+  cursor: pointer;
+}
+@media (max-width: 980px) {
+  .wardrobe {
+    grid-template-columns: 1fr;
+    max-width: 650px;
+  }
+  .wardrobe .fitting .viewer {
+    min-height: 228px;
+    flex: none;
+    height: 32vh !important;
+  }
+  .wardrobe .stageActions {
+    padding: 8px;
+  }
+  .wardrobe .options {
+    padding: 14px;
+  }
+  .wardrobe .styleTiles {
+    grid-template-columns: repeat(auto-fit, minmax(62px, 1fr));
+  }
+  .wardrobe .styleTiles button:not(.primary) {
+    font-size: 12px;
+  }
+}
+/* Account and security */
+.accountShell {
+  display: grid;
+  width: 100%;
+  grid-template-columns: 232px minmax(0, 1fr);
+  gap: 18px;
+  align-items: start;
+}
+.accountMenu,
+.accountSheet {
+  background: #191b22;
+  border: 1px solid #30333d;
+  border-radius: 20px;
+  padding: 16px;
+  display: grid;
+  gap: 16px;
+  min-width: 0;
+}
+.accountSheet {
+  padding: clamp(17px, 3vw, 32px);
+  gap: 17px;
+  grid-template-columns: minmax(0, 1fr);
+}
+.accountSheet h3,
+.accountLine,
+.identity,
+.hub .accountShell button,
+.accountSheet .statusBar {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  overflow-wrap: anywhere;
+}
+.accountSheet label,
+.identity small {
+  display: block;
+  color: #adb4c7;
+  font-size: 14px;
+}
+.identity {
+  padding: 4px 0 18px;
+  border-bottom: 1px solid #323642;
+}
+.identity b {
+  background: linear-gradient(140deg, #9475fb, #4151b9);
+  display: grid;
+  place-items: center;
+  flex: 0 0 46px;
+  height: 46px;
+  border-radius: 15px;
+  font-size: 23px;
+}
+.identity strong {
+  display: block;
+  margin-bottom: 5px;
+}
+.accountSheet code {
+  overflow-wrap: anywhere;
+  color: #b8c2de;
+  font-size: 14px;
+}
+.accountTabs {
+  display: grid;
+  gap: 5px;
+}
+.hub .accountMenu button:not(.primary) {
+  justify-content: start;
+  background: transparent;
+  color: #c3c8d8;
+  border: 0;
+  padding: 14px;
+  border-radius: 12px;
+}
+.hub .accountMenu button[aria-pressed="true"],
+.hub .accountMenu button:hover {
+  background: #343451;
+  color: #eeeaff;
+}
+.hub .accountMenu button.exitAccount {
+  color: #ff9aab;
+}
+.accountLine {
+  border-top: 1px solid #363947;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  padding-top: 16px;
+}
+.accountSheet .statusBar {
+  border-radius: 12px;
+  background: #242735;
+  color: #ccdbfa;
+  line-height: 1.6;
+  padding: 14px;
+}
+.accountSheet p {
+  line-height: 1.65;
+}
+.verifiedTick {
+  display: inline-grid;
+  place-items: center;
+  vertical-align: middle;
+  color: #102619;
+  background: #6ee3ac;
+  border-radius: 50%;
+  font: bold 12px/1 sans-serif;
+  width: 16px;
+  height: 16px;
+}
+@media (max-width: 820px) {
+  .accountShell {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .accountMenu {
+    position: relative;
+  }
+  .accountTabs {
+    grid-template-columns: repeat(3, 1fr);
+  }
+  .hub .accountMenu button:not(.primary) {
+    justify-content: center;
+    font-size: 13px;
+    padding: 10px 2px;
+    gap: 4px;
+  }
+  .accountMenu .exitAccount {
+    position: absolute;
+    right: 14px;
+    top: 18px;
+  }
+  .identity {
+    padding-right: 88px;
+  }
+  .accountTabs button svg {
+    display: none;
+  }
+}
+.studioConnect{background:linear-gradient(135deg,#232944,#151722 70%);padding:22px;border-radius:18px;border:1px solid #35394d;margin:20px 0}
+.studioConnect h3{margin:14px 0}.studioConnect>div{display:flex;justify-content:space-between;flex-wrap:wrap;padding:14px 0;border-top:1px solid #ffffff1f;gap:10px;overflow-wrap:anywhere}.studioConnect span{font-size:13px;color:#acb8ce}.studioConnect input{width:100%;max-width:410px}

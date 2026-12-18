@@ -292,7 +292,14 @@ export function Social({
               <article className="person" key={m.id}>
                 <i>{m.nick.slice(0, 1)}</i>
                 <div>
-                  <strong>{m.nick}</strong>
+                  <strong>
+                    {m.nick}{" "}
+                    {!!m.verified && (
+                      <span title="이메일 인증 완료" className="verifiedTick">
+                        ✓
+                      </span>
+                    )}
+                  </strong>
                   <small>
                     @{m.username}
                     {friend(m) && m.room != null ? " · 플레이 중" : ""}

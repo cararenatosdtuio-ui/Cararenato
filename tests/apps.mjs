@@ -57,3 +57,30 @@ for(const spacing of [2,3]){
  finish()
 }
 console.log('PASS game loop walks 4.75 studs but not 8.75 without jump')
+{
+ const studio=readFileSync('public/Cararenato-Studio.exe')
+ assert.equal(studio.readUInt16LE(studio.readUInt32LE(60)+4),0x8664)
+ assert(studio.includes(Buffer.from('cararenato-studio://link/','utf16le')))
+ assert(studio.includes(Buffer.from(origin+'api/studio')))
+ assert(!readFileSync('app/page.tsx','utf8').includes('className="tips"'))
+ const {studioCloud}=await import('../desktop/studio/cloud.js')
+ const nodes={},calls=[],store=new Map()
+ globalThis.document={getElementById:id=>nodes[id]??={close(){}}}
+ globalThis.localStorage={getItem:k=>store.get(k)||null,setItem:(k,v)=>store.set(k,v)}
+ globalThis.location={hash:'#'+crypto.randomUUID(),replace(){}}
+ globalThis.confirm=()=>true
+ const prev=globalThis.fetch
+ globalThis.fetch=async(url,opts)=>{
+ assert.equal(url,origin+'api/studio')
+ const b=JSON.parse(opts.body);calls.push(b)
+ return Response.json(b.op==='pair'?{uid:'u1',username:'a',token:crypto.randomUUID()}:{ts:calls.length})
+ }
+ const cloud=studioCloud(()=>JSON.stringify({version:1,parts:[]}),()=>{})
+ const tick=()=>new Promise(resolve=>setImmediate(resolve))
+ cloud.start();await tick()
+ cloud.changed();cloud.flush();cloud.fresh();cloud.changed();nodes.publish.onclick();await tick()
+ assert.deepEqual(calls.map(c=>c.op),['pair','save','save','publish'])
+ assert.equal(calls[2].rev,2);assert.equal(calls[1].id,calls[2].id);assert.notEqual(calls[2].id,calls[3].id)
+ globalThis.fetch=prev
+ console.log('PASS Studio x64 protocol, account pairing, queued edits and separate projects')
+}

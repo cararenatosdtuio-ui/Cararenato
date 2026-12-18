@@ -25,3 +25,9 @@ ffmpeg -loglevel error -f lavfi -i color=blue:s=160x90:d=1 -y /tmp/clip.mp4
 ffmpeg -loglevel error -f lavfi -i sine=frequency=220:duration=1 -y /tmp/music.wav
 node tests/media.mjs
 ```
+
+## Studio 0.7 및 계정 인증
+
+Windows에서 Studio를 설치하고 사이트의 만들기 → Studio 실행 및 연결을 선택합니다. 연결 코드는 3분 동안 한 번만 사용할 수 있습니다. Studio에서 계정을 확인하면 현재 프로젝트와 이후 변경 사항을 비공개로 저장합니다. 공개된 게임은 게시 버튼으로 갱신합니다. 웹 플레이어는 7×24 발판 배치만 지원합니다. Studio에서 계정 이름을 누르면 비공개 원본을 다시 열 수 있습니다. 프로젝트를 전환하거나 종료하기 전에 계정 저장 상태를 확인하세요. 오프라인 백업에는 Ctrl+S를 사용합니다. 웹 세션 만료 또는 로그아웃 후에는 다시 연결해야 합니다.
+
+이메일 인증은 서버 비밀 설정에 RESEND_API_KEY 및 CARARENATO_MAIL_FROM(인증된 발신 주소)이 있어야 발송됩니다. 이 값을 소스에 저장하지 마세요. node tests/integration.mjs는 실제 메일을 보내지 않고 인증과 Studio API를 검사합니다.

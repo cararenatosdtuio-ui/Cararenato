@@ -38,7 +38,7 @@ int bridge(float X,float Z){
  if(fabs(a)>8||fabs(b)>8)continue;
  for(int m=0;m<=2&&i+m<24;m++)for(int n=-2;n<=2;n++){
  if(j+n<0||j+n>=7||(!m&&n<=0)||!map.t[i+m][j+n])continue;
- float dx=fabs(n)*4-3.25f,dz=m*4-3.25f,u=n<0?-a:a;
+ float dx=abs(n)*4-3.25f,dz=m*4-3.25f,u=n<0?-a:a;
  if(!m){if(fabs(b)<=1.625&&u>=1.625&&u<=1.625+dx)return 1;}
  else if(!n){if(fabs(a)<=1.625&&b>=1.625&&b<=1.625+dz)return 1;}
  else if(hypot(dx,dz)<=5){
@@ -129,6 +129,9 @@ int WINAPI WinMain(HINSTANCE inst,HINSTANCE prev,LPSTR cmd,int show){
  WCHAR src[MAX_PATH],shortcut[MAX_PATH],args[1024];GetModuleFileNameW(NULL,src,MAX_PATH);SHGetFolderPathW(NULL,CSIDL_LOCAL_APPDATA,NULL,0,dir);wcscat(dir,L"\\Cararenato");CreateDirectoryW(dir,NULL);swprintf(dest,MAX_PATH,L"%ls\\%ls.exe",dir,TITLE);swprintf(autosave,MAX_PATH,L"%ls\\autosave.cworld",dir);
 SHGetFolderPathW(NULL,CSIDL_PROGRAMS,NULL,0,shortcut);wcscat(shortcut,L"\\" TITLE L".lnk");
 if(!strcmp(cmd,"/remove")){
+#ifdef STUDIO
+RegDeleteTreeW(HKEY_CURRENT_USER,L"Software\\Classes\\cararenato-studio");
+#endif
 #if !defined(STUDIO) && !defined(ONLINE)
 RegDeleteTreeW(HKEY_CURRENT_USER,L"Software\\Classes\\cararenato");
 #endif
@@ -137,6 +140,8 @@ int choice=_wcsicmp(src,dest)?MessageBoxW(NULL,L"시작 메뉴에 설치하시�
 if(!CopyFileW(src,dest,FALSE)){MessageBoxW(NULL,L"Close the installed copy and retry.",TITLE,MB_OK);return 1;}
 #if !defined(STUDIO) && !defined(ONLINE)
 reg(L"Software\\Classes\\cararenato",NULL,L"URL:Cararenato");reg(L"Software\\Classes\\cararenato",L"URL Protocol",L"");swprintf(args,1024,L"\"%ls\" \"%%1\"",dest);reg(L"Software\\Classes\\cararenato\\shell\\open\\command",NULL,args);
+#elif defined(STUDIO)
+reg(L"Software\\Classes\\cararenato-studio",NULL,L"URL:Cararenato Studio");reg(L"Software\\Classes\\cararenato-studio",L"URL Protocol",L"");swprintf(args,1024,L"\"%ls\" \"%%1\"",dest);reg(L"Software\\Classes\\cararenato-studio\\shell\\open\\command",NULL,args);
 #endif
 CoInitialize(NULL);IShellLinkW *link;IPersistFile *f;if(SUCCEEDED(CoCreateInstance(&CLSID_ShellLink,NULL,CLSCTX_INPROC_SERVER,&IID_IShellLinkW,(void**)&link))){link->lpVtbl->SetPath(link,dest);if(SUCCEEDED(link->lpVtbl->QueryInterface(link,&IID_IPersistFile,(void**)&f))){f->lpVtbl->Save(f,shortcut,TRUE);f->lpVtbl->Release(f);}link->lpVtbl->Release(link);}CoUninitialize();
 swprintf(args,1024,L"\"%ls\" /remove",dest);reg(L"Software\\Microsoft\\Windows\\CurrentVersion\\Uninstall\\" TITLE,L"DisplayName",TITLE);reg(L"Software\\Microsoft\\Windows\\CurrentVersion\\Uninstall\\" TITLE,L"UninstallString",args);ShellExecuteW(NULL,L"open",dest,NULL,NULL,SW_SHOW);return 0;}

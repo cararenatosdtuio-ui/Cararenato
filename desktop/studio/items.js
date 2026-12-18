@@ -3,7 +3,7 @@ import { kit, character, readItem } from "../../public/rig.js";
 import { renderer } from "../../public/software.js";
 import { OrbitControls } from "./OrbitControls.js";
 
-export function itemWorkshop(saveAs) {
+export function itemWorkshop(saveAs, saveItem) {
   const $ = (id) => document.getElementById(id),
     dialog = $("items"),
     select = $("layers");
@@ -202,6 +202,7 @@ export function itemWorkshop(saveAs) {
     idx = 0;
     edit();
   };
+  $("itemCloud").onclick=async()=>{try{await saveItem(readItem(item))}catch(e){alert(e.message)}}
   $("itemSave").onclick = () => {
     try {
       saveAs("Cararenato.citem", JSON.stringify(readItem(item)));

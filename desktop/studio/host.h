@@ -105,6 +105,16 @@ static int studioMain(HINSTANCE inst){
  DWORD len=sizeof(documentPath)/sizeof(WCHAR);
  if(!extract(inst,101,html)||!extract(inst,102,dll)||FAILED(UrlCreateFromPathW(html,documentPath,&len,0))){failure();return 1;}
 #endif
+#ifdef STUDIO
+ int argc=0; LPWSTR *argv=CommandLineToArgvW(GetCommandLineW(),&argc);
+ const WCHAR *prefix=L"cararenato-studio://link/";
+ if(argv&&argc==2&&!wcsncmp(argv[1],prefix,wcslen(prefix))){
+ LPCWSTR code=argv[1]+wcslen(prefix);
+ if(wcslen(code)==36&&wcsspn(code,L"0123456789abcdef-")==36&&wcslen(documentPath)<4050){
+ wcscat(documentPath,L"#");wcscat(documentPath,code);
+ }}
+ if(argv)LocalFree(argv);
+#endif
  HMODULE mod=LoadLibraryExW(dll,NULL,LOAD_LIBRARY_SEARCH_SYSTEM32|LOAD_LIBRARY_SEARCH_DLL_LOAD_DIR);
  typedef HRESULT (STDAPICALLTYPE *Start)(PCWSTR,PCWSTR,ICoreWebView2EnvironmentOptions*,ICoreWebView2CreateCoreWebView2EnvironmentCompletedHandler*);
  Start start=mod?(Start)GetProcAddress(mod,"CreateCoreWebView2EnvironmentWithOptions"):NULL;

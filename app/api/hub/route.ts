@@ -23,7 +23,8 @@ export async function GET(r:Request){
  await db().batch([sql("UPDATE members SET canato=canato+50,canto=canto+100 WHERE id=? AND NOT EXISTS(SELECT 1 FROM entries WHERE id=?)",u.id,reward),sql("INSERT OR IGNORE INTO entries VALUES(?,?,'bonus','','VIP+',?)",reward,u.id,now)])
  u=await session(r)
  }
- const people=await sql(`SELECT m.id,m.username,m.nick,
+ const verified=!!await sql("SELECT 1 FROM entries WHERE kind='verifiedEmail' AND uid=?",u.id).first()
+ const people=await sql(`SELECT m.id,m.username,m.nick,EXISTS(SELECT 1 FROM entries v WHERE v.kind='verifiedEmail' AND v.uid=m.id) verified,
  EXISTS(SELECT 1 FROM edges WHERE uid=?1 AND other=m.id AND kind='friend') sent,
  EXISTS(SELECT 1 FROM edges WHERE other=?1 AND uid=m.id AND kind='friend') received,
  EXISTS(SELECT 1 FROM edges WHERE uid=?1 AND other=m.id AND kind='follow') following,
@@ -36,7 +37,7 @@ export async function GET(r:Request){
  AND NOT EXISTS(SELECT 1 FROM edges WHERE kind='block' AND ((uid=?1 AND other=m.id) OR (uid=m.id AND other=?1)))
  ORDER BY e.ts DESC,e.rowid DESC LIMIT 100`,u.id,admin(u)?1:0).all()
  const groups=await sql(`SELECT e.id,e.uid,e.body,m.nick,(e.uid=?1 OR EXISTS(SELECT 1 FROM edges WHERE uid=?1 AND other=e.id AND kind='member')) joined FROM entries e JOIN members m ON m.id=e.uid WHERE e.kind='group' AND m.blocked=0 AND NOT EXISTS(SELECT 1 FROM edges WHERE kind='block' AND ((uid=?1 AND other=m.id) OR (uid=m.id AND other=?1))) ORDER BY joined DESC,e.ts DESC LIMIT 200`,u.id).all()
- delete u.hash;return reply({...u,vip,goldPrice:goldPrice(vip),admin:admin(u),unlimited:admin(u),groups:groups.results,people:people.results,feed:feed.results})
+ delete u.hash;return reply({...u,verified,vip,goldPrice:goldPrice(vip),admin:admin(u),unlimited:admin(u),groups:groups.results,people:people.results,feed:feed.results})
 }
 export async function POST(r:Request){
  if(!same(r)||!r.headers.get('content-type')?.startsWith('application/json'))return fail('요청 출처 오류',403)

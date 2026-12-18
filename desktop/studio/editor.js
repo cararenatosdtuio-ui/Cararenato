@@ -1,3 +1,4 @@
+import {studioCloud} from "./cloud.js";
 import { itemWorkshop } from "./items.js";
 import { walkways } from "../../public/world.js";
 import * as T from "../../public/three.js";
@@ -12,7 +13,6 @@ import {
   script,
   parse,
   legacy,
-  exportGrid,
 } from "./project.mjs";
 const $ = (id) => document.getElementById(id),
   on = (id, fn) => ($(id).onclick = fn);
@@ -192,7 +192,9 @@ function select(i) {
         .includes($("filter").value.trim().toLowerCase())
     )
       return;
-    b.textContent = "  ◇   " + a.name + (a.code ? "   ‹/›" : "");
+    b.style.setProperty("--tint",a.color);
+    b.ondblclick=focusPart;
+    b.textContent = a.name + (a.code ? "   ‹/›" : "");
     b.classList.toggle("active", j === index);
     b.onclick = () => select(j);
     list.append(b);
@@ -266,6 +268,7 @@ function json() {
   return JSON.stringify({ version: 1, parts });
 }
 function saveLocal() {
+  cloud.changed();
   try {
     localStorage.setItem(storage, json());
     $("status").textContent =
@@ -316,8 +319,9 @@ function template(obby) {
   ];
 }
 function replace(p) {
-  if (!confirm("현재 작업을 바꾸시겠습니까? Ctrl+Z로 되돌릴 수 있습니다."))
+  if (!confirm("현재 작업을 바꾸시겠습니까? 필요하면 먼저 Ctrl+S로 백업하세요."))
     return;
+  cloud.flush();cloud.fresh(); stack.length=0;cursor=-1;
   parts = p;
   index = 0;
   commit();
@@ -473,21 +477,9 @@ function saveAs(name, data) {
   setTimeout(() => URL.revokeObjectURL(a.href), 30000);
   log("저장 요청 · " + name);
 }
-itemWorkshop(saveAs);
+const cloud=studioCloud(json,data=>{parts=parse(data);index=0;stack.length=0;cursor=-1;commit();home()})
+itemWorkshop(saveAs,cloud.saveItem);
 on("save", () => saveAs("Cararenato.cstudio", json()));
-on("publish", () => {
-  try {
-    const out = exportGrid(parts);
-    if (
-      confirm(
-        "웹용 .cworld에는 원점 스폰과 7×24 격자 안의 발판 위치만 저장됩니다. 회전·높이·장식·스크립트는 .cstudio로 별도 저장하세요.",
-      )
-    )
-      saveAs("Cararenato.cworld", out);
-  } catch (e) {
-    log(e.message);
-  }
-});
 on("open", () => $("file").click());
 $("file").onchange = async (e) => {
   const f = e.target.files[0];
@@ -624,7 +616,7 @@ canvas.addEventListener("wheel", (e) => {
 window.onblur = () => keys.clear();
 window.onkeyup = (e) => keys.delete(e.code);
 window.onkeydown = (e) => {
-  if ($("items").open || $("dialog").open || $("builder").open) return;
+  if ($("cloud").open || $("items").open || $("dialog").open || $("builder").open) return;
   if (e.code === "F5" || (playing && e.code === "Escape")) {
     e.preventDefault();
     if (!e.repeat) play();
@@ -760,7 +752,49 @@ try {
   index = 2;
   log("Studio 준비 완료 · 파트를 선택하고 축을 드래그하세요.");
 }
+const panes=["tools","tree","props","out"]
+function panelState(hidden){
+ for(const name of panes){
+ document.body.classList.toggle("hide-"+name,hidden.includes(name))
+ document.querySelector('[data-pane="'+name+'"]').classList.toggle("active",!hidden.includes(name))
+ }
+ try{localStorage.studioPanes=JSON.stringify(hidden)}catch{}
+}
+function hiddenPanes(){return panes.filter(n=>document.body.classList.contains("hide-"+n))}
+function ribbon(tab){
+ for(const b of document.querySelectorAll("[data-tab]"))b.classList.toggle("active",b.dataset.tab===tab)
+ for(const group of document.querySelectorAll("[data-when]"))group.hidden=!group.dataset.when.split(" ").includes(tab)
+}
+for(const b of document.querySelectorAll("[data-tab]"))b.onclick=()=>ribbon(b.dataset.tab)
+for(const b of document.querySelectorAll("[data-pane]"))b.onclick=()=>{
+ const hidden=hiddenPanes(),key=b.dataset.pane
+ panelState(hidden.includes(key)?hidden.filter(k=>k!==key):[...hidden,key])
+}
+try{panelState(JSON.parse(localStorage.studioPanes))}catch{panelState([])}
+ribbon("home")
+on("restore",()=>panelState([]))
+let previous=[]
+on("clean",()=>{const hidden=hiddenPanes();if(hidden.length===4)panelState(previous);else{previous=hidden;panelState(panes)}})
+on("command",()=>{panelState(hiddenPanes().filter(k=>k!=="out"));$("cmd").focus()})
+on("local",()=>{const active=$("local").classList.toggle("active");tool.setSpace(active?"local":"world")})
+on("align",()=>{
+ const box=new T.Box3().setFromObject(nodes[index])
+ parts[index].p[1]=clamp(parts[index].p[1]-box.min.y,"p");commit()
+})
+on("turn",()=>{const a=parts[index];a.r[1]=(a.r[1]+90)%360;commit()})
+on("flat",()=>{parts[index].r=[0,0,0];commit()})
+for(const [id,dir] of [["front",[0,0,1]],["above",[0,1,.0001]],["side",[1,0,0]]])on(id,()=>{
+ const o=nodes[index];orbit.target.copy(o.position)
+ cam.position.copy(o.position).add(new V(...dir).multiplyScalar(Math.max(5,...o.scale.toArray())*1.65));orbit.update()
+})
+for(const [id,v] of [["spin",45],["float",1],["bounce",15]])on(id,()=>{
+ $("script").click()
+ const lines=$("code").value.split("\n").filter(line=>line.trim()&&line.trim().split(/\s+/)[0]!==id)
+ $("code").value=[...lines,id+" "+v].join("\n")
+})
+
 commit();
+cloud.start();
 snapping();
 $("translate").click();
 function loop(t) {
