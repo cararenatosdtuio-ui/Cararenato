@@ -2,14 +2,9 @@
 import { useEffect, useRef, useState } from "react";
 import { Hub, Downloads, Viewer } from "./hub";
 import {
+  UserRoundPlus,
   Menu,
   Gem,
-  Sparkles,
-  Layers3,
-  LayoutGrid,
-  UserRound,
-  ArrowDownToLine,
-  Signal,
   Bell,
   Store,
   Users,
@@ -30,19 +25,13 @@ import {
   Search,
   Download,
   Play,
-  ChevronLeft,
   ChevronRight,
   X,
   Clock3,
   Diamond,
-  Gamepad2,
-  Plus,
   Monitor,
-  Smartphone,
   Check,
   RotateCcw,
-  Flame,
-  Star,
 } from "lucide-react";
 const names = [
   "스카이 아일랜드",
@@ -135,12 +124,18 @@ const icons = [
 ];
 const labels = [...menu, "알림", "관리자"];
 const groups = [
-  { name: "게임", ids: [0, 1, 2, 3] },
-  { name: "내 공간", ids: [4, 6, 5, 14, 15] },
-  { name: "소셜", ids: [7, 8, 9, 10] },
-  { name: "미디어", ids: [11, 12, 13] },
-  { name: "계정", ids: [17, 16] },
+  [0, 1, 4, 6, 5],
+  [7, 8, 9, 10],
+  [2, 3, 11, 12, 13],
+  [14, 15, 16],
 ];
+function square(i: number) {
+  return {
+    backgroundImage: "url(/squares.png)",
+    backgroundPosition:
+      [0.32, 50, 99.68][i % 3] + "% " + (i < 3 ? ".55%" : "99.45%"),
+  };
+}
 const descriptions = [
   "구름 위 떠 있는 섬을 건너 숨겨진 보석을 모아 보세요.",
   "보랏빛 수정이 빛나는 숲에서 마법의 길을 찾아보세요.",
@@ -159,7 +154,7 @@ function Head() {
 export default function Page() {
   const [tab, T] = useState(0),
     [q, Q] = useState(""),
-    [sel, F] = useState(0),
+    [compact, collapse] = useState(false),
     [p, P] = useState(base),
     [modal, M] = useState(false),
     [game, G] = useState(-1),
@@ -173,7 +168,7 @@ export default function Page() {
   const [drawer, D] = useState(false),
     [finding, H] = useState(false);
   const search = useRef<HTMLInputElement>(null);
-  const finger = useRef(0);
+
   useEffect(() => {
     const shortcut = (e: KeyboardEvent) => {
       if (e.key === "Escape") {
@@ -367,27 +362,32 @@ export default function Page() {
           : tab === 3
             ? p.recent
             : home
-              ? [1, 2, 4, 3, 5, 0]
+              ? [0, 1, 2, 3, 4, 5]
               : [0, 1, 2, 3, 4, 5]
     ).filter(
       (i) =>
         (names[i] + types[i]).includes(q.trim()) &&
         (filter === "전체" || levels[i] === filter),
     );
-  function cards(ids: number[]) {
+  const friends = (u?.people || []).filter((m: any) => m.sent && m.received);
+  const unread = (u?.people || []).filter(
+    (m: any) => m.received && !m.sent,
+  ).length;
+  function cards(ids: number[], wide = false) {
     return (
-      <div className="cards">
+      <div className={wide ? "cards history" : "cards"}>
         {ids.map((i) => (
           <article key={i} data-world={i}>
             <button className="tile" onClick={() => K(i)}>
-              <div className="cover" style={art(i % 6)}>
+              <div className="cover" style={wide ? art(i % 6) : square(i % 6)}>
                 <span className="hover">
                   <Play fill="white" />
                 </span>
               </div>
               <strong>{names[i]}</strong>
               <small>
-                <span>{types[i]}</span>
+                <Gem size={14} />
+                <span>보석 {9 + i * 2}개</span>
                 <i />
                 {levels[i]}
                 {p.done.includes(i) && <Check size={15} aria-label="완료" />}
@@ -409,13 +409,17 @@ export default function Page() {
     );
   }
   return (
-    <div style={{ "--shirt": p.color } as any}>
+    <div
+      className={compact ? "shell compact" : "shell"}
+      style={{ "--shirt": p.color } as any}
+    >
       <header>
         <div className="bar">
           <button
             className="burger"
-            aria-label="전체 메뉴"
-            onClick={() => D(true)}
+            aria-label="사이드바 전환"
+            aria-expanded={!compact}
+            onClick={() => collapse(!compact)}
           >
             <Menu />
           </button>
@@ -423,17 +427,6 @@ export default function Page() {
             <img src="/mark.svg" alt="" />
             <span>Cararenato</span>
           </button>
-          <nav>
-            {[0, 1, 6, 5].map((i) => (
-              <button
-                key={i}
-                onClick={() => go(i)}
-                className={tab === i && !q ? "current" : ""}
-              >
-                {i === 1 ? "탐색" : menu[i]}
-              </button>
-            ))}
-          </nav>
           <button
             className="lens"
             aria-label="검색 열기"
@@ -449,7 +442,7 @@ export default function Page() {
             <input
               ref={search}
               aria-label="게임 검색"
-              placeholder="게임, 사용자 검색"
+              placeholder="게임 및 사용자 검색"
               value={q}
               onChange={(e) => {
                 Q(e.target.value);
@@ -515,57 +508,60 @@ export default function Page() {
           );
         })}
       </footer>
-      {drawer && (
-        <div className="overlay drawer" onClick={() => D(false)}>
-          <aside
-            role="dialog"
-            aria-label="전체 메뉴"
-            onClick={(e) => e.stopPropagation()}
-          >
-            <button
-              className="close"
-              aria-label="닫기"
-              onClick={() => D(false)}
-              autoFocus
-            >
-              <X />
-            </button>
-            <button className="account" onClick={() => go(16)}>
-              <Head />
-              <span>
-                {u?.nick || "게스트"}
-                <small>{u ? status : "로그인 또는 회원가입"}</small>
-              </span>
-            </button>
-            {groups.map((g) => (
-              <section key={g.name}>
-                <h3>{g.name}</h3>
-                {g.ids.map((i) => {
-                  const Icon = icons[i];
-                  return (
-                    <button
-                      key={i}
-                      className={tab === i ? "current" : ""}
-                      onClick={() => go(i)}
-                    >
-                      <Icon />
-                      {labels[i]}
-                    </button>
-                  );
-                })}
-              </section>
-            ))}
-            <button
-              onClick={() => {
-                D(false);
-                M(true);
-              }}
-            >
-              <Download />앱 다운로드
-            </button>
-          </aside>
-        </div>
-      )}
+      {drawer && <div className="scrim" onClick={() => D(false)} />}
+      <aside className={drawer ? "opened" : ""} aria-label="전체 메뉴">
+        <button
+          className="dismiss"
+          aria-label="메뉴 닫기"
+          onClick={() => D(false)}
+        >
+          <X />
+        </button>
+        <button
+          className="account"
+          onClick={() => go(16)}
+          title={u?.nick || "게스트"}
+        >
+          <Head />
+          <span>
+            {u?.nick || "게스트"}
+            <small>{u ? status : "로그인 또는 회원가입"}</small>
+          </span>
+        </button>
+        <nav>
+          {groups.map((group, index) => (
+            <section key={index}>
+              {group.map((i) => {
+                const Icon = icons[i];
+                return (
+                  <button
+                    key={i}
+                    title={labels[i]}
+                    aria-label={labels[i]}
+                    className={tab === i && !q ? "current" : ""}
+                    onClick={() => go(i)}
+                  >
+                    <Icon />
+                    <span>{labels[i]}</span>
+                    {i === 7 && unread > 0 && <b>{unread}</b>}
+                  </button>
+                );
+              })}
+            </section>
+          ))}
+        </nav>
+        <button
+          className="sideDownload"
+          title="앱 다운로드"
+          onClick={() => {
+            D(false);
+            M(true);
+          }}
+        >
+          <Download />
+          <span>앱 다운로드</span>
+        </button>
+      </aside>
       <main key={q ? "results" : tab} data-tab={tab}>
         {q &&
           u &&
@@ -577,89 +573,64 @@ export default function Page() {
               </button>
             ))}
         {home && (
-          <section
-            className="hero"
-            aria-label="추천 게임"
-            onTouchStart={(e) => (finger.current = e.touches[0].clientX)}
-            onTouchEnd={(e) => {
-              let dx = e.changedTouches[0].clientX - finger.current;
-              if (Math.abs(dx) > 55) F((sel + (dx > 0 ? 5 : 1)) % 6);
-            }}
-          >
-            <div
-              key={sel}
-              className={"scene scene" + sel}
-              style={sel ? art(sel) : undefined}
-            />
-            <div className="shade" />
-            <div className="intro" key={"intro" + sel}>
-              <b>
-                <Sparkles size={16} fill="currentColor" />
-                오늘의 추천
-              </b>
-              <h1>{names[sel]}</h1>
-              <div className="meta">
-                <Gamepad2 />
-                {types[sel]}
-                <i />
-                <Signal />
-                {levels[sel]}
-                <i />
-                <Gem />
-                보석 {9 + sel * 2}개
-              </div>
-              <p>{descriptions[sel]}</p>
-              <div className="actions">
-                <button className="primary" onClick={() => K(sel)}>
-                  <Play fill="currentColor" />
-                  플레이
-                </button>
-                {fav(sel)}
-              </div>
-            </div>
-            <div className="dots">
-              {names.slice(0, 6).map((n, i) => (
-                <button
-                  aria-label={n}
-                  key={n}
-                  className={sel === i ? "on" : ""}
-                  onClick={() => F(i)}
-                />
-              ))}
-            </div>
-            <div className="cycle">
-              <span>
-                0{sel + 1}
-                <em>/</em>
-                <small>06</small>
-              </span>
-              <button aria-label="이전" onClick={() => F((sel + 5) % 6)}>
-                <ChevronLeft />
-              </button>
-              <button aria-label="다음" onClick={() => F((sel + 1) % 6)}>
+          <>
+            <h1>홈</h1>
+            <div className="title friendsTitle">
+              <h2>친구{u && <span> ({friends.length})</span>}</h2>
+              <button onClick={() => go(7)}>
+                모두 보기
                 <ChevronRight />
               </button>
             </div>
-          </section>
+            <div className={"friends" + (friends.length ? "" : " invite")}>
+              <button
+                className="addFriend"
+                onClick={() => go(7)}
+                aria-label="친구 추가"
+              >
+                <i>
+                  <UserRoundPlus />
+                </i>
+                {friends.length > 0 && <span>친구 추가</span>}
+              </button>
+              {friends.length === 0 ? (
+                <>
+                  <div className="hello">
+                    <strong>친구와 함께 플레이하세요</strong>
+                    <small>
+                      {u
+                        ? "사용자를 찾아 첫 친구 요청을 보내세요."
+                        : "로그인하고 친구를 추가해 보세요."}
+                    </small>
+                  </div>
+                  <button className="find" onClick={() => go(7)}>
+                    친구 찾기
+                  </button>
+                  <div className="characters" aria-hidden="true" />
+                </>
+              ) : (
+                friends.map((m: any) => (
+                  <button
+                    className="buddy"
+                    key={m.id}
+                    onClick={() => go(8)}
+                    title={m.nick}
+                  >
+                    <i>{m.nick.slice(0, 1)}</i>
+                    <span>{m.nick}</span>
+                  </button>
+                ))
+              )}
+            </div>
+          </>
         )}
         {(tab < 4 || q) && (
           <>
             <div className="title">
-              <h2>
-                {home ? (
-                  <>
-                    <Gamepad2 />
-                    추천 게임
-                  </>
-                ) : q ? (
-                  "검색 결과"
-                ) : (
-                  menu[tab]
-                )}
-              </h2>
+              <h2>{home ? <>추천 게임</> : q ? "검색 결과" : menu[tab]}</h2>
               {home && (
                 <button onClick={() => go(1)}>
-                  전체 보기
+                  모두 보기
                   <ChevronRight />
                 </button>
               )}
@@ -690,22 +661,22 @@ export default function Page() {
                 ))}
               </div>
             )}
-            {cards(home ? list.filter((i) => i !== sel) : list)}
+            {cards(list)}
             {home && p.recent.length > 0 && (
               <>
-                <h2>
-                  <Clock3 />
-                  최근 플레이
-                </h2>
-                {cards(p.recent)}
+                <div className="title">
+                  <h2>최근 플레이</h2>
+                  <button onClick={() => go(3)}>
+                    모두 보기
+                    <ChevronRight />
+                  </button>
+                </div>
+                {cards(p.recent.slice(0, 4), true)}
               </>
             )}
             {home && (
               <>
-                <h2>
-                  <LayoutGrid />
-                  바로가기
-                </h2>
+                <h2>바로가기</h2>
                 <div className="shortcuts">
                   {["아바타 꾸미기", "게임 만들기", "앱 다운로드"].map(
                     (name, i) => (
@@ -728,6 +699,7 @@ export default function Page() {
                           </small>
                         </span>
                         <i />
+                        <ChevronRight />
                       </button>
                     ),
                   )}
@@ -808,21 +780,6 @@ export default function Page() {
               </div>
             </>
           )}
-        {home && u && (
-          <>
-            <h2>친구</h2>
-            <div className="filters">
-              {u.people
-                .filter((m: any) => m.received && m.sent)
-                .map((m: any) => (
-                  <button key={m.id} onClick={() => go(8)}>
-                    {m.nick}
-                  </button>
-                ))}
-              <button onClick={() => go(7)}>친구 찾기</button>
-            </div>
-          </>
-        )}
         {home && p.fav.length > 0 && (
           <>
             <h2>
@@ -843,13 +800,14 @@ export default function Page() {
             <button className="close" onClick={() => K(-1)} aria-label="닫기">
               <X />
             </button>
-            <div
-              className={"preview scene" + pick}
-              style={pick ? art(pick) : undefined}
-            />
+            <div className="preview" style={art(pick)} />
             <h2>{names[pick]}</h2>
-            <p>발판을 건너 보석 {9 + 2 * pick}개를 모두 모으세요.</p>
+            <small>
+              {types[pick]} · {levels[pick]} · 보석 {9 + 2 * pick}개
+            </small>
+            <p>{descriptions[pick]}</p>
             <a className="primary" href={"cararenato://play/" + pick}>
+              <Monitor />
               Windows 플레이어로 열기
             </a>
             <button
@@ -859,6 +817,7 @@ export default function Page() {
                 K(-1);
               }}
             >
+              <Play />
               브라우저에서 플레이
             </button>
             <button
