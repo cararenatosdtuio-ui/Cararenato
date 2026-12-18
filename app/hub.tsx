@@ -3,47 +3,47 @@ import { useState, useEffect, useRef } from "react";
 import { Download, Monitor, Smartphone } from "lucide-react";
 export function Downloads() {
   return (
-    <>
-      <h2>앱 다운로드</h2>
-      <div className="downloads">
-        <h3>
-          <Monitor />
-          Windows 10 · 11 x64
-        </h3>
-        <a download href="/Cararenato-Player.exe" className="primary">
+    <div className="downloads">
+      <h2>
+        <Download />앱 다운로드
+      </h2>
+      {["Player", "Studio", "Android"].map((app, i) => (
+        <a
+          key={app}
+          download
+          href={"/Cararenato-" + app + (i === 2 ? ".apk" : ".exe")}
+        >
+          <i>{i === 2 ? <Smartphone /> : <Monitor />}</i>
+          <span>
+            Cararenato {app}
+            <small>
+              {i === 2
+                ? "Android 8 이상 · 오프라인 APK"
+                : "Windows 10 및 11 · 64비트 EXE"}
+            </small>
+          </span>
           <Download />
-          Cararenato Player.exe
         </a>
+      ))}
+      <details>
+        <summary>설치와 조작 방법</summary>
         <p>
-          실행 후 Yes를 선택하면 시작 메뉴와 게임 링크가 연결됩니다. 숫자
-          1~6으로 월드를 바꾸고 Ctrl+O로 프로젝트를 엽니다.
+          Player 실행 후 Yes를 누르면 시작 메뉴와 게임 링크가 연결됩니다. 1~6
+          키로 월드를 바꾸고 Ctrl+O로 프로젝트를 엽니다.
         </p>
-        <a download href="/Cararenato-Studio.exe" className="primary">
-          <Download />
-          Cararenato Studio.exe
-        </a>
         <p>
-          발판 클릭으로 편집 · F5 테스트 · Ctrl+S 저장 · Ctrl+O 열기 · Ctrl+Z/Y
-          실행 취소 및 다시 실행
+          Studio에서 발판을 클릭해 편집하고 F5로 테스트하세요. Ctrl+S 저장 ·
+          Ctrl+O 열기 · Ctrl+Z/Y 실행 취소 및 다시 실행
         </p>
-        <h3>
-          <Smartphone />
-          Android · 오프라인 플레이어
-        </h3>
-        <a download className="primary" href="/Cararenato-Android.apk">
-          <Download />
-          Cararenato Android.apk
-        </a>
-        <p>
-          Android 8 이상 테스트 서명판입니다. iPhone과 iPad는 Safari에서 홈
-          화면에 추가해 웹 버전을 이용하세요.
-        </p>
-        <small>v0.1 · Windows 미서명 테스트 빌드 · 기기별 실행 검증 전</small>
-        <a href="/SHA256SUMS.txt" download>
-          SHA-256 체크섬 받기
-        </a>
-      </div>
-    </>
+        <p>iPhone과 iPad에서는 Safari의 홈 화면에 추가를 이용하세요.</p>
+      </details>
+      <small>
+        v0.1 · Windows 미서명 · Android 테스트 서명 · 실기기 검증 전
+      </small>
+      <a href="/SHA256SUMS.txt" download>
+        SHA-256 체크섬 받기
+      </a>
+    </div>
   );
 }
 export function Viewer({ color }: { color: string }) {
@@ -64,6 +64,7 @@ export function Viewer({ color }: { color: string }) {
   return (
     <div
       ref={el}
+      className="viewer"
       style={{
         width: "min(390px,100%)",
         height: 360,
@@ -166,7 +167,7 @@ export function Hub({ tab, u, refresh, go, save, playMap }: any) {
   }
   if (tab === 5)
     return (
-      <section className="hub">
+      <section className="hub studio">
         <h2>Cararenato Studio</h2>
         <p>Windows Studio에서 만든 .cworld 파일을 올려 웹에서 플레이하세요.</p>
         {u ? (
@@ -245,11 +246,37 @@ export function Hub({ tab, u, refresh, go, save, playMap }: any) {
       </section>
     );
   return (
-    <section className="hub">
+    <section className={!u ? "hub auth" : tab === 6 ? "hub market" : "hub"}>
       {msg && <p role="status">{msg}</p>}
       {!u ? (
         <>
+          <img className="authlogo" src="/mark.svg" alt="Cararenato" />
           <h2>{register ? "회원가입" : "로그인"}</h2>
+          <p>
+            {tab === 16
+              ? "Cararenato 계정으로 게임 기록과 아바타를 저장하세요."
+              : [
+                  "",
+                  "",
+                  "",
+                  "",
+                  "",
+                  "",
+                  "마켓플레이스",
+                  "친구",
+                  "메시지",
+                  "그룹",
+                  "커뮤니티",
+                  "동영상",
+                  "",
+                  "음악",
+                  "지갑",
+                  "",
+                  "설정",
+                  "알림",
+                  "관리자",
+                ][tab] + " 이용을 위해 로그인해 주세요."}
+          </p>
           <form
             className="login"
             onSubmit={(e) => {

@@ -2,6 +2,14 @@
 import { useEffect, useRef, useState } from "react";
 import { Hub, Downloads, Viewer } from "./hub";
 import {
+  Menu,
+  Gem,
+  Sparkles,
+  Layers3,
+  LayoutGrid,
+  UserRound,
+  ArrowDownToLine,
+  Signal,
   Bell,
   Store,
   Users,
@@ -105,6 +113,42 @@ function art(i: number) {
       "%",
   };
 }
+const icons = [
+  House,
+  Compass,
+  Bookmark,
+  Clock3,
+  Shirt,
+  Boxes,
+  Store,
+  Users,
+  MessageCircle,
+  Flag,
+  MessagesSquare,
+  Video,
+  Radio,
+  Music,
+  Wallet,
+  Crown,
+  Settings,
+  Bell,
+];
+const labels = [...menu, "알림", "관리자"];
+const groups = [
+  { name: "게임", ids: [0, 1, 2, 3] },
+  { name: "내 공간", ids: [4, 6, 5, 14, 15] },
+  { name: "소셜", ids: [7, 8, 9, 10] },
+  { name: "미디어", ids: [11, 12, 13] },
+  { name: "계정", ids: [17, 16] },
+];
+const descriptions = [
+  "구름 위 떠 있는 섬을 건너 숨겨진 보석을 모아 보세요.",
+  "보랏빛 수정이 빛나는 숲에서 마법의 길을 찾아보세요.",
+  "끓어오르는 용암 위로 점프해 안전한 발판에 착지하세요.",
+  "달콤한 구름 사이를 뛰어넘으며 보석을 모아 보세요.",
+  "네온으로 물든 밤하늘 아래 빌딩 사이를 질주하세요.",
+  "황금빛 사막 한가운데 잠든 보물을 찾아 떠나세요.",
+];
 function Head() {
   return (
     <span className="face">
@@ -126,6 +170,35 @@ export default function Page() {
     [round, J] = useState(0);
   const [u, U] = useState<any>(null),
     [pick, K] = useState(-1);
+  const [drawer, D] = useState(false),
+    [finding, H] = useState(false);
+  const search = useRef<HTMLInputElement>(null);
+  const finger = useRef(0);
+  useEffect(() => {
+    const shortcut = (e: KeyboardEvent) => {
+      if (e.key === "Escape") {
+        D(false);
+        H(false);
+        search.current?.blur();
+      }
+      if (
+        e.key === "/" &&
+        !["INPUT", "TEXTAREA", "SELECT"].includes(
+          (e.target as HTMLElement)?.tagName,
+        ) &&
+        game < 0 &&
+        !modal &&
+        !drawer &&
+        pick < 0
+      ) {
+        e.preventDefault();
+        H(true);
+        requestAnimationFrame(() => search.current?.focus());
+      }
+    };
+    window.addEventListener("keydown", shortcut);
+    return () => window.removeEventListener("keydown", shortcut);
+  }, [drawer, modal, game, pick]);
   async function refresh() {
     try {
       let r = await fetch("/api/hub");
@@ -194,6 +267,8 @@ export default function Page() {
     }
   }
   function go(n: number) {
+    H(false);
+    D(false);
     T(n);
     Q("");
     L("전체");
@@ -269,6 +344,7 @@ export default function Page() {
     return (
       <button
         className="fav"
+        aria-pressed={p.fav.includes(i)}
         aria-label={p.fav.includes(i) ? "즐겨찾기 해제" : "즐겨찾기 추가"}
         onClick={() =>
           save({
@@ -278,7 +354,7 @@ export default function Page() {
           })
         }
       >
-        <Bookmark fill={p.fav.includes(i) ? "white" : "none"} />
+        <Bookmark fill={p.fav.includes(i) ? "currentColor" : "none"} />
       </button>
     );
   }
@@ -291,7 +367,7 @@ export default function Page() {
           : tab === 3
             ? p.recent
             : home
-              ? [2, 1, 3, 4, 5, 0]
+              ? [1, 2, 4, 3, 5, 0]
               : [0, 1, 2, 3, 4, 5]
     ).filter(
       (i) =>
@@ -302,7 +378,7 @@ export default function Page() {
     return (
       <div className="cards">
         {ids.map((i) => (
-          <article key={i}>
+          <article key={i} data-world={i}>
             <button className="tile" onClick={() => K(i)}>
               <div className="cover" style={art(i % 6)}>
                 <span className="hover">
@@ -311,110 +387,186 @@ export default function Page() {
               </div>
               <strong>{names[i]}</strong>
               <small>
-                {types[i]}{" · "}
-                {p.done.includes(i) ? "완료" : levels[i] || "내 맵"}
+                <span>{types[i]}</span>
+                <i />
+                {levels[i]}
+                {p.done.includes(i) && <Check size={15} aria-label="완료" />}
               </small>
             </button>
             {fav(i)}
           </article>
         ))}
-        {!ids.length && <p>표시할 게임이 없습니다.</p>}
+        {!ids.length && (
+          <p className="empty">
+            {q
+              ? "일치하는 게임을 찾지 못했습니다."
+              : tab === 2
+                ? "게임의 북마크를 누르면 여기에 모입니다."
+                : "플레이한 게임이 여기에 표시됩니다."}
+          </p>
+        )}
       </div>
     );
   }
   return (
     <div style={{ "--shirt": p.color } as any}>
-      <aside>
-        <button className="brand" onClick={() => go(0)}>
-          <img src="/icon.png" />
-          Cararenato
-        </button>
-        <nav>
-          {[
-            House,
-            Compass,
-            Bookmark,
-            Clock3,
-            Shirt,
-            Boxes,
-            Store,
-            Users,
-            MessageCircle,
-            Flag,
-            MessagesSquare,
-            Video,
-            Radio,
-            Music,
-            Wallet,
-            Crown,
-            Settings,
-          ].map((Icon, i) => (
-            <button
-              style={{
-                order: [
-                  0, 1, 15, 16, 2, 8, 3, 4, 5, 6, 7, 9, 10, 11, 12, 13, 14,
-                ][i],
-              }}
-              key={i}
-              className={tab === i && !q ? "active" : ""}
-              onClick={() => go(i)}
-            >
-              <Icon />
-              {menu[i]}
-            </button>
-          ))}
-        </nav>
-        <button className="account" onClick={() => go(16)}>
-          <Head />
-          <span>
-            {u?.nick || "로그인"}
-            <small>{status}</small>
-          </span>
-        </button>
-      </aside>
       <header>
-        <button className="mobileLogo" onClick={() => go(0)}>
-          <img src="/icon.png" />
-        </button>
-        <label>
-          <Search />
-          <input
-            aria-label="게임 검색"
-            value={q}
-            onChange={(e) => {
-              Q(e.target.value);
-              L("전체");
+        <div className="bar">
+          <button
+            className="burger"
+            aria-label="전체 메뉴"
+            onClick={() => D(true)}
+          >
+            <Menu />
+          </button>
+          <button className="brand" onClick={() => go(0)}>
+            <img src="/mark.svg" alt="" />
+            <span>Cararenato</span>
+          </button>
+          <nav>
+            {[0, 1, 6, 5].map((i) => (
+              <button
+                key={i}
+                onClick={() => go(i)}
+                className={tab === i && !q ? "current" : ""}
+              >
+                {i === 1 ? "탐색" : menu[i]}
+              </button>
+            ))}
+          </nav>
+          <button
+            className="lens"
+            aria-label="검색 열기"
+            onClick={() => {
+              H(true);
+              requestAnimationFrame(() => search.current?.focus());
             }}
-            placeholder="게임 검색"
-          />
-          {q && (
-            <button onClick={() => Q("")}>
-              <X />
+          >
+            <Search />
+          </button>
+          <label className={finding ? "finding" : ""}>
+            <Search />
+            <input
+              ref={search}
+              aria-label="게임 검색"
+              placeholder="게임, 사용자 검색"
+              value={q}
+              onChange={(e) => {
+                Q(e.target.value);
+                L("전체");
+              }}
+            />
+            {q || finding ? (
+              <button
+                aria-label="검색 닫기"
+                onClick={() => {
+                  Q("");
+                  H(false);
+                }}
+              >
+                <X />
+              </button>
+            ) : (
+              <kbd>/</kbd>
+            )}
+          </label>
+          <button
+            className="get"
+            title="앱 다운로드"
+            aria-label="앱 다운로드"
+            onClick={() => M(true)}
+          >
+            <Download />
+            <span>앱 다운로드</span>
+          </button>
+          <button className="notify" aria-label="알림" onClick={() => go(17)}>
+            <Bell />
+            {u?.people.some((m: any) => m.received && !m.sent) && <i />}
+          </button>
+          {u ? (
+            <>
+              <button className="balance" onClick={() => go(14)}>
+                <Diamond size={18} />
+                {u.canato}
+              </button>
+              <button aria-label="프로필" onClick={() => go(16)}>
+                <Head />
+              </button>
+            </>
+          ) : (
+            <button className="signin" onClick={() => go(16)}>
+              로그인
             </button>
           )}
-        </label>
-        <button className="notify" aria-label="알림" onClick={() => go(17)}>
-          <Bell />
-          {u?.people.filter((m: any) => m.received && !m.sent).length || ""}
-        </button>
-        {u ? (
-          <button className="balance" onClick={() => go(14)}>
-            <Diamond size={18} />
-            {u.canato}
-          </button>
-        ) : (
-          <button className="signin" onClick={() => go(16)}>
-            로그인
-          </button>
-        )}
-        <button className="get" onClick={() => M(true)}>
-          <Download />앱 다운로드
-        </button>
-        <button className="profile" aria-label="프로필" onClick={() => go(16)}>
-          <Head />
-        </button>
+        </div>
       </header>
-      <main>
+      <footer>
+        {[0, 1, 4, 6, -1].map((i) => {
+          const Icon = i < 0 ? Menu : icons[i];
+          return (
+            <button
+              key={i}
+              onClick={() => (i < 0 ? D(true) : go(i))}
+              className={tab === i && !q ? "current" : ""}
+            >
+              <Icon />
+              {i < 0 ? "더보기" : i === 6 ? "마켓" : i === 1 ? "탐색" : menu[i]}
+            </button>
+          );
+        })}
+      </footer>
+      {drawer && (
+        <div className="overlay drawer" onClick={() => D(false)}>
+          <aside
+            role="dialog"
+            aria-label="전체 메뉴"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <button
+              className="close"
+              aria-label="닫기"
+              onClick={() => D(false)}
+              autoFocus
+            >
+              <X />
+            </button>
+            <button className="account" onClick={() => go(16)}>
+              <Head />
+              <span>
+                {u?.nick || "게스트"}
+                <small>{u ? status : "로그인 또는 회원가입"}</small>
+              </span>
+            </button>
+            {groups.map((g) => (
+              <section key={g.name}>
+                <h3>{g.name}</h3>
+                {g.ids.map((i) => {
+                  const Icon = icons[i];
+                  return (
+                    <button
+                      key={i}
+                      className={tab === i ? "current" : ""}
+                      onClick={() => go(i)}
+                    >
+                      <Icon />
+                      {labels[i]}
+                    </button>
+                  );
+                })}
+              </section>
+            ))}
+            <button
+              onClick={() => {
+                D(false);
+                M(true);
+              }}
+            >
+              <Download />앱 다운로드
+            </button>
+          </aside>
+        </div>
+      )}
+      <main key={q ? "results" : tab} data-tab={tab}>
         {q &&
           u &&
           u.people
@@ -425,19 +577,41 @@ export default function Page() {
               </button>
             ))}
         {home && (
-          <section className="hero" style={art(sel)}>
+          <section
+            className="hero"
+            aria-label="추천 게임"
+            onTouchStart={(e) => (finger.current = e.touches[0].clientX)}
+            onTouchEnd={(e) => {
+              let dx = e.changedTouches[0].clientX - finger.current;
+              if (Math.abs(dx) > 55) F((sel + (dx > 0 ? 5 : 1)) % 6);
+            }}
+          >
+            <div
+              key={sel}
+              className={"scene scene" + sel}
+              style={sel ? art(sel) : undefined}
+            />
             <div className="shade" />
-            <div className="intro">
+            <div className="intro" key={"intro" + sel}>
               <b>
-                <Star size={16} fill="currentColor" /> 추천 게임
+                <Sparkles size={16} fill="currentColor" />
+                오늘의 추천
               </b>
               <h1>{names[sel]}</h1>
               <div className="meta">
-                {types[sel]}{" · "}{levels[sel]}{" · 보석 "} {9 + sel * 2}개
+                <Gamepad2 />
+                {types[sel]}
+                <i />
+                <Signal />
+                {levels[sel]}
+                <i />
+                <Gem />
+                보석 {9 + sel * 2}개
               </div>
+              <p>{descriptions[sel]}</p>
               <div className="actions">
                 <button className="primary" onClick={() => K(sel)}>
-                  <Play fill="white" size={20} />
+                  <Play fill="currentColor" />
                   플레이
                 </button>
                 {fav(sel)}
@@ -454,6 +628,11 @@ export default function Page() {
               ))}
             </div>
             <div className="cycle">
+              <span>
+                0{sel + 1}
+                <em>/</em>
+                <small>06</small>
+              </span>
               <button aria-label="이전" onClick={() => F((sel + 5) % 6)}>
                 <ChevronLeft />
               </button>
@@ -469,8 +648,8 @@ export default function Page() {
               <h2>
                 {home ? (
                   <>
-                    <Flame fill="#926aff" stroke="#926aff" />
-                    추천 월드
+                    <Gamepad2 />
+                    추천 게임
                   </>
                 ) : q ? (
                   "검색 결과"
@@ -480,12 +659,26 @@ export default function Page() {
               </h2>
               {home && (
                 <button onClick={() => go(1)}>
-                  모두 보기 <ChevronRight size={17} />
+                  전체 보기
+                  <ChevronRight />
                 </button>
+              )}
+              {!home && !q && (
+                <div className="filters">
+                  {[1, 2, 3].map((i) => (
+                    <button
+                      key={i}
+                      className={tab === i ? "active" : ""}
+                      onClick={() => go(i)}
+                    >
+                      {menu[i]}
+                    </button>
+                  ))}
+                </div>
               )}
             </div>
             {tab === 1 && !q && (
-              <div className="filters">
+              <div className="filters difficulty">
                 {["전체", "쉬움", "보통", "어려움"].map((l) => (
                   <button
                     key={l}
@@ -497,20 +690,58 @@ export default function Page() {
                 ))}
               </div>
             )}
-            {cards(home ? list.slice(0, 4) : list)}
+            {cards(home ? list.filter((i) => i !== sel) : list)}
+            {home && p.recent.length > 0 && (
+              <>
+                <h2>
+                  <Clock3 />
+                  최근 플레이
+                </h2>
+                {cards(p.recent)}
+              </>
+            )}
             {home && (
               <>
                 <h2>
-                  <Gamepad2 /> {p.recent.length ? "최근 플레이" : "더 둘러보기"}
+                  <LayoutGrid />
+                  바로가기
                 </h2>
-                {cards(p.recent.length ? p.recent : [5, 0])}
+                <div className="shortcuts">
+                  {["아바타 꾸미기", "게임 만들기", "앱 다운로드"].map(
+                    (name, i) => (
+                      <button
+                        key={name}
+                        onClick={() =>
+                          i === 2 ? M(true) : go(i === 1 ? 5 : 4)
+                        }
+                      >
+                        <span>
+                          {name}
+                          <small>
+                            {
+                              [
+                                "나만의 캐릭터 스타일",
+                                "Cararenato Studio",
+                                "Windows · Android",
+                              ][i]
+                            }
+                          </small>
+                        </span>
+                        <i />
+                      </button>
+                    ),
+                  )}
+                </div>
               </>
             )}
           </>
         )}
         {tab === 4 && !q && (
           <>
-            <h2>아바타</h2>
+            <h2>
+              <Shirt />
+              아바타
+            </h2>
             <div className="panel">
               <Viewer color={p.color} />
               <section>
@@ -594,17 +825,28 @@ export default function Page() {
         )}
         {home && p.fav.length > 0 && (
           <>
-            <h2>즐겨찾기</h2>
+            <h2>
+              <Bookmark />
+              즐겨찾기
+            </h2>
             {cards(p.fav)}
           </>
         )}
       </main>
       {pick >= 0 && (
         <div className="overlay" onClick={() => K(-1)}>
-          <section className="dialog" onClick={(e) => e.stopPropagation()}>
+          <section
+            className="dialog gamepick"
+            role="dialog"
+            onClick={(e) => e.stopPropagation()}
+          >
             <button className="close" onClick={() => K(-1)} aria-label="닫기">
               <X />
             </button>
+            <div
+              className={"preview scene" + pick}
+              style={pick ? art(pick) : undefined}
+            />
             <h2>{names[pick]}</h2>
             <p>발판을 건너 보석 {9 + 2 * pick}개를 모두 모으세요.</p>
             <a className="primary" href={"cararenato://play/" + pick}>
@@ -645,7 +887,7 @@ export default function Page() {
             >
               <X />
             </button>
-            <img src="/icon.png" />
+
             <Downloads />
           </section>
         </div>
