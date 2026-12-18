@@ -35,8 +35,9 @@ export function Downloads() {
           엽니다.
         </p>
         <p>
-          Studio에서 발판을 클릭해 편집하고 F5로 테스트하세요. Ctrl+S 저장 ·
-          Ctrl+O 열기 · Ctrl+Z/Y 실행 취소 및 다시 실행
+          Studio 0.3은 Microsoft Edge WebView2 Runtime이 필요합니다. 파트를
+          선택하고 축을 드래그하세요. F5 테스트 · Esc 종료 · Ctrl+S 프로젝트
+          저장 · Ctrl+O 열기 · Ctrl+Z/Y 실행 취소 및 다시 실행
         </p>
         <p>iPhone과 iPad에서는 Safari의 홈 화면에 추가를 이용하세요.</p>
       </details>
@@ -203,7 +204,10 @@ export function Hub({ tab, look, u, refresh, go, save, playMap }: any) {
     return (
       <section className="hub studio">
         <h2>Cararenato Studio</h2>
-        <p>Windows Studio에서 만든 .cworld 파일을 올려 웹에서 플레이하세요.</p>
+        <p>
+          Studio에서 원본은 .cstudio로 저장하세요. 웹용 내보내기로 만든 .cworld
+          파일을 올리면 7×24 격자의 발판 위치만 게시됩니다.
+        </p>
         {u ? (
           <>
             <form

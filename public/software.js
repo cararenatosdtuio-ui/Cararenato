@@ -106,7 +106,13 @@ export function renderer() {
         clip.multiplyMatrices(cam.projectionMatrix, cam.matrixWorldInverse),
       );
       scene.traverseVisible((m) => {
-        if (!m.isMesh || !frustum.intersectsObject(m)) return;
+        if (
+          !m.isMesh ||
+          !m.material.visible ||
+          m.material.opacity === 0 ||
+          !frustum.intersectsObject(m)
+        )
+          return;
         mv.multiplyMatrices(cam.matrixWorldInverse, m.matrixWorld);
         let distance = -mv.elements[14];
         if (distance > scene.fog.far + 4) return;

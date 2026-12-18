@@ -1,0 +1,41 @@
+<!doctype html><html lang="ko"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src data: blob:">
+<title>Cararenato Studio</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#14161c;color:#e4e6ef;font:13px 'Segoe UI','Malgun Gothic',sans-serif;height:100vh;display:flex;flex-direction:column;overflow:hidden;user-select:none}
+header,nav,footer,.row{display:flex;align-items:center;gap:5px}header{padding:7px 14px;background:#191b22;border-bottom:1px solid #343741}
+header strong{font-size:16px;letter-spacing:-.6px;margin-right:18px}header b{color:#88a4ff;font-size:21px;font-weight:900;font-style:italic}
+button,input,select,textarea{color:inherit;font:inherit;background:#161922;border:1px solid #393d49;border-radius:5px;padding:7px;min-width:0}
+button{background:transparent;border:1px solid transparent;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:6px;white-space:nowrap}
+button:hover{background:#373b49}button.active{background:#283f69;color:#b6d7ff;border-color:#4875c2}button:disabled{opacity:.38}
+button svg{width:17px;height:17px}nav{background:#232630;padding:7px 14px;gap:3px;overflow:auto}nav button{flex-direction:column;min-width:52px;font-size:12px}
+nav svg{width:22px;height:22px;color:#91baff}nav i{width:1px;height:44px;background:#414653;margin:0 8px}
+#play{background:#267954;padding:7px 17px}#play.stop{background:#ae3642}main{flex:1;display:grid;grid-template-columns:172px 1fr 272px;gap:3px;min-height:0}
+aside,section{background:#20232c;min-height:0;overflow:auto}h3{font-size:13px;padding:10px 12px;margin:0 0 8px;border-bottom:1px solid #373b48;background:#272b35;letter-spacing:.3px}
+.tools{display:grid;grid-template-columns:1fr 1fr;gap:6px;padding:8px}.tools button{flex-direction:column;background:#2c303b;padding:14px 1px}.tools button:hover{background:#38455b}.tools svg{width:27px;height:27px;color:#9ec7ff}
+p{margin:12px;color:#acb3c6;line-height:1.8}.center{display:grid;grid-template-rows:1fr 110px;min-height:0;min-width:0}
+#view{position:relative;overflow:hidden}canvas{display:block;outline:none;touch-action:none}#tag,#hint{position:absolute;pointer-events:none;background:#15223ddd;border:1px solid #ffffff36;border-radius:7px;padding:7px 11px;left:12px;top:12px;color:#fff}#hint{top:auto;bottom:10px;font-size:12px}
+#right{display:grid;grid-template-rows:36% 1fr;gap:3px;min-height:0}#list button{display:flex;width:100%;justify-content:start;overflow:hidden;text-overflow:ellipsis;padding:5px 12px;border-radius:0}#list svg{color:#8fb9ff;flex-shrink:0}
+#fields{padding:0 10px 10px}label{display:block;margin:9px 0 5px;color:#b5bdd1;font-size:12px}#fields input:not([type=checkbox]),#fields select{width:100%}
+input[type=color]{height:32px;padding:2px}#fields .row{gap:4px}.row span{color:#fc9b9b}.row span:nth-of-type(2){color:#8ae2b8}.row span:nth-of-type(3){color:#93cfff}
+#output{overflow:auto;white-space:pre-wrap;color:#a8dbcb;padding:5px 12px;font:12px Consolas,monospace;height:40px;user-select:text}
+#cmd{width:100%;padding:6px 12px;border:0;border-radius:0;background:#191c24}
+footer{background:#27324c;padding:4px 12px;font-size:12px;gap:18px}
+dialog{color:#fff;background:#242734;border:1px solid #464d61;border-radius:12px;max-width:540px}dialog::backdrop{background:#050813aa}textarea{width:100%;height:200px;font:14px Consolas,monospace;color:#abdfff;user-select:text}
+body.playing main{display:block}body.playing main>aside,body.playing #right,body.playing nav,body.playing header button:not(#play),body.playing .center section{display:none}body.playing .center{height:100%;display:block}body.playing #view{height:100%}
+@media(max-width:1100px){main{grid-template-columns:135px 1fr 232px}nav button{min-width:42px;padding:5px}header strong{font-size:14px;margin-right:5px}nav i{margin:0 3px}}
+</style>
+<header><b>Ｃ</b><strong>Cararenato Studio</strong><button id="new">:FilePlus2:새 프로젝트</button><button id="open">:FolderOpen:열기</button><button id="save">:Save:저장</button><button id="publish">:Upload:웹용 내보내기</button><input id="file" type="file" accept=".cstudio,.cworld" hidden>
+<div style="flex:1"></div><button id="undo" title="Ctrl+Z">:Undo2:</button><button id="redo" title="Ctrl+Y">:Redo2:</button><button id="play">:Play:테스트 F5</button></header>
+<nav><button id="select">:MousePointer2:선택</button><button id="translate">:Move3d:이동</button><button id="scale">:Scaling:크기</button><button id="rotate">:Rotate3d:회전</button><i></i>
+<button id="duplicate">:CopyPlus:복제</button><button id="delete">:Trash2:삭제</button><button id="focus">:Scan:초점</button><i></i>
+<button id="grid">:Grid3x3:격자</button><button id="snap">:Magnet:맞춤</button><select id="unit"><option>0.25</option><option>0.5</option><option selected>1</option><option>4</option></select> stud<i></i>
+<button id="sky">:Sun:조명</button><button id="script">:Code2:스크립트</button><button id="reset">:Home:기본 시점</button></nav>
+<main><aside><h3>도구 상자</h3><div class="tools"><button data-add="Part">:Box:파트</button><button data-add="Ball">:Circle:구</button><button data-add="Cylinder">:Cylinder:원기둥</button><button data-add="Spawn">:MapPin:스폰</button><button data-add="Tree">:TreePine:나무</button><button data-add="NPC">:UserRound:NPC</button><button data-add="Gem">:Gem:보석</button><button data-add="Lava">:Flame:용암</button></div>
+<h3>템플릿</h3><button id="base">:Square:Baseplate</button><button id="obby">:Blocks:점프 코스</button>
+<p>WASD · 이동<br>Q / E · 하강 / 상승<br>우클릭 드래그 · 회전<br>휠 드래그 · 카메라 이동<br>휠 · 확대 및 축소<br>F · 선택에 초점<br>Ctrl+D · 복제</p></aside>
+<div class="center"><div id="view"><div id="tag"></div><div id="hint"></div></div><section><h3 style="padding:5px 12px;margin:0">출력</h3><div id="output"></div><input id="cmd" placeholder="명령 입력  ›  help   ·   move 0 3 0   ·   color #2288ff"></section></div>
+<div id="right"><section><h3>탐색기　·　Workspace</h3><div id="list"></div></section><section><h3>속성</h3><div id="fields"></div></section></div></main>
+<footer><span id="status"></span><span id="count"></span><span style="margin-left:auto">Cararenato Studio　0.3</span></footer>
+<dialog id="dialog"><h3>스크립트 · 선택한 파트</h3><p>테스트 중 동작할 명령을 한 줄에 하나씩 작성하세요. 회전은 초당 각도, 부유는 높이, 점프는 접촉 시 속도입니다.</p><textarea id="code" spellcheck="false" placeholder="spin 45&#10;float 1&#10;bounce 14"></textarea><p id="error"></p><button id="cancel">취소</button><button class="active" id="apply">적용</button></dialog>
+<script>/*bundle*/</script></html>

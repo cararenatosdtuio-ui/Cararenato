@@ -102,6 +102,9 @@ if(k>='1'&&k<='6')preset(k-'1');if(k==VK_ESCAPE)DestroyWindow(wnd);if(k=='O'&&ke
 if(k=='R')reset();break;
 case WM_DESTROY:PostQuitMessage(0);return 0;}return DefWindowProc(wnd,msg,k,l);}
 void reg(LPCWSTR path,LPCWSTR name,LPCWSTR value){HKEY key;if(!RegCreateKeyW(HKEY_CURRENT_USER,path,&key)){RegSetValueExW(key,name,0,REG_SZ,(BYTE*)value,(wcslen(value)+1)*2);RegCloseKey(key);}}
+#ifdef STUDIO
+#include "studio/host.h"
+#endif
 int WINAPI WinMain(HINSTANCE inst,HINSTANCE prev,LPSTR cmd,int show){
  WCHAR src[MAX_PATH],shortcut[MAX_PATH],args[1024];GetModuleFileNameW(NULL,src,MAX_PATH);SHGetFolderPathW(NULL,CSIDL_LOCAL_APPDATA,NULL,0,dir);wcscat(dir,L"\\Cararenato");CreateDirectoryW(dir,NULL);swprintf(dest,MAX_PATH,L"%ls\\%ls.exe",dir,TITLE);swprintf(autosave,MAX_PATH,L"%ls\\autosave.cworld",dir);
 SHGetFolderPathW(NULL,CSIDL_PROGRAMS,NULL,0,shortcut);wcscat(shortcut,L"\\" TITLE L".lnk");
@@ -117,6 +120,9 @@ reg(L"Software\\Classes\\cararenato",NULL,L"URL:Cararenato");reg(L"Software\\Cla
 #endif
 CoInitialize(NULL);IShellLinkW *link;IPersistFile *f;if(SUCCEEDED(CoCreateInstance(&CLSID_ShellLink,NULL,CLSCTX_INPROC_SERVER,&IID_IShellLinkW,(void**)&link))){link->lpVtbl->SetPath(link,dest);if(SUCCEEDED(link->lpVtbl->QueryInterface(link,&IID_IPersistFile,(void**)&f))){f->lpVtbl->Save(f,shortcut,TRUE);f->lpVtbl->Release(f);}link->lpVtbl->Release(link);}CoUninitialize();
 swprintf(args,1024,L"\"%ls\" /remove",dest);reg(L"Software\\Microsoft\\Windows\\CurrentVersion\\Uninstall\\" TITLE,L"DisplayName",TITLE);reg(L"Software\\Microsoft\\Windows\\CurrentVersion\\Uninstall\\" TITLE,L"UninstallString",args);ShellExecuteW(NULL,L"open",dest,NULL,NULL,SW_SHOW);return 0;}
+#ifdef STUDIO
+return studioMain(inst);
+#endif
 preset(0);
 #ifdef STUDIO
 ZeroMemory(&map,sizeof map);map.t[0][3]=map.t[1][3]=map.t[2][4]=1;load(autosave);states[0]=map;reset();
