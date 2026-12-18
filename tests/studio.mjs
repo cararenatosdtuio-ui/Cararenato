@@ -58,3 +58,31 @@ avatar.root.traverse(o=>{if(o.material?.color.getHex()===0xfed111)mounted=true})
 assert(mounted)
 craft.dispose()
 console.log('PASS .citem validation and rig attachment')
+import {studioRig} from '../desktop/studio/rigs.mjs'
+import {rigNames,rigKind} from '../desktop/studio/project.mjs'
+for (const kind of ['R6','R15']){
+ const type=kind==='R6'?'Rig6':'Rig15',rigPart=part(type);
+ assert.equal(rigKind(type),kind);assert(!rigPart.solid)
+ rigPart.joints={Head:[15,0,0]};assert.deepEqual(parse({version:1,parts:[rigPart]}),[rigPart])
+ assert.throws(()=>parse({version:1,parts:[{...rigPart,joints:{Fake:[0,0,0]}}]}))
+ const k=kit(),s=new Scene(),rig=studioRig(k,s,kind,{joints:rigPart.joints,item:jewel})
+ assert.deepEqual(Object.keys(rig.segments).sort(),[...rigNames[kind]].sort())
+ assert.equal(Object.keys(rig.segments).length,kind==='R6'?6:15)
+ assert(Math.abs(rig.joints.Head.rotation.x-Math.PI/12)<.000001)
+ const arm=rig.joints[kind==='R6'?'RightArm':'RightUpperArm']
+ rig.pose(1000,.05,true,false)
+ assert(Math.abs(arm.rotation.x)>0.01)
+ rig.pose(1100,.05,false,true)
+ assert(Math.abs(arm.rotation.x)>0.01)
+ rig.rest();assert.equal(arm.rotation.x,0)
+ if(kind==='R15'){
+ assert.equal(rig.joints.RightLowerArm.parent,rig.joints.RightUpperArm)
+ assert.equal(rig.joints.RightHand.parent,rig.joints.RightLowerArm)
+ assert.equal(rig.joints.RightUpperLeg.parent,rig.joints.LowerTorso)
+ assert.equal(rig.joints.RightFoot.parent,rig.joints.RightLowerLeg)
+ }
+ let hasItem=false;rig.root.traverse(o=>{if(o.material?.color.getHex()===0xfed111)hasItem=true});assert(hasItem);k.dispose()
+}
+assert.deepEqual(parse({version:1,parts:[{...part('Spawn'),rig:'R6'}]})[0].rig,'R6')
+assert.throws(()=>parse({version:1,parts:[{...part('Spawn'),rig:'R99'}]}))
+console.log('PASS R6/R15 segment counts, joint chain, pose animation, item anchors and saved rig properties')

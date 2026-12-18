@@ -1,3 +1,5 @@
+import {studioRig} from "./rigs.mjs";
+import {rigKind,rigNames} from "./project.mjs";
 import { createAutosave } from "./autosave.mjs";
 import { studioCloud } from "./cloud.js";
 import { itemWorkshop } from "./items.js";
@@ -28,7 +30,7 @@ new ResizeObserver(() => {
     R.setSize(w, h);
   }
 }).observe($("view"));
-scene.fog = new T.Fog("#bfdeff", 85, 260);
+scene.fog = new T.Fog("#70839a", 150, 480);
 const sun = new T.DirectionalLight(0xfff6df, 2.3),
   ambient = new T.HemisphereLight(0xffffff, 0xabb9f5, 1.52);
 sun.position.set(7, 14, 5);
@@ -36,11 +38,11 @@ scene.add(sun, ambient);
 let night = false;
 function sky() {
   canvas.style.background = night
-    ? "linear-gradient(#111539,#6b5fa5)"
-    : "linear-gradient(#6bb7ff,#e1f5ff 66%,#a2cef6)";
+    ? "linear-gradient(#10182b,#34405a)"
+    : "linear-gradient(#54768e,#c6d6df 76%,#9fb0be)";
   ambient.intensity = night ? 0.44 : 1.52;
   sun.intensity = night ? 0.8 : 2.3;
-  scene.fog.color.set(night ? "#474583" : "#bfdeff");
+  scene.fog.color.set(night ? "#34405a" : "#aebdca");
 }
 sky();
 on("sky", () => {
@@ -109,6 +111,9 @@ let parts = [],
   cursor = -1,
   dragging = false,
   stamp = 0;
+let jointChoice="Head",previewMotion="idle";
+function currentRig(){return parts.find(p=>p.type==="Spawn")?.rig||"R15"}
+$("testRig").onchange=()=>{let s=parts.find(p=>p.type==="Spawn");if(!s){s=part("Spawn",0,0,0);parts.push(s)}s.rig=$("testRig").value;commit();log("테스트 리그 · "+s.rig)};
 const shapes = {
   Baseplate: new T.BoxGeometry(1, 1, 1, 32, 1, 32),
   Ball: new T.SphereGeometry(0.5, 24, 16),
@@ -130,6 +135,11 @@ function node(a, i) {
     k.part(obj, 0, 1, 0, 0.6, 2, 0.6, "#79563b");
     for (let j = 0; j < 3; j++)
       k.part(obj, 0, 2 + j, 0, 4 - j, 3, 4 - j, a.color, "cone");
+  } else if (rigKind(a.type)) {
+    const model=studioRig(k,obj,rigKind(a.type),{color:a.color,joints:a.joints});
+    model.root.rotation.y=Math.PI;
+    obj.userData.rig=model;
+    obj.userData.pose=model.pose;
   } else if (a.type === "NPC") {
     const puppet = character(k, obj, { color: a.color }, true);
     puppet.root.rotation.y = Math.PI;
@@ -171,6 +181,7 @@ function draw() {
   select(index);
 }
 function select(i) {
+  if(i!==index){nodes[index]?.userData.rig?.rest();previewMotion="idle"}
   index = Math.min(parts.length - 1, Math.max(0, i));
   tool.detach();
   if (!playing && mode !== "select") tool.attach(nodes[index]);
@@ -222,7 +233,9 @@ function select(i) {
   list.parentElement.scrollTop = top;
   $("count").textContent = parts.length + " objects";
   fields();
-  $("tag").textContent = "Workspace   /   " + parts[index].name;
+  $("tag").textContent = "Workspace / " + parts[index].name;
+  $("testRig").value=currentRig();
+  $("selectedName").textContent=parts[index].name;
 }
 function fields() {
   const a = parts[index],
@@ -277,6 +290,36 @@ function fields() {
   };
   label.append(box, " 착지 가능");
   panel.append(label);
+  const kind=rigKind(a.type);
+  if(kind){
+    const h=document.createElement("h4");h.textContent=kind+" 관절";panel.append(h);
+    const choice=document.createElement("select");choice.setAttribute("aria-label","편집할 관절");
+    for(const name of rigNames[kind])choice.append(new Option(name,name));
+    choice.value=rigNames[kind].includes(jointChoice)?jointChoice:rigNames[kind][0];
+    panel.append(choice);
+    const values=document.createElement("div");values.className="row";panel.append(values);
+    function jointFields(){
+      jointChoice=choice.value;
+      const rot=a.joints?.[choice.value]||[0,0,0];
+      values.replaceChildren();
+      rot.forEach((n,i)=>{
+        const tag=document.createElement("span");tag.textContent="XYZ"[i];
+        const input=document.createElement("input");input.type="number";input.min=-360;input.max=360;input.step=5;input.value=n;input.ariaLabel=choice.value+" "+"XYZ"[i];
+        input.onchange=()=>{if(!Number.isFinite(input.valueAsNumber))return;a.joints??={};a.joints[choice.value]=[...rot];a.joints[choice.value][i]=Math.max(-360,Math.min(360,input.valueAsNumber));commit()};
+        values.append(tag,input)
+      });
+    }
+    choice.onchange=jointFields;jointFields();
+    const reset=document.createElement("button");reset.textContent="포즈 초기화";reset.onclick=()=>{a.joints={};commit()};
+    panel.append(reset);
+    const motion=document.createElement("select");motion.ariaLabel="리그 모션 미리보기";
+    for(const [v,n] of [["idle","기본 자세"],["walk","걷기"],["jump","점프"],["wave","손 흔들기"]])motion.append(new Option(n,v));
+    motion.value=previewMotion;motion.onchange=()=>{previewMotion=motion.value;nodes[index].userData.rig?.rest()};
+    panel.append(motion);
+  }
+  if(a.type==="Spawn"){
+    const p=document.createElement("p");p.textContent="테스트 캐릭터: "+currentRig();panel.append(p)
+  }
 }
 function clamp(v, key) {
   return key === "s"
@@ -377,7 +420,7 @@ function add(type) {
   const a = part(
     type,
     Math.round(orbit.target.x),
-    ["Tree", "NPC"].includes(type) ? 0 : sizes[type][1] / 2,
+    ["Tree", "NPC","Rig6","Rig15"].includes(type) ? 0 : sizes[type][1] / 2,
     Math.round(orbit.target.z),
   );
   while (
@@ -387,10 +430,12 @@ function add(type) {
   )
     a.p[0] += 4;
   a.p = a.p.map((v) => clamp(v, "p"));
-  a.name += parts.length;
+  if(rigKind(type))a.name=rigKind(type)+" Rig";
+  a.name += " "+parts.length;
   parts.push(a);
   index = parts.length - 1;
   commit();
+  if (rigKind(type)) focusPart();
   log("추가 · " + a.name);
 }
 document
@@ -520,6 +565,8 @@ const cloud = studioCloud(json, (data) => {
   home();
 });
 itemWorkshop(saveAs, cloud.saveItem);
+on("itemShortcut",()=>$("workshop").click());
+on("clearOutput",()=>$("output").textContent="");
 on("save", () => saveAs("Cararenato.cstudio", json()));
 on("rbxl", () => $("rbxlFile").click());
 $("rbxlFile").onchange = async (e) => {
@@ -587,9 +634,9 @@ $("cmd").onkeydown = (e) => {
   commit();
   log(a.name + " · " + c);
 };
-const hero = character(k, scene, {}),
-  pos = hero.root.position,
-  keys = new Set(),
+let hero = studioRig(k,scene,"R15"),
+  pos=hero.root.position;
+const keys = new Set(),
   down = new V(0, -1, 0);
 let yaw = 0,
   pitch = 0.38,
@@ -614,6 +661,7 @@ function play() {
   playing = !playing;
   document.body.classList.toggle("playing", playing);
   $("play").classList.toggle("stop", playing);
+  if(playing){scene.remove(hero.root);hero=studioRig(k,scene,currentRig());pos=hero.root.position;}
   hero.root.visible = playing;
   tool.enabled = orbit.enabled = !playing;
   keys.clear();
@@ -799,7 +847,7 @@ function simulate(t, dt) {
   cam.position.copy(target).addScaledVector(dir, dist);
   cam.lookAt(target.sub(dir));
   $("tag").textContent =
-    "테스트 중　◆ " +
+    "테스트 중 · "+currentRig()+"　◆ " +
     points +
     " / " +
     parts.filter((a) => a.type === "Gem").length;
@@ -923,6 +971,7 @@ function loop(t) {
       orbit.target.add(step);
       orbit.update();
     }
+    nodes[index].userData.rig?.pose(t,dt,false,false,previewMotion);
     selected.setFromObject(nodes[index]);
     const p = nodes[index].position;
     $("hint").textContent =

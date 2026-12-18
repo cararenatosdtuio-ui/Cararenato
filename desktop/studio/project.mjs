@@ -1,3 +1,8 @@
+export const rigNames={
+ R6:["Head","Torso","LeftArm","RightArm","LeftLeg","RightLeg"],
+ R15:["Head","LowerTorso","UpperTorso",...["Left","Right"].flatMap(s=>["UpperArm","LowerArm","Hand","UpperLeg","LowerLeg","Foot"].map(n=>s+n))]
+};
+export const rigKind=type=>type==="Rig6"?"R6":type==="Rig15"?"R15":null;
 export const sizes = {
   Baseplate: [48, 1, 48],
   Part: [4, 1, 4],
@@ -8,6 +13,8 @@ export const sizes = {
   Tree: [1, 1, 1],
   Gem: [1, 1.6, 1],
   NPC: [1, 1, 1],
+  Rig6:[1,1,1],
+  Rig15:[1,1,1],
 };
 const colors = {
   Baseplate: "#8095aa",
@@ -19,6 +26,8 @@ const colors = {
   Lava: "#ff4524",
   Gem: "#ffce38",
   NPC: "#7657ee",
+  Rig6:"#477adb",
+  Rig15:"#2ea59c",
 };
 export function part(type, x = 0, y = 0, z = 0) {
   return {
@@ -28,8 +37,9 @@ export function part(type, x = 0, y = 0, z = 0) {
     s: [...sizes[type]],
     r: [0, 0, 0],
     color: colors[type],
-    solid: !["Tree", "NPC", "Gem", "Lava"].includes(type),
+    solid: !["Tree", "NPC", "Gem", "Lava","Rig6","Rig15"].includes(type),
     code: "",
+    ...(rigKind(type)?{joints:{}}:{}),
   };
 }
 export function script(text) {
@@ -81,6 +91,14 @@ export function parse(data) {
         )
       )
         bad();
+    const kind=rigKind(a.type);
+    if(a.rig!==undefined&&(a.type!=="Spawn"||!["R6","R15"].includes(a.rig)))bad();
+    if(a.joints!==undefined){
+     if(!kind||!a.joints||typeof a.joints!=="object"||Array.isArray(a.joints))bad();
+     for(const [name,r] of Object.entries(a.joints)){
+       if(!rigNames[kind].includes(name)||!Array.isArray(r)||r.length!==3||r.some(n=>!Number.isFinite(n)||Math.abs(n)>360))bad();
+     }
+    }
     script(a.code);
   }
   return data.parts;

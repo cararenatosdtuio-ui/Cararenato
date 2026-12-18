@@ -42,3 +42,9 @@ Windows에서 Studio를 설치하고 사이트의 만들기 → Studio 실행 �
 ## Studio 0.9 대용량 파일
 
 Windows Studio에서 .rbxl 및 .cstudio 파일을 열 때 앱 자체의 파일 크기 및 전체 파트 개수 제한을 제거했습니다. RBXL은 관리자 연결 권한을 확인하고 PC에서 필요한 바이너리 조각을 직접 읽습니다. 메모리와 디스크의 물리적 한계는 적용됩니다. 큰 프로젝트는 IndexedDB에 로컬 자동 저장되며, 클라우드에서는 개별 조각을 저장하고 완성된 조각 목록을 게시합니다. 조각 크기는 분할 전송을 위한 내부 값이며 전체 프로젝트 파일 용량 제한은 아닙니다. 클라우드 호스팅 저장공간, 요청 및 처리 한도는 여전히 적용됩니다. 기존 Studio 0.8 서버 가져오기는 호환용이며 기존 제한이 유지됩니다. 파일 형식 지원 범위와 웹 플레이어의 격자 게시 방식은 변경되지 않았습니다.
+
+### Studio 1.0
+- Redesigned desktop editor: creation, modeling, character, view and script tabs, object library, editable explorer/inspector, viewport and command console.
+- Original R6 (six segments) and R15 (15 segments) rigs, individual joint rotations, idle/walk/jump/wave previews, selectable test character and accessory preview. Joint edits persist in the existing version-1 project format.
+- Existing local/cloud project and accessory storage remain intact. Published web games still use the existing grid-based player; full 3D rig rendering is available in Studio, not the public game runtime. Roblox scripts and assets are not bundled.
+- Automated model checks and browser editor preview verified; Windows physical-device launch remains unverified.

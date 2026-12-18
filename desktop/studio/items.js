@@ -1,5 +1,6 @@
+import {studioRig} from "./rigs.mjs";
 import * as T from "../../public/three.js";
-import { kit, character, readItem } from "../../public/rig.js";
+import { kit, readItem } from "../../public/rig.js";
 import { renderer } from "../../public/software.js";
 import { OrbitControls } from "./OrbitControls.js";
 
@@ -88,7 +89,7 @@ export function itemWorkshop(saveAs, saveItem) {
       parts.dispose();
     }
     parts = kit();
-    model = character(parts, scene, { color: "#6469df", accessory: 3, item });
+    model = studioRig(parts, scene, $("itemRig").value, { color: "#6469df", item });
     model.root.rotation.y = Math.PI;
     render.render(scene, cam);
     try {
@@ -148,8 +149,8 @@ export function itemWorkshop(saveAs, saveItem) {
     redraw();
   }
   function face(back = false) {
-    cam.position.set(0.3, 1.8, back ? -4.5 : 4.5);
-    controls.target.set(0, 1.42, 0);
+    cam.position.set(0.3, 1.8, back ? -5.5 : 5.5);
+    controls.target.set(0, 1.65, 0);
     controls.update();
   }
   $("workshop").onclick = () => {
@@ -160,6 +161,7 @@ export function itemWorkshop(saveAs, saveItem) {
       $("dummy").append(render.domElement);
       scene = new T.Scene();
       scene.background = new T.Color("#23293b");
+      scene.fog = new T.Fog("#23293b", 50, 60);
       cam = new T.PerspectiveCamera(42, 342 / 380, 0.05, 60);
       scene.add(new T.HemisphereLight(0xffffff, 0xc9beff, 2));
       const lamp = new T.DirectionalLight(0xffffff, 2);
@@ -176,6 +178,7 @@ export function itemWorkshop(saveAs, saveItem) {
     face(item.layers[idx].anchor === "back");
     edit();
   };
+  $("itemRig").onchange=redraw;
   $("itemName").oninput = (e) => (item.name = e.target.value);
   $("itemClose").onclick = () => dialog.close();
   $("itemPreset").onchange = (e) => {
