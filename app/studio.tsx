@@ -12,7 +12,7 @@ export function useStudio(uid?: string) {
     async function check() {
       try {
         const res = await fetch("/api/studio", { cache: "no-store" });
-        const x:any = await res.json();
+        const x: any = await res.json();
         if (active && res.ok) set(x);
       } catch {}
     }
@@ -29,6 +29,13 @@ export function useStudio(uid?: string) {
 }
 export default function Studio({ uid }: { uid: string }) {
   const { projects } = useStudio(uid);
+  const [pc, PC] = useState(false);
+  useEffect(() => {
+    PC(
+      /Windows/i.test(navigator.userAgent) &&
+        !/Android|iPhone|iPad/i.test(navigator.userAgent),
+    );
+  }, []);
   const [code, C] = useState(""),
     [msg, M] = useState("");
   async function act(op: string) {
@@ -40,7 +47,7 @@ export default function Studio({ uid }: { uid: string }) {
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ op }),
       });
-      const x:any = await res.json();
+      const x: any = await res.json();
       if (!res.ok) throw Error(x.error);
       if (op === "link") {
         C(x.code);
@@ -58,9 +65,13 @@ export default function Studio({ uid }: { uid: string }) {
         Windows에서 앱을 설치한 뒤 계정을 연결하세요. 편집 내용은 비공개로 자동
         저장됩니다.
       </p>
-      <button className="primary" onClick={() => act("link")}>
-        Studio 실행 및 연결
-      </button>{" "}
+      {pc ? (
+        <button className="primary" onClick={() => act("link")}>
+          Studio 실행 및 연결
+        </button>
+      ) : (
+        <p>Studio는 Windows PC에서만 실행할 수 있습니다.</p>
+      )}{" "}
       <button onClick={() => act("revoke")}>모든 연결 해제</button>
       <p role="status">{msg}</p>
       {code && (

@@ -141,6 +141,7 @@ export function Social({
   refresh,
   initial,
   openChat,
+  openProfile,
   joinGame,
 }: any) {
   function chatInit() {
@@ -290,7 +291,13 @@ export function Social({
               </button>
             ) : (
               <article className="person" key={m.id}>
-                <i>{m.nick.slice(0, 1)}</i>
+                <button
+                  className="profileInitial"
+                  onClick={() => openProfile(m.id)}
+                  aria-label={m.nick + " 프로필"}
+                >
+                  {m.nick.slice(0, 1)}
+                </button>
                 <div>
                   <strong>
                     {m.nick}{" "}
@@ -306,6 +313,9 @@ export function Social({
                   </small>
                 </div>
                 <div className="actions">
+                  <button onClick={() => openProfile(m.id)}>
+                    프로필 · 제작 게임
+                  </button>
                   {m.muted ? (
                     <button onClick={() => act("unblock", m.id)}>
                       차단 해제

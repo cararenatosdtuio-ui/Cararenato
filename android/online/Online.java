@@ -14,8 +14,8 @@ import java.util.ArrayList;
 public final class Online extends Activity {
     static final String HOST="cararenato-worlds.bracedpenny128.chatgpt.site";
     static final String HOME="https://"+HOST+"/?app=android";
-    static final String[] ROUTES={"friends","messages","moments","avatar"};
-    static final String[] LABELS={"친구","메시지","모먼트","아바타"};
+    static final String[] ROUTES={"friends","messages","profile","avatar"};
+    static final String[] LABELS={"친구","메시지","프로필","아바타"};
     WebView web;
     ProgressBar progress;
     LinearLayout recovery;

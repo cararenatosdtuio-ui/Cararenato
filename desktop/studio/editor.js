@@ -480,6 +480,12 @@ function saveAs(name, data) {
 const cloud=studioCloud(json,data=>{parts=parse(data);index=0;stack.length=0;cursor=-1;commit();home()})
 itemWorkshop(saveAs,cloud.saveItem);
 on("save", () => saveAs("Cararenato.cstudio", json()));
+on("rbxl",()=>$("rbxlFile").click())
+$("rbxlFile").onchange=async e=>{
+ const f=e.target.files[0];e.target.value="";
+ if(!f)return;
+ try{const result=await cloud.importRbxl(f);replace(parse(result));log("RBXL 정적 파트 가져오기 완료 · "+result.parts.length+"개")}catch(err){log(err.message);alert(err.message)}
+}
 on("open", () => $("file").click());
 $("file").onchange = async (e) => {
   const f = e.target.files[0];

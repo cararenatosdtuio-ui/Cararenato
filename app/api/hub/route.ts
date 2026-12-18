@@ -33,7 +33,7 @@ export async function GET(r:Request){
  FROM members m WHERE m.id<>?1 AND m.blocked=0 AND NOT EXISTS(SELECT 1 FROM edges WHERE uid=m.id AND other=?1 AND kind='block')
  ORDER BY received DESC,sent DESC,username LIMIT 500`,u.id,now-6500).all()
  const feed=await sql(`SELECT e.id,e.uid,e.kind,e.body,e.ts,e.target,m.nick FROM entries e JOIN members m ON e.uid=m.id WHERE m.blocked=0 AND
- (e.kind IN ('post','moment','group','world') OR (e.kind='dm' AND (e.uid=?1 OR e.target=?1)) OR (e.kind IN ('audit','report') AND ?2=1))
+ (e.kind IN ('post','group','world') OR (e.kind='dm' AND (e.uid=?1 OR e.target=?1)) OR (e.kind IN ('audit','report') AND ?2=1))
  AND NOT EXISTS(SELECT 1 FROM edges WHERE kind='block' AND ((uid=?1 AND other=m.id) OR (uid=m.id AND other=?1)))
  ORDER BY e.ts DESC,e.rowid DESC LIMIT 100`,u.id,admin(u)?1:0).all()
  const groups=await sql(`SELECT e.id,e.uid,e.body,m.nick,(e.uid=?1 OR EXISTS(SELECT 1 FROM edges WHERE uid=?1 AND other=e.id AND kind='member')) joined FROM entries e JOIN members m ON m.id=e.uid WHERE e.kind='group' AND m.blocked=0 AND NOT EXISTS(SELECT 1 FROM edges WHERE kind='block' AND ((uid=?1 AND other=m.id) OR (uid=m.id AND other=?1))) ORDER BY joined DESC,e.ts DESC LIMIT 200`,u.id).all()
@@ -127,6 +127,8 @@ export async function POST(r:Request){
  }
  const [a]=await db().batch([sql("INSERT INTO entries SELECT ?,?,'group','',?,? WHERE EXISTS(SELECT 1 FROM members WHERE id=? AND canato>=10)",group,id,body.slice(0,30),now,id),sql("UPDATE members SET canato=canato-10 WHERE id=? AND EXISTS(SELECT 1 FROM entries WHERE id=?)",id,group)])
  if(!a.meta.changes)return fail('10 Canato가 필요합니다.')
+ }else if(op==='bio'){
+ await sql("INSERT INTO entries VALUES(?,?,'bio','',?,?) ON CONFLICT(id) DO UPDATE SET body=excluded.body,ts=excluded.ts WHERE entries.uid=excluded.uid",'bio:'+id,id,body.slice(0,240),now).run()
  }else if(op==='post'&&body)await record(op,body).run()
  else if(op==='nick'&&body&&body.toLowerCase()!=='cararenato')await sql('UPDATE members SET nick=? WHERE id=?',body.slice(0,20),id).run()
  else if(['friend','follow','dm','thread','decline','unfriend','unfollow'].includes(op)&&target!==id&&await sql('SELECT id FROM members WHERE id=? AND blocked=0',target).first()){

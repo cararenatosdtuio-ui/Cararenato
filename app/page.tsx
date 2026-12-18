@@ -1,6 +1,7 @@
 "use client";
 import { useEffect, useRef, useState } from "react";
 import { useStudio } from "./studio";
+import UserProfile from "./user-profile";
 import GameChat from "./gamechat";
 import { Hub, Downloads, Viewer } from "./hub";
 import {
@@ -74,7 +75,7 @@ const menu = [
   "그룹",
   "커뮤니티",
   "",
-  "모먼트",
+  "프로필",
   "",
   "내 지갑",
   "",
@@ -323,6 +324,16 @@ function Wardrobe({
         {tab === 3 && (
           <section>
             <h3>Studio 아이템</h3>
+            <a
+              href="/#downloads"
+              onClick={(e) => {
+                e.preventDefault();
+                location.hash = "downloads";
+                location.reload();
+              }}
+            >
+              장신구 제작 · Windows Studio
+            </a>
             <p>
               {p.look.item?.name ||
                 "Studio에서 내 옷장에 저장한 아이템을 착용하세요."}
@@ -442,7 +453,7 @@ const icons = [
   Flag,
   MessagesSquare,
   Video,
-  Video,
+  Users,
   Video,
   Wallet,
   Crown,
@@ -479,6 +490,12 @@ function Head() {
   );
 }
 export default function Page() {
+  const [profileId, setProfileId] = useState("");
+  function profile(id: string) {
+    go(12);
+    setProfileId(id);
+    history.replaceState(null, "", "/#profile/" + id);
+  }
   const [contact, setContact] = useState("");
   function openChat(id: string) {
     setContact(id);
@@ -587,7 +604,10 @@ export default function Page() {
   useEffect(() => {
     if (location.hash === "#games") T(1);
     if (location.hash === "#wallet" || location.hash === "#vip") T(14);
-    if (location.hash === "#moments") T(12);
+    if (location.hash.startsWith("#profile")) {
+      setProfileId(location.hash.split("/")[1] || "");
+      T(12);
+    }
     if (location.hash === "#community") T(10);
     if (location.hash === "#friends") T(7);
     if (location.hash === "#messages") T(8);
@@ -654,7 +674,7 @@ export default function Page() {
         8: "messages",
         9: "groups",
         10: "community",
-        12: "moments",
+        12: "profile",
         14: "wallet",
         16: "settings",
 
@@ -664,6 +684,7 @@ export default function Page() {
     history.replaceState(null, "", hash ? "/#" + hash : "/");
     H(false);
     D(false);
+    if (n === 12) setProfileId("");
     T(n);
     Q("");
     L("전체");
@@ -902,7 +923,7 @@ export default function Page() {
                 <Diamond size={18} />
                 {u.unlimited ? "∞" : u.canato}
               </button>
-              <button aria-label="프로필" onClick={() => go(16)}>
+              <button aria-label="프로필" onClick={() => profile(u.id)}>
                 <Head />
               </button>
             </>
@@ -939,7 +960,7 @@ export default function Page() {
         </button>
         <button
           className="account"
-          onClick={() => go(16)}
+          onClick={() => (u ? profile(u.id) : go(16))}
           title={u?.nick || "게스트"}
         >
           <Head />
@@ -989,7 +1010,7 @@ export default function Page() {
           u.people
             .filter((m: any) => (m.nick + m.username).includes(q))
             .map((m: any) => (
-              <button key={m.id} onClick={() => go(7)}>
+              <button key={m.id} onClick={() => profile(m.id)}>
                 {m.nick} @{m.username}
               </button>
             ))}
@@ -1002,7 +1023,7 @@ export default function Page() {
                   <Shirt size={17} /> 아바타
                 </button>
                 <button onClick={() => go(12)}>
-                  <Video size={17} /> 모먼트
+                  <Users size={17} /> 프로필
                 </button>
                 <button onClick={() => go(9)}>
                   <Flag size={17} /> 그룹
@@ -1052,7 +1073,7 @@ export default function Page() {
                   <button
                     className="buddy"
                     key={m.id}
-                    onClick={() => openChat(m.id)}
+                    onClick={() => profile(m.id)}
                     title={m.nick}
                   >
                     <i>{m.nick.slice(0, 1)}</i>
@@ -1163,7 +1184,16 @@ export default function Page() {
             />
           </>
         )}
-        {tab >= 5 && !q && (
+        {tab === 12 && !q && u && (
+          <UserProfile
+            uid={profileId}
+            u={u}
+            refresh={refresh}
+            playMap={playMap}
+            go={go}
+          />
+        )}
+        {tab >= 5 && !q && (tab !== 12 || !u) && (
           <Hub
             look={p.look}
             key={tab}
@@ -1175,6 +1205,7 @@ export default function Page() {
             playMap={playMap}
             initial={contact}
             openChat={openChat}
+            openProfile={profile}
             joinGame={(id: any) => {
               if (typeof id === "number") start(id);
               else {
@@ -1229,21 +1260,15 @@ export default function Page() {
               {types[pick]} · {levels[pick]} · 보석 {9 + 2 * pick}개
             </small>
             <p>{descriptions[pick]}</p>
-            {!app && (
-              <a className="primary" href={"cararenato://play/" + pick}>
-                <Monitor />
-                Windows 플레이어로 열기
-              </a>
-            )}
             <button
-              className={app ? "primary" : "web"}
+              className="primary"
               onClick={() => {
                 start(pick);
                 K(-1);
               }}
             >
               <Play />
-              {app ? "플레이" : "브라우저에서 플레이"}
+              플레이
             </button>
             {!app && (
               <button
@@ -1320,7 +1345,20 @@ export default function Page() {
               나가기
             </button>
           </div>
-          {u && <GameChat key={String(room)} room={room} me={u.id} />}
+          {u ? (
+            <GameChat key={String(room)} room={room} me={u.id} />
+          ) : (
+            <div className="gameChat">
+              <button
+                onClick={() => {
+                  G(-1);
+                  go(16);
+                }}
+              >
+                채팅 · 로그인
+              </button>
+            </div>
+          )}
           <div className="pad">
             <div className="stick" data-stick="" aria-label="이동 조이스틱">
               <i />

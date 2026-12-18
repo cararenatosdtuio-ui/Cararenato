@@ -7,6 +7,13 @@ import { Social } from "./social";
 import { useState, useEffect, useRef } from "react";
 import { Download, Monitor, Smartphone } from "lucide-react";
 export function Downloads() {
+  const [pc, PC] = useState(false);
+  useEffect(() => {
+    PC(
+      /Windows/i.test(navigator.userAgent) &&
+        !/Android|iPhone|iPad/i.test(navigator.userAgent),
+    );
+  }, []);
   return (
     <div className="downloads">
       <h2>
@@ -36,28 +43,31 @@ export function Downloads() {
         WebView2 Runtime이 필요합니다.
       </small>
       <strong>제작 도구와 오프라인 플레이어</strong>
-      {["Studio", "Player", "Android-3D", "Android"].map((app, i) => (
-        <a
-          key={app}
-          download
-          href={"/Cararenato-" + app + (i >= 2 ? ".apk" : ".exe")}
-        >
-          <i>{i >= 2 ? <Smartphone /> : <Monitor />}</i>
-          <span>
-            Cararenato {app}
-            <small>
-              {i >= 2
-                ? i === 2
-                  ? "3D 테스트판 · Android 8 이상 · 별도 설치"
-                  : "기존 버전 · Android 8 이상"
-                : i === 0
-                  ? "0.7 · 게임과 아바타 아이템 제작 · Windows 64비트"
-                  : "오프라인 게임 · Windows 64비트"}
-            </small>
-          </span>
-          <Download />
-        </a>
-      ))}
+      {["Studio", "Player", "Android-3D", "Android"].map(
+        (app, i) =>
+          (i !== 0 || pc) && (
+            <a
+              key={app}
+              download
+              href={"/Cararenato-" + app + (i >= 2 ? ".apk" : ".exe")}
+            >
+              <i>{i >= 2 ? <Smartphone /> : <Monitor />}</i>
+              <span>
+                Cararenato {app}
+                <small>
+                  {i >= 2
+                    ? i === 2
+                      ? "3D 테스트판 · Android 8 이상 · 별도 설치"
+                      : "기존 버전 · Android 8 이상"
+                    : i === 0
+                      ? "0.8 · 게임과 아바타 아이템 제작 · Windows 64비트"
+                      : "오프라인 게임 · Windows 64비트"}
+                </small>
+              </span>
+              <Download />
+            </a>
+          ),
+      )}
       <details>
         <summary>설치와 조작 방법</summary>
         <p>
@@ -70,14 +80,14 @@ export function Downloads() {
           엽니다.
         </p>
         <p>
-          Studio 0.7은 Microsoft Edge WebView2 Runtime이 필요합니다. 파트를
+          Studio 0.8은 Microsoft Edge WebView2 Runtime이 필요합니다. 파트를
           선택하고 연속 배치에서 발판 간격과 높이를 설정하세요. 같은 높이에서
           5스터드까지 걸어서 건널 수 있습니다. F5 테스트 · Esc 종료 · Ctrl+S
           프로젝트 저장 · Ctrl+O 열기 · Ctrl+Z/Y 실행 취소 및 다시 실행
         </p>
         <p>
-          Android 앱 아이콘을 길게 누르면 친구·메시지·모먼트 바로가기를 사용할
-          수 있습니다. 기기에 따라 표시 항목이 다릅니다.
+          Android 앱 아이콘을 길게 누르면 친구·메시지 바로가기를 사용할 수
+          있습니다. 기기에 따라 표시 항목이 다릅니다.
         </p>
         <p>
           iPhone과 iPad에서는 Safari에서 이 사이트를 열고 공유 → 홈 화면에
@@ -152,6 +162,7 @@ export function Hub({
   playMap,
   initial,
   openChat,
+  openProfile,
   joinGame,
 }: any) {
   const [register, R] = useState(false),
@@ -185,7 +196,7 @@ export function Hub({
             8: "messages",
             9: "groups",
             10: "community",
-            12: "moments",
+            12: "profile",
             14: "wallet",
             16: "settings",
           } as Record<number, string>
@@ -438,6 +449,7 @@ export function Hub({
               tab={tab}
               initial={initial}
               openChat={openChat}
+              openProfile={openProfile}
               joinGame={joinGame}
             />
           )}
@@ -447,25 +459,6 @@ export function Hub({
               <h2>커뮤니티</h2>
               {form("post", "커뮤니티에 글 남기기", "게시")}
               {stream("post")}
-            </>
-          )}
-          {tab === 12 && (
-            <>
-              <h2>모먼트</h2>
-              <p>
-                직접 제작하거나 이용 권한이 있는 파일만 업로드하세요. 최대 25 MB
-              </p>
-              <form className="login" onSubmit={upload}>
-                <input name="titleText" placeholder="제목" required />
-                <input
-                  type="file"
-                  name="file"
-                  accept="video/mp4,video/webm"
-                  required
-                />
-                <button disabled={busy}>{busy ? prog + "%" : "업로드"}</button>
-              </form>
-              {stream("moment")}
             </>
           )}
           {tab === 14 && <Wallet u={u} refresh={refresh} />}

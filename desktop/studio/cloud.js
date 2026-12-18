@@ -18,6 +18,8 @@ export function studioCloud(snapshot, load) {
   function label() {
     $("connect").textContent = account ? "@" + account.username : "계정 연결";
     $("disconnect").hidden = !account;
+    const importButton = $("rbxl");
+    if (importButton) importButton.hidden = !account?.importRbxl;
     $("projectName").value = doc?.name || "나의 월드";
   }
   function persist() {
@@ -46,7 +48,8 @@ export function studioCloud(snapshot, load) {
     return v;
   }
   function push(op) {
-    clearTimeout(timer);timer=undefined;
+    clearTimeout(timer);
+    timer = undefined;
     const target = doc,
       project = JSON.parse(snapshot()),
       name = doc.name,
@@ -94,7 +97,10 @@ export function studioCloud(snapshot, load) {
     clearTimeout(timer);
     account = a;
     localStorage.setItem("studioAccount", JSON.stringify(a));
-    if (!doc.uid){doc.uid=a.uid;persist()}else if (doc.uid !== account.uid) fresh();
+    if (!doc.uid) {
+      doc.uid = a.uid;
+      persist();
+    } else if (doc.uid !== account.uid) fresh();
     label();
     $("cloud").close();
     push("save");
@@ -171,9 +177,20 @@ export function studioCloud(snapshot, load) {
   if (!doc) fresh();
   label();
   return {
-    flush(){if(timer)push("save")},
+    flush() {
+      if (timer) push("save");
+    },
     changed,
     fresh,
+    importRbxl: async (file) => {
+      if (file.size > 8 * 1024 * 1024)
+        throw Error("RBXL 파일은 최대 8 MB입니다.");
+      const a = new Uint8Array(await file.arrayBuffer());
+      let str = "";
+      for (let i = 0; i < a.length; i += 32768)
+        str += String.fromCharCode(...a.subarray(i, i + 32768));
+      return api("importRbxl", { file: btoa(str) });
+    },
     saveItem: async (item) => {
       await api("item", { item });
       alert("아바타 → 장신구에 저장했습니다.");
@@ -184,7 +201,16 @@ export function studioCloud(snapshot, load) {
       if (key) {
         location.replace("#");
         pair(key).catch((e) => alert(e.message));
-      } else if (account) changed();
+      } else if (account) {
+        api("rights")
+          .then((x) => {
+            account.importRbxl = x.importRbxl;
+            label();
+            localStorage.setItem("studioAccount", JSON.stringify(account));
+          })
+          .catch(() => {});
+        changed();
+      }
     },
   };
 }

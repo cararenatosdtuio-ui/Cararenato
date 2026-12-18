@@ -1,44 +1,13 @@
 import { env } from "cloudflare:workers";
 import { session, sql, same, fail, reply } from "../../../lib/session";
-export async function POST(r: Request) {
-  const u = await session(r);
-  if (!u || !same(r)) return fail("로그인 필요", 403);
-  let type = r.headers.get("content-type") || "",
-    title = new URL(r.url).searchParams.get("title")?.trim().slice(0, 80);
-  if (!title || !["video/mp4", "video/webm"].includes(type))
-    return fail("지원하지 않는 형식입니다.");
-  if (new URL(r.url).searchParams.get("kind") !== "moment")
-    return fail("일반 동영상 업로드가 종료되었습니다.", 410);
-  let size = Number(r.headers.get("content-length"));
-  if (size < 1 || size > 25000000 || !r.body)
-    return fail("파일당 최대 25 MB입니다.");
-  const id = crypto.randomUUID();
-  const payload = await r.arrayBuffer();
-  if (payload.byteLength !== size) return fail("파일 크기 오류");
-  await env.BUCKET!.put(id, payload, { httpMetadata: { contentType: type } });
-  try {
-    await sql(
-      "INSERT INTO entries VALUES(?,?,?,?,?,?)",
-      id,
-      u.id,
-      "moment",
-      "",
-      title,
-      Date.now(),
-    ).run();
-  } catch {
-    await env.BUCKET!.delete(id);
-    return fail("저장 실패");
-  }
-  return reply(true);
-}
+export async function POST(r: Request) { return fail("모먼트가 종료되었습니다.",410) }
 export async function GET(r: Request) {
-  if (!(await session(r))) return fail("로그인 필요", 403);
+  const u=await session(r); if (!u) return fail("로그인 필요", 403);
   const id = new URL(r.url).searchParams.get("id") || "";
   if (
     !(await sql(
-      "SELECT id FROM entries WHERE id=? AND kind IN ('moment','video')",
-      id,
+      "SELECT id FROM entries WHERE id=? AND uid=? AND kind IN ('moment','video')",
+      id,u.id,
     ).first())
   )
     return fail("없음", 404);

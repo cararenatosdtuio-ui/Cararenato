@@ -1,3 +1,5 @@
+import {env} from "cloudflare:workers";
+import {readRbxl} from "../../../desktop/studio/rbxl.mjs";
 import { sql, session, same, digest, reply, fail } from "../../../lib/session";
 import { parse, exportGrid } from "../../../desktop/studio/project.mjs";
 import { readItem } from "../../../lib/studio-item";
@@ -68,6 +70,13 @@ export async function POST(r: Request) {
   ).first<any>();
   if (!u)
     return error("연결이 만료되었습니다. 사이트에서 다시 연결하세요.", 401);
+  const owner=!!(env as any).CARARENATO_OWNER_ID&&u.id===(env as any).CARARENATO_OWNER_ID
+  if(b.op==="rights")return send({importRbxl:owner})
+  if(b.op==="importRbxl"){
+    if(!owner)return error("최고 관리자 전용 기능입니다.",403)
+    if(typeof b.file!=="string"||b.file.length>11200000)return error("RBXL 파일은 최대 8 MB입니다.")
+    try{return send(readRbxl(Uint8Array.from(atob(b.file),c=>c.charCodeAt(0))))}catch(e:any){return error(e.message||"RBXL을 읽을 수 없습니다.")}
+  }
   if (pair) {
     const token = crypto.randomUUID();
     const used = await sql(
@@ -77,7 +86,7 @@ export async function POST(r: Request) {
       id,
     ).run();
     if (!used.meta.changes) return error("이미 사용한 코드입니다.", 401);
-    return send({ token, username: u.username, uid: u.id });
+    return send({ token, username: u.username, uid: u.id,importRbxl:owner });
   }
   if (b.op === "disconnect") {
     await sql("DELETE FROM entries WHERE id=?", id).run();

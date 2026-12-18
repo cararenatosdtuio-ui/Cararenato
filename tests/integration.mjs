@@ -232,17 +232,19 @@ await call('','login',user,401)
 assert(await call('','login',{...user,password:newPW}))
 console.log('PASS mock email delivery, verification expiry, replay, privacy, ownership, password update and session revocation')
 {
+ const {readRbxl}=await import('../desktop/studio/rbxl.mjs')
  const {part,parse,exportGrid}=await import('../desktop/studio/project.mjs')
  const source=['lib/session.ts','app/api/studio/route.ts'].map(f=>readFileSync(f,'utf8').replace(/^import .*$/gm,'')).join('\n')
  const readItem=Function(stripTypeScriptTypes(readFileSync('lib/studio-item.ts','utf8')).replaceAll('export ','')+';return readItem')()
- const api=Function('env','parse','exportGrid','readItem',stripTypeScriptTypes(source).replaceAll('export ','')+';return {GET,POST}')(runtime,parse,exportGrid,readItem)
+ const api=Function('env','parse','exportGrid','readItem','readRbxl',stripTypeScriptTypes(source).replaceAll('export ','')+';return {GET,POST}')(runtime,parse,exportGrid,readItem,readRbxl)
  async function studio(cookie,body,status=200){
  const method=body?'POST':'GET',r=await api[method](new Request(origin+'/api/studio',{method,headers:{cookie,origin:cookie?origin:'null'},body:body?JSON.stringify(body):undefined}))
  const value=await r.json();assert.equal(r.status,status,JSON.stringify(value));if(!cookie&&body?.key)assert.equal(r.headers.get('Access-Control-Allow-Origin'),'*');return value
  }
+ const ownLink=await studio(ownerCookie,{op:'link'});const ownPair=await studio('',{op:'pair',key:ownLink.code});assert(ownPair.importRbxl);assert((await studio('',{op:'rights',key:ownPair.token})).importRbxl);await studio('',{op:'importRbxl',key:ownPair.token,file:''},400);
  const link=await studio(a2,{op:'link'})
  const pair={op:'pair',key:link.code}
- const {token:key}=await studio('',pair);await studio('',pair,401)
+ const {token:key}=await studio('',pair);await studio('',{op:'importRbxl',key,file:''},403);await studio('',pair,401)
  const id=crypto.randomUUID(),draft={op:'save',id,name:'Sky',project:{version:1,parts:[part('Spawn'),part('Part',0,0,-4)]},key}
  const {ts}=await studio('',draft)
  assert.equal((await studio(a2)).projects[0].published,0)
@@ -257,4 +259,13 @@ console.log('PASS mock email delivery, verification expiry, replay, privacy, own
  await studio('',{op:'item',key,item});assert.deepEqual((await studio(a2)).items,[item]);assert.equal((await studio(b)).items.length,0)
  await studio(a2,{op:'revoke'});await studio('',{op:'open',id,key},401)
  console.log('PASS Studio pairing, private drafts, conflicts, game publication + update, wardrobe and revocation')
+}
+
+{
+ const source=['lib/session.ts','app/api/user-profile/route.ts'].map(f=>readFileSync(f,'utf8').replace(/^import .*$/gm,'')).join('\n')
+ const api=Function('env',stripTypeScriptTypes(source).replaceAll('export ','')+';return GET')(runtime)
+ await call(a2,'bio',{body:'Map creator'});await call(b,'follow',{target:A.id})
+ const r=await api(new Request(origin+'?id='+A.id,{headers:{cookie:b}}));assert.equal(r.status,200)
+ const p=await r.json();assert.equal(p.bio,'Map creator');assert(p.followed);assert(p.followers>=1);assert(p.games.some(g=>g.body==='Sky II'));assert(!('email' in p))
+ console.log('PASS profile, following, counts and published games')
 }

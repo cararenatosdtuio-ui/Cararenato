@@ -42,44 +42,16 @@ try {
   const get = async () =>
     await (await hub.GET(new Request(origin, { headers: { cookie } }))).json();
   assert.equal((await get()).canto, 10);
-  for (let [name, type] of [
-    ["clip.mp4", "video/mp4"],
-    ["music.wav", "audio/wav"],["moment.mp4","video/mp4"],
-  ]) {
-    let content = readFileSync("/tmp/" + name);
-    let response = await media.POST(
-      new Request(origin + "?kind="+(name==="moment.mp4"?"moment":"video")+"&title=" + name, {
-        method: "POST",
-        body: content,
-        headers: {
-          cookie,
-          origin,
-          "Content-Type": type,
-          "Content-Length": content.length,
-        },
-      }),
-    );
-    if(type==="audio/wav"){assert.equal(response.status,400);continue}
-    if (name === "clip.mp4") {
-      assert.equal(response.status, 410);
-      assert(!(await get()).feed.some(f => f.kind === "video"));
-      continue;
-    }
-    assert.equal(response.status, 200);
-    assert.equal((await get()).feed.find(f=>f.body===name).kind,"moment");
-    let id = (await get()).feed.find((f) => f.body === name).id;
-    let read = await media.GET(
-      new Request(origin + "?id=" + id, {
-        headers: { cookie, range: "bytes=0-39" },
-      }),
-    );
-    assert.equal(read.status, 206);
-    assert.deepEqual(
-      Buffer.from(await read.arrayBuffer()),
-      content.subarray(0, 40),
-    );
-    console.log(name, "OK");
-  }
+  const content=Buffer.from("old moment")
+  const id=crypto.randomUUID(),user=await get()
+  await db.prepare("INSERT INTO entries VALUES(?,?,?,?,?,?)").bind(id,user.id,"moment","","old",Date.now()).run()
+  await env.BUCKET.put(id,content,{httpMetadata:{contentType:"video/mp4"}})
+  assert.equal((await media.POST(new Request(origin,{method:"POST",body:content,headers:{cookie,origin}}))).status,410)
+  assert(!(await get()).feed.some(f=>f.kind==="moment"))
+  const read=await media.GET(new Request(origin+"?id="+id,{headers:{cookie,range:"bytes=0-2"}}))
+  assert.equal(read.status,206);assert.equal(await read.text(),"old")
+  console.log("PASS retired moments and owner-only archive")
+
 } finally {
   await dispose();
 }

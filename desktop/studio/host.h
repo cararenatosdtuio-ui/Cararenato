@@ -14,24 +14,8 @@ static void resizeStudio(void){
 }
 #ifdef ONLINE
 #define HOMEURL L"https://cararenato-worlds.bracedpenny128.chatgpt.site/"
-static const WCHAR *sections[]={L"home",L"games",L"avatar",L"friends",L"messages",L"groups",L"moments",L"downloads"};
-static void navigateApp(int action){
- if(!controller)return;
- ICoreWebView2 *web=NULL;
- if(FAILED(controller->lpVtbl->get_CoreWebView2(controller,&web)))return;
- if(action==9)web->lpVtbl->Reload(web);
- else if(action>=1&&action<=8){
- WCHAR link[512];
- swprintf(link,512,HOMEURL L"?app=windows&view=%d&visit=%lu#%ls",action,GetTickCount(),sections[action-1]);
- web->lpVtbl->Navigate(web,link);
- }
- web->lpVtbl->Release(web);
-}
 #endif
 static LRESULT CALLBACK studioProc(HWND win,UINT msg,WPARAM k,LPARAM l){
-#ifdef ONLINE
- if(msg==WM_COMMAND){navigateApp(LOWORD(k));return 0;}
-#endif
  if(msg==WM_SIZE)resizeStudio();
  if(msg==WM_SETFOCUS&&controller)controller->lpVtbl->MoveFocus(controller,COREWEBVIEW2_MOVE_FOCUS_REASON_PROGRAMMATIC);
  if(msg==WM_DESTROY){if(controller)controller->lpVtbl->Close(controller);PostQuitMessage(0);return 0;}
@@ -121,11 +105,7 @@ static int studioMain(HINSTANCE inst){
  WNDCLASSW wc={0};wc.lpfnWndProc=studioProc;wc.hInstance=inst;wc.hIcon=LoadIcon(inst,MAKEINTRESOURCE(1));wc.hCursor=LoadCursor(NULL,IDC_ARROW);wc.lpszClassName=TITLE;
  RegisterClassW(&wc);frame=CreateWindowW(TITLE,TITLE,WS_OVERLAPPEDWINDOW,CW_USEDEFAULT,CW_USEDEFAULT,1300,830,NULL,NULL,inst,NULL);
  if(!frame||!start){failure();return 1;}
-#ifdef ONLINE
- HMENU bar=CreateMenu();const WCHAR *labels[]={L"홈",L"게임",L"아바타",L"친구",L"메시지",L"그룹",L"모먼트",L"다운로드",L"새로고침"};
- for(int i=0;i<9;i++)AppendMenuW(bar,MF_STRING,i+1,labels[i]);
- SetMenu(frame,bar);
-#endif
+
  ShowWindow(frame,SW_MAXIMIZE);
  if(FAILED(start(NULL,profile,NULL,&readyHandler)))failure();
  MSG msg;while(GetMessageW(&msg,NULL,0,0)>0){TranslateMessage(&msg);DispatchMessageW(&msg);}
